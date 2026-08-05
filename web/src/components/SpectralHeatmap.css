@@ -1,0 +1,55 @@
+.heatmap-scroll {
+  overflow-x: auto;
+}
+
+table.heatmap {
+  border-collapse: separate;
+  /* A 2px gap of surface between cells, so adjacent bands never blend into one
+     block of colour the eye reads as a single value. */
+  border-spacing: 2px;
+  font-size: 8.5px;
+}
+
+table.heatmap th {
+  position: static;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-weight: 400;
+  padding: 1px 2px;
+  text-align: center;
+}
+
+table.heatmap th[scope="row"] {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 5px;
+}
+
+table.heatmap td {
+  width: 22px;
+  height: 17px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+}
+
+table.heatmap tbody tr:hover td {
+  background-clip: padding-box;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.heatmap-key {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--text-muted);
+}

@@ -1,0 +1,46 @@
+.mode-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 620px) {
+  .mode-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mode-shape {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mode-shape svg {
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  background: #0d0f13;
+}
+
+.mode-shape figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.mode-shape figcaption strong {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.mode-shape figcaption span:first-of-type {
+  font-family: var(--mono);
+  color: var(--text-secondary);
+}

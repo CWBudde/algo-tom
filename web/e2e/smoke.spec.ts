@@ -1,0 +1,201 @@
+import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
+
+// The smoke test, against the production build.
+//
+// It is deliberately not a screenshot test. What is worth guarding here is that
+// the *chain* holds end to end — two Go runtimes come up, a committed WAV
+// decodes, an extraction finds partials, and the objective scores one against
+// the other — because every link in it crosses a boundary (worker, WASM, JSON)
+// where a type error is silent until something is drawn wrong.
+//
+// The invariant checked at the end is the one this repository cares most about:
+// the nine ratios must sum to the reported total. It is arithmetic that lives in
+// Go precisely because doing it in JavaScript yields undefined nine times over,
+// and this test is what would catch someone moving it back.
+
+/** The chain does real FFT work; each stage gets room rather than a guess. */
+const ANALYSIS_TIMEOUT = 45_000;
+
+function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+
+  page.on("console", (message: ConsoleMessage) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  return errors;
+}
+
+test("the model comes up, and the objective scores it against a real take", async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+
+  await page.goto("./");
+
+  // --- both runtimes are up ------------------------------------------------
+  // The masthead prints the audio graph's rate once the engine has started, so
+  // it doubles as the readiness signal.
+  await expect(page.locator(".masthead-status")).toContainText("kHz", {
+    timeout: ANALYSIS_TIMEOUT,
+  });
+
+  // --- the parameter bank --------------------------------------------------
+  // Eighteen knobs from the generated table, plus the decay strip.
+  await expect(page.getByRole("slider")).toHaveCount(19);
+
+  // --- introspection: the model knows about itself -------------------------
+  const modes = page.getByRole("region", { name: /Modal bank/i });
+  await expect(page.locator("select[aria-label='which head']")).toContainText(
+    /batter — \d+ modes/,
+    { timeout: ANALYSIS_TIMEOUT },
+  );
+  await expect(modes.locator("tbody tr").first()).toBeVisible();
+
+  // Selecting a mode draws its shape; the caption names the nodal structure,
+  // which is the only thing the diagram actually claims.
+  await modes.locator("tbody tr").nth(2).click();
+  await expect(modes.locator(".mode-shape figcaption")).toContainText(
+    /nodal diameter/,
+  );
+
+  // --- the model analyses itself before any reference exists ---------------
+  const partials = page.getByRole("region", { name: /^Partials$/i });
+  await expect(partials.locator("tbody tr").first()).toBeVisible({
+    timeout: ANALYSIS_TIMEOUT,
+  });
+
+  // Without a reference nothing is charged as spurious — there is no pairing
+  // to have been left out of.
+  await expect(partials.locator("tbody tr td").first()).toHaveText("model");
+
+  // --- a real committed recording decodes ----------------------------------
+  await page.locator("select[aria-label='reference take']").selectOption("08");
+
+  const picker = page.getByRole("region", { name: /Reference recording/i });
+  await expect(picker).toContainText("tt08x08/lp/hd/v08.wav", {
+    timeout: ANALYSIS_TIMEOUT,
+  });
+  await expect(picker).toContainText("48.0");
+
+  // --- the objective scores it ---------------------------------------------
+  const terms = page.getByRole("region", { name: /The nine terms/i });
+  await expect(terms.locator(".term-total strong")).toBeVisible({
+    timeout: ANALYSIS_TIMEOUT,
+  });
+
+  const total = Number(await terms.locator(".term-total strong").innerText());
+  expect(total).toBeGreaterThan(0);
+
+  // The invariant: weight = 1/gate, so a term over its gate *is* its additive
+  // contribution, and the nine of them are the total. If this ever drifts, the
+  // ratio arithmetic has escaped Go.
+  const ratios = await terms
+    .locator("tbody tr")
+    .evaluateAll((rows) =>
+      rows
+        .filter((row) => !row.querySelector("strong"))
+        .map((row) =>
+          Number(
+            row.querySelector("td:last-child")?.textContent?.replace("×", ""),
+          ),
+        ),
+    );
+
+  expect(ratios).toHaveLength(9);
+  const sum = ratios.reduce((a, b) => a + b, 0);
+  expect(sum).toBeCloseTo(total, 1);
+
+  // --- the pairing is drawn ------------------------------------------------
+  await expect(partials).toContainText(/matched/);
+  await expect(
+    page.getByRole("region", { name: /Spectrum, and what was matched/i }),
+  ).toBeVisible();
+
+  // --- clicking a partial traces its decay ---------------------------------
+  await partials.locator("tbody tr").first().click();
+
+  const decay = page.getByRole("region", { name: /Decay fit/i });
+  await expect(decay).toContainText("tracing", { timeout: ANALYSIS_TIMEOUT });
+  await expect(decay.locator("polyline").first()).toBeVisible();
+
+  // --- the drum can still be struck ----------------------------------------
+  await page.getByRole("button", { name: "STRIKE" }).click();
+
+  // --- nothing complained --------------------------------------------------
+  expect(errors, `console errors:\n${errors.join("\n")}`).toEqual([]);
+});
+
+test("a sweep evaluates the objective across a knob's range", async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+
+  await page.goto("./");
+  await expect(page.locator(".masthead-status")).toContainText("kHz", {
+    timeout: ANALYSIS_TIMEOUT,
+  });
+
+  await page.locator("select[aria-label='reference take']").selectOption("08");
+  await expect(page.locator(".term-total strong")).toBeVisible({
+    timeout: ANALYSIS_TIMEOUT,
+  });
+
+  const sweep = page.getByRole("region", { name: /Parameter sweep/i });
+
+  // B.TUNE at the shortest stop count — eleven renders and eleven extractions
+  // is around fifteen seconds of real work, which is the point: this is the
+  // panel that costs something, and a sweep that silently did nothing would
+  // still look like a sweep.
+  await sweep.locator("select").first().selectOption("1");
+  await sweep.locator("select").nth(2).selectOption("11");
+  await sweep.getByRole("button", { name: "SWEEP" }).click();
+
+  // The button comes back when the run is over; STOP replaces it while it runs.
+  await expect(sweep.getByRole("button", { name: "SWEEP" })).toBeVisible({
+    timeout: 240_000,
+  });
+
+  await expect(sweep.locator("polyline")).toBeVisible();
+  await expect(sweep).toContainText("Lowest at");
+  await expect(sweep.locator("circle")).toHaveCount(11);
+
+  expect(errors, `console errors:\n${errors.join("\n")}`).toEqual([]);
+});
+
+test("a knob edit moves the drum and re-runs the analysis", async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+
+  await page.goto("./");
+  await expect(page.locator(".masthead-status")).toContainText("kHz", {
+    timeout: ANALYSIS_TIMEOUT,
+  });
+
+  const partials = page.getByRole("region", { name: /^Partials$/i });
+  await expect(partials.locator("tbody tr").first()).toBeVisible({
+    timeout: ANALYSIS_TIMEOUT,
+  });
+
+  const before = await partials
+    .locator("tbody tr td:nth-child(3)")
+    .first()
+    .innerText();
+
+  // B.TUNE, the batter head's tension. Raising it must raise the partials — if
+  // the readout and the drum had drifted apart this is where it would show.
+  const tension = page.getByRole("slider", { name: "batter head tension" });
+  await tension.focus();
+  await page.keyboard.press("End");
+
+  await expect
+    .poll(
+      () => partials.locator("tbody tr td:nth-child(3)").first().innerText(),
+      { timeout: ANALYSIS_TIMEOUT },
+    )
+    .not.toBe(before);
+
+  expect(errors, `console errors:\n${errors.join("\n")}`).toEqual([]);
+});

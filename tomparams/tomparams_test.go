@@ -1,0 +1,326 @@
+package tomparams
+
+import (
+	"errors"
+	"math"
+	"reflect"
+	"testing"
+
+	"github.com/cwbudde/algo-tom/physical"
+)
+
+func TestSpecsWellFormed(t *testing.T) {
+	t.Parallel()
+
+	if len(specs) != ParamAttackTone+1 {
+		t.Fatalf("physical Tom has %d specs, want %d", len(specs), ParamAttackTone+1)
+	}
+
+	seen := make(map[string]bool, len(specs))
+
+	for index, spec := range specs {
+		if spec.ID == "" || spec.Label == "" || spec.Name == "" {
+			t.Errorf("param %d has empty metadata: %+v", index, spec)
+		}
+
+		if seen[spec.ID] {
+			t.Errorf("duplicate param ID %q", spec.ID)
+		}
+
+		seen[spec.ID] = true
+
+		if spec.Min >= spec.Max {
+			t.Errorf("%s: invalid range [%v, %v]", spec.ID, spec.Min, spec.Max)
+		}
+
+		if spec.Kind == KindExp && spec.Min <= 0 {
+			t.Errorf("%s: exponential params need a positive Min, got %v", spec.ID, spec.Min)
+		}
+
+		if spec.Default < 0 || spec.Default > 1 {
+			t.Errorf("%s: default %v outside [0, 1]", spec.ID, spec.Default)
+		}
+
+		if spec.Digits < 0 {
+			t.Errorf("%s: negative Digits %d", spec.ID, spec.Digits)
+		}
+
+		if got := spec.Map(spec.Default); got != spec.Shipped {
+			t.Errorf("%s: Map(Default) = %v, want %v", spec.ID, got, spec.Shipped)
+		}
+	}
+}
+
+// TestParamIDsAreStable pins the persistence addresses. Parameter values travel
+// in share links as indexed byte slots, so reordering or renaming an entry
+// silently reinterprets every link already in the wild — append only.
+func TestParamIDsAreStable(t *testing.T) {
+	t.Parallel()
+
+	want := []string{
+		"physicalTom.diameter",
+		"physicalTom.batterTension",
+		"physicalTom.resonantTension",
+		"physicalTom.damping",
+		"physicalTom.strikeRadius",
+		"physicalTom.strikeAngle",
+		"physicalTom.hardness",
+		"physicalTom.shellDepth",
+		"physicalTom.cavityCoupling",
+		"physicalTom.nonlinearity",
+		"physicalTom.pickupRadius",
+		"physicalTom.pickupAngle",
+		"physicalTom.quality",
+		"physicalTom.asymmetry",
+		"physicalTom.asymmetryAxis",
+		"physicalTom.dampingTilt",
+		"physicalTom.attackLevel",
+		"physicalTom.attackTone",
+	}
+
+	// Covering every index matters: the list had fallen one entry behind, so the
+	// damping tilt added at index 15 was outside the guard that exists to stop a
+	// slot's meaning changing under links already in the wild.
+	if len(want) != len(specs) {
+		t.Fatalf("pinned %d IDs for %d specs; every index must be pinned", len(want), len(specs))
+	}
+
+	for index, id := range want {
+		if got := specs[index].ID; got != id {
+			t.Errorf("param %d ID = %q, want %q", index, got, id)
+		}
+	}
+}
+
+// TestSnapSurvivesByteQuantisation covers the actual failure the snap in Map
+// exists for: persistence stores every scalar as one byte, so a default
+// round-trips as a slightly different float.
+func TestSnapSurvivesByteQuantisation(t *testing.T) {
+	t.Parallel()
+
+	for _, spec := range specs {
+		quantised := math.Round(spec.Default*255) / 255
+		if got := spec.Map(quantised); got != spec.Shipped {
+			t.Errorf("%s: Map(%v) = %v after byte round-trip, want Shipped %v",
+				spec.ID, quantised, got, spec.Shipped)
+		}
+	}
+}
+
+func TestMapEndpointsAndMonotonicity(t *testing.T) {
+	t.Parallel()
+
+	for _, spec := range specs {
+		// The snap only covers a ±half-byte window, so unless a default sits at
+		// an endpoint the endpoints map to Min/Max exactly.
+		if got := spec.Map(0); got != spec.Min {
+			t.Errorf("%s: Map(0) = %v, want Min %v", spec.ID, got, spec.Min)
+		}
+
+		if got := spec.Map(1); got != spec.Max {
+			t.Errorf("%s: Map(1) = %v, want Max %v", spec.ID, got, spec.Max)
+		}
+
+		prev := spec.Map(0)
+
+		for step := 1; step <= 100; step++ {
+			got := spec.Map(float64(step) / 100)
+			if got < prev {
+				t.Fatalf("%s: Map is not monotonic at %d/100: %v after %v",
+					spec.ID, step, got, prev)
+			}
+
+			prev = got
+		}
+	}
+}
+
+// TestUnmapInvertsMap is what lets a caller state a value in the unit the thing
+// is measured in — cmd/fit-physical's -set pins an 8" tom's head at 0.2032 m
+// through it — and an inversion that is wrong for one curve kind would be wrong
+// silently, producing a plausible number for the wrong drum.
+func TestUnmapInvertsMap(t *testing.T) {
+	t.Parallel()
+
+	for _, spec := range specs {
+		for step := range 101 {
+			position := float64(step) / 100
+
+			value := spec.Map(position)
+
+			// Map's default snap makes it non-injective inside a half-byte
+			// window: every position in there returns Shipped, so only one of
+			// them can come back. Unmap(Shipped) is Default by construction,
+			// which is the direction -set relies on.
+			if math.Abs(position-spec.Default) < ByteStep/2 {
+				if got := spec.Unmap(value); got != spec.Default {
+					t.Errorf("%s: Unmap(Shipped) = %v, want Default %v",
+						spec.ID, got, spec.Default)
+				}
+
+				continue
+			}
+
+			if len(spec.Choices) > 0 {
+				continue
+			}
+
+			if got := spec.Unmap(value); math.Abs(got-position) > 1e-9 {
+				t.Errorf("%s: Unmap(Map(%v)) = %v, off by %g",
+					spec.ID, position, got, got-position)
+			}
+		}
+	}
+}
+
+// TestUnmapClampsBadInput keeps the inverse total. Callers are expected to
+// range-check first — cmd/fit-physical refuses an out-of-range -set rather than
+// clamping it — but Unmap itself must not return NaN or an infinity into a
+// position that then indexes the search space.
+func TestUnmapClampsBadInput(t *testing.T) {
+	t.Parallel()
+
+	for _, spec := range specs {
+		for name, in := range map[string]float64{
+			"far below Min": spec.Min - 1e6,
+			"far above Max": spec.Max + 1e6,
+			"zero":          0,
+			"negative":      -1,
+			"NaN":           math.NaN(),
+			"+Inf":          math.Inf(1),
+			"-Inf":          math.Inf(-1),
+		} {
+			got := spec.Unmap(in)
+			if math.IsNaN(got) || got < 0 || got > 1 {
+				t.Errorf("%s: %s input: Unmap(%v) = %v, outside [0, 1]",
+					spec.ID, name, in, got)
+			}
+		}
+	}
+}
+
+// TestMapClampsBadInput pins the contract clamp01 implements, and the infinity
+// rows are the point: the drum engine *rejects* a non-finite input to zero
+// rather than clamping it, so Map(+Inf) is Map(0) and not Map(1). A clamping
+// spelling would read "the knob is at maximum" where the engine reads "this is
+// not a number", and the two are different drums.
+func TestMapClampsBadInput(t *testing.T) {
+	t.Parallel()
+
+	spec := specs[ParamDiameter]
+
+	for name, in := range map[string]float64{
+		"negative":  -1,
+		"above one": 2,
+		"NaN":       math.NaN(),
+		"+Inf":      math.Inf(1),
+		"-Inf":      math.Inf(-1),
+	} {
+		got := spec.Map(in)
+		if got < spec.Min || got > spec.Max {
+			t.Errorf("%s input: Map(%v) = %v, outside [%v, %v]",
+				name, in, got, spec.Min, spec.Max)
+		}
+	}
+
+	for _, in := range []float64{math.Inf(1), math.Inf(-1), math.NaN()} {
+		if got, want := spec.Map(in), spec.Map(0); got != want {
+			t.Errorf("Map(%v) = %v, want Map(0) = %v: non-finite input is rejected, not clamped",
+				in, got, want)
+		}
+	}
+}
+
+// TestConfigAtDefaultsIsTheShippedModel pins the one property that makes the
+// exported mapping trustworthy to an offline fitter: an untouched bank, at the
+// strip's neutral DEC position, reproduces DefaultPhysicalDrum() exactly. Every
+// knob's Shipped constant is supposed to be the model default it was read from,
+// and the multiplicative knobs (DAMP, D.TILT, NLIN) are supposed to be neutral
+// at 1. If either drifts, a fit run offline would be measuring a different
+// instrument than the one the app ships, and nothing else would say so.
+func TestConfigAtDefaultsIsTheShippedModel(t *testing.T) {
+	t.Parallel()
+
+	const sampleRate = 48_000
+
+	got, err := Config(Defaults(), NeutralDecayAmount, sampleRate)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := physical.DefaultPhysicalDrum()
+	want.SampleRateHz = sampleRate
+
+	// Two departures exist and are enumerated here rather than tolerated by a
+	// loose comparison, so that a third one fails this test.
+	//
+	// MIC.R: the bank ships 0.32 where the model's fitted close-microphone
+	// geometry is 0.65 of the radius (docs/physical-calibration.md). The
+	// difference is audible — it is the partial structure the near-field term
+	// was fitted at — so it is recorded, not quietly corrected here.
+	want.Pickup.Radius01 = specs[ParamPickupRadius].Shipped
+	// MIC.A: the knob is in degrees, so the shipped 0.6 rad round-trips through
+	// a division and a multiplication by 180/π and lands one ulp away.
+	want.Pickup.AngleRad = specs[ParamPickupAngle].Shipped * math.Pi / 180
+
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("Config at defaults = %+v, want %+v", got, want)
+	}
+}
+
+func TestConfigRejectsTheWrongBankWidth(t *testing.T) {
+	t.Parallel()
+
+	if _, err := Config(make([]float64, len(specs)-1), 0.5, 48_000); !errors.Is(err, ErrParamCount) {
+		t.Errorf("error = %v, want ErrParamCount", err)
+	}
+}
+
+// TestConfigIsValid keeps the mapping inside the model's own admissible set
+// across the whole bank, not just at the defaults: every knob at each end of its
+// travel, and a spread of interior positions, must still describe a drum the
+// model will accept.
+func TestConfigIsValid(t *testing.T) {
+	t.Parallel()
+
+	banks := map[string][]float64{
+		"defaults": Defaults(),
+		"all zero": make([]float64, len(specs)),
+		"all one":  slicesRepeat(1, len(specs)),
+		"spread":   spreadBank(),
+	}
+
+	for name, bank := range banks {
+		for _, decay := range []float64{0, NeutralDecayAmount, 1} {
+			config, err := Config(bank, decay, 48_000)
+			if err != nil {
+				t.Fatalf("%s at decay %v: %v", name, decay, err)
+			}
+
+			if err := config.Validate(); err != nil {
+				t.Errorf("%s at decay %v is not a valid drum: %v", name, decay, err)
+			}
+		}
+	}
+}
+
+func slicesRepeat(value float64, count int) []float64 {
+	out := make([]float64, count)
+	for i := range out {
+		out[i] = value
+	}
+
+	return out
+}
+
+// spreadBank walks every knob to a different interior position, so no two
+// parameters sit at the same normalized point and every branch of the mapping
+// is exercised away from its detent.
+func spreadBank() []float64 {
+	out := make([]float64, len(specs))
+	for i := range out {
+		out[i] = math.Mod(0.17+0.23*float64(i), 1)
+	}
+
+	return out
+}

@@ -1,0 +1,113 @@
+name: CI Go
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.25"
+          cache: true
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build WASM
+        run: GOOS=js GOARCH=wasm go build ./...
+
+      - name: Check go.mod is tidy
+        run: |
+          GOOS=js GOARCH=wasm go mod tidy
+          git diff --exit-code go.mod go.sum
+
+      - name: Check the calibration fixture is current
+        # 152 KB of deterministic renders and analyses over the whole suite.
+        # Nothing in the knob mapping, the modal bank, the cavity solve or the
+        # render can move without this diff showing it, which makes it the
+        # strongest behaviour gate here — and the one that proved the extraction
+        # from algo-drum was behaviour-preserving.
+        #
+        # In algo-drum this check lived only in `just ci` and never in CI. That
+        # was a real gap; it is closed here.
+        run: |
+          go run ./cmd/analyze-physical -suite -o testdata/physical-reference-v2.json
+          git diff --exit-code testdata/physical-reference-v2.json
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.7"
+
+      - name: Check the generated parameter table is current
+        # web/src/model/tomParams.generated.ts mirrors tomparams/tom.go and is
+        # committed so the demo can read defaults synchronously at mount.
+        # Changing a spec without running `just gen-tomparams` must fail here
+        # rather than silently drift from the drum the engine builds.
+        run: |
+          go run ./cmd/gen-tomparams -o web/src/model/tomParams.generated.ts
+          bunx prettier@3.9.5 --write web/src/model/tomParams.generated.ts
+          git diff --exit-code web/src/model/tomParams.generated.ts
+
+      - name: Lint
+        uses: golangci/golangci-lint-action@v9
+        env:
+          # cmd/wasm/main.go is `//go:build js && wasm`, so on the runner's
+          # native GOOS it is invisible to the linter ("no go files to
+          # analyze") — including the only `unsafe` usage in the module. Lint
+          # the WASM target, matching `just lint`.
+          GOOS: js
+          GOARCH: wasm
+        with:
+          # Pinned for reproducibility: an upstream release must not be able to
+          # break CI with no repo change. Must stay a v2.x — .golangci.yml is
+          # schema `version: "2"` and golangci-lint-action@v9 requires v2.
+          version: v2.12.2
+
+  purego:
+    name: Go (purego)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.25"
+          cache: true
+
+      # The Go job above compiles the amd64 assembly tier and never the
+      # portable one: `physical/midpoint_noasm.go` is `!amd64 || purego`, both
+      # false on the runner. The shipped voice is js/wasm and always takes that
+      # file, so without this job the code the browser runs is build-checked
+      # (`GOOS=js GOARCH=wasm go build ./...`) and numerically untested — a new
+      # `_amd64.s` could land beside a broken portable twin and CI would stay
+      # green.
+      #
+      # `purego` on the runner is the closest *testable* stand-in: same source
+      # file, same Go semantics, and a real architecture to run the digests on.
+      # A js/wasm test job would be the real thing and is not possible today —
+      # Go's own FMA-accelerated exp_amd64.s makes math.Exp differ by one ULP
+      # between the two targets, so the committed render digests do not
+      # reproduce there. See AGENTS.md, "The portable path is what ships".
+      #
+      # This module is the only home this argument has: it holds the only
+      # architecture-gated code in either repository.
+      - name: Build the portable path
+        # ./... and not just physical/: the tag is a repo-wide convention, so a
+        # future `!purego` file anywhere must compile under it from the day it
+        # lands. tools/paper-figures is a separate module and is not reached
+        # here; `just lint` covers it.
+        run: go build -tags purego ./...
+
+      - name: Test the portable path
+        # Only physical/...: that is the only tree where the tag selects
+        # different code, so a full `./...` run would recompile an identical
+        # program and spend the time twice.
+        run: go test -tags purego ./physical/...

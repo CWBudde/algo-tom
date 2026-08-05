@@ -1,0 +1,354 @@
+/* Design tokens.
+ *
+ * The categorical slots are the dataviz reference palette's dark steps, taken
+ * in order and capped at three: the first three slots are the ones that clear
+ * every colour-vision gate with all pairs on screen at once, which is the case
+ * here — reference, model and analytic response are drawn over each other, not
+ * side by side. A fourth series would have to fold into "other" or move to its
+ * own chart rather than take a fourth hue.
+ *
+ * The assignment is by entity and never by rank: the recording is always blue
+ * and the model always orange, on every panel, whichever of them is on top.
+ */
+:root {
+  --bg: #0a0b0d;
+  --surface: #12141a;
+  --surface-raised: #191c24;
+  --border: #262a35;
+
+  --text-primary: #e8eaf0;
+  --text-secondary: #a3a9ba;
+  --text-muted: #6d7488;
+
+  --grid: rgba(255, 255, 255, 0.055);
+  --axis: rgba(255, 255, 255, 0.16);
+
+  /* Categorical — by entity, in fixed order. */
+  --reference: #3987e5;
+  --model: #d95926;
+  --analytic: #199e70;
+
+  /* Status. Reserved; never reused as a series colour. */
+  --good: #0ca30c;
+  --warning: #fab219;
+  --critical: #d03b3b;
+
+  --sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  --radius: 6px;
+}
+
+body {
+  font-family: var(--sans);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 18px 20px 64px;
+}
+
+/* --- header ------------------------------------------------------------- */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.masthead h1 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.masthead p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  max-width: 62ch;
+  line-height: 1.5;
+}
+
+.masthead a {
+  color: var(--reference);
+}
+
+.masthead-status {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* --- panels ------------------------------------------------------------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.grid-wide {
+  grid-column: 1 / -1;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px 14px;
+  min-width: 0;
+}
+
+.panel > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.panel h2 {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.panel-note {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  max-width: 68ch;
+}
+
+.panel-note strong {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.panel-empty {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 18px 0;
+  text-align: center;
+}
+
+/* --- controls ----------------------------------------------------------- */
+
+button,
+select,
+input[type="file"] {
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled),
+select:hover {
+  border-color: var(--text-muted);
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--reference);
+  border-color: var(--reference);
+  color: #fff;
+  font-weight: 600;
+}
+
+:is(button, select, .chart, [role="slider"]):focus-visible {
+  outline: 2px solid var(--reference);
+  outline-offset: 2px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- tables ------------------------------------------------------------- */
+
+.table-scroll {
+  overflow-x: auto;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  text-align: right;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 4px 7px;
+  border-bottom: 1px solid var(--border);
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+td {
+  text-align: right;
+  padding: 3px 7px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.035);
+  color: var(--text-secondary);
+}
+
+tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-primary);
+}
+
+tbody tr.selected td {
+  background: rgba(57, 135, 229, 0.16);
+  color: var(--text-primary);
+}
+
+tbody tr[role="button"] {
+  cursor: pointer;
+}
+
+td.num-strong {
+  color: var(--text-primary);
+}
+
+/* --- misc --------------------------------------------------------------- */
+
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 8px;
+}
+
+.stat {
+  min-width: 88px;
+}
+
+.stat dt {
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.stat dd {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-top: 1px;
+}
+
+.stat dd small {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.banner {
+  border-radius: 4px;
+  padding: 7px 10px;
+  font-size: 11px;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.banner-refused {
+  background: rgba(208, 59, 59, 0.14);
+  border: 1px solid rgba(208, 59, 59, 0.42);
+  color: #f0b8b8;
+}
+
+.banner-note {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.fault {
+  max-width: 60ch;
+  margin: 18vh auto;
+  text-align: center;
+}
+
+.fault h1 {
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.fault pre {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px;
+  margin: 12px 0;
+}
+
+.busy {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--warning);
+}
+
+.si-source {
+  display: block;
+  width: 100%;
+  /* Tall enough to show the structure of a head block without scrolling, which
+     is where most of the interesting quantities are. */
+  height: 300px;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: #0d0f13;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 10px;
+  tab-size: 2;
+}
+
+.si-source:focus-visible {
+  outline: 2px solid var(--reference);
+  outline-offset: -1px;
+  border-color: transparent;
+}

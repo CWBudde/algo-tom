@@ -1,0 +1,43 @@
+.term-bars {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.term-label {
+  fill: var(--text-secondary);
+  font-family: var(--sans);
+  font-size: 10px;
+  text-anchor: end;
+}
+
+.term-value {
+  fill: var(--text-primary);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-anchor: end;
+}
+
+.term-value-inside {
+  fill: var(--text-muted);
+}
+
+.term-gate-label {
+  fill: var(--text-muted);
+  font-family: var(--sans);
+  font-size: 9px;
+  text-anchor: middle;
+}
+
+.term-total {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.term-total strong {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}

@@ -1,0 +1,13 @@
+.sweep-controls {
+  margin-bottom: 10px;
+}
+
+.sweep-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
