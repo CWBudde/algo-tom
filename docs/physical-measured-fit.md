@@ -8,7 +8,7 @@ It does not report a current fit. Every fitted bank in the repository was
 measured against `reference/tom.wav`, a recording of unknown provenance deleted
 from the working tree on 2026-08-01, and against an objective whose partial terms have since been
 shown not to reproduce. Both are covered by
-[PLAN.md § P10](https://github.com/cwbudde/algo-drum/blob/main/PLAN.md#open-work-p10),
+[PLAN.md § P10](PLAN.md#open-work-p10),
 which is the authority for the plan; this page is the method and the evidence
 behind it and deliberately does not restate P10 at length.
 

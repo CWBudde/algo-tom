@@ -79,6 +79,19 @@ factor over the first 50 ms runs ρ = +0.91 against the file index.
 the evidence record, and it carries the results that have been superseded as well
 as the ones that stand. Read it before quoting any fit number or gate.
 
+## What is still open
+
+[PLAN.md](PLAN.md) is the forward backlog — the P-numbered build phases with the
+document that holds each one's evidence, the N-numbered work on the objective
+itself, and the items that are closed on evidence and should not be re-opened.
+Its numbers are cited from code comments and from `docs/`, so treat them as
+stable identifiers rather than an ordering.
+
+The headline open question is **N-series**: the objective cannot resolve much of
+what it reports, one shared parameter bank is structurally wrong across a
+velocity series, and `physicalTom.damping` pins against its stop in two
+independent runs — a bound, not a fit.
+
 ## Versioning
 
 `v0.x`. Nothing here is behind `internal/`, because algo-drum needs `physical`
