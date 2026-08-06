@@ -59,7 +59,7 @@ func GenerateReferenceSuite() (ReferenceSuite, error) {
 
 	suite := ReferenceSuite{
 		SchemaVersion: ReferenceSchemaVersion,
-		Name:          "algo-drum physical calibration v2",
+		Name:          "algo-tom physical calibration v2",
 		License:       "MIT; see repository LICENSE",
 		SourceType:    "deterministic synthetic calibration",
 		Provenance: "Generated from DefaultPhysicalDrum by " +

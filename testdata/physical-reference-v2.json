@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "name": "algo-drum physical calibration v2",
+  "name": "algo-tom physical calibration v2",
   "license": "MIT; see repository LICENSE",
   "sourceType": "deterministic synthetic calibration",
   "provenance": "Generated from DefaultPhysicalDrum by go run ./cmd/analyze-physical -suite -o testdata/physical-reference-v2.json",
