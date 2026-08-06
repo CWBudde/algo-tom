@@ -185,7 +185,7 @@ free gain: 1 is the physical ceiling, not a neutral default. The shipped value i
 Four mechanisms were offered for a gap that size — vent leakage, the one-mode
 lumped reduction, shell flex, and the head's non-piston mode shape. **All four
 are eliminated**, and between them they eliminate the gap rather than explain it.
-PLAN.md's [N4](../PLAN.md) carries the summary; this section carries the
+PLAN.md's [N4](https://github.com/cwbudde/algo-drum/blob/main/PLAN.md) carries the summary; this section carries the
 arithmetic.
 
 #### The vent diverts a few per cent
@@ -285,7 +285,7 @@ PLAN's N14 asks for all three.
 
 #### Why the retarget is nonetheless not clean
 
-Retargeting is [P10/N4](../PLAN.md), and it is no longer blocked on a physical
+Retargeting is [P10/N4](https://github.com/cwbudde/algo-drum/blob/main/PLAN.md), and it is no longer blocked on a physical
 capture: the licensed reference set is an **8" × 8" tom of known geometry** with
 stated head gauges, so its split can be _computed_ rather than fitted. See
 [`physical-objective-validation.md`](physical-objective-validation.md) for how
@@ -398,7 +398,7 @@ migration that has ever touched it, and — until this section was written — n
 in the paper's provenance table. Every other mention of it above is a symbol in
 an equation; the passivity argument in particular shows only that it dissipates
 for either sign, which is a statement about its _sign_ and not about its size.
-PLAN.md's [N19](../PLAN.md) is the item.
+PLAN.md's [N19](https://github.com/cwbudde/algo-drum/blob/main/PLAN.md) is the item.
 
 **What it currently is.** The sections are \((s^2+\lambda s+\omega_c^2)\), so
 \(\lambda\) is the coefficient of \(s\) and the envelope decays at
@@ -523,7 +523,7 @@ Measured at the shipped default against the same configuration with
   (\(\times1.155\)), 579.0 Hz at 1.15× radius (\(\times0.871\)), and 663.0 Hz at
   1.4× head tension — a 40 % tension change, five semitones on every head mode,
   moves it by 0.26 %. That is
-  [PLAN's](../PLAN.md) P9/M2 confirm criterion, and a test asserts it.
+  [PLAN's](https://github.com/cwbudde/algo-drum/blob/main/PLAN.md) P9/M2 confirm criterion, and a test asserts it.
 - **The microphone barely notices, in broadband terms.** RMS over a second moves
   from 0.057609 to 0.057755 and the peak from 0.8954 to 0.8932. The configured
   pickup is on the batter side and the resonant head's own radiation is
@@ -682,7 +682,7 @@ modal case on the shipped default. `TestLumpedCavityHasNoTransversePartial` hold
 that.
 
 Tests for all of this are in
-[`cavity_transverse_test.go`](../internal/physical/cavity_transverse_test.go),
+[`cavity_transverse_test.go`](../physical/cavity_transverse_test.go),
 alongside the internal-state versions in `cavity_modes_test.go`.
 
 ### The confirmation is a weak-coupling result

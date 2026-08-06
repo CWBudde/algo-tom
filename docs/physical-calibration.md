@@ -60,7 +60,7 @@ alone gives \(T_{60}\) independent of frequency and \(d_2\) alone gives
 > [`physical-objective-validation.md` §Result 11a](physical-objective-validation.md),
 > which supersedes §Result 10's \(f^{-0.52}\) — that was measured through the
 > pre-N17 window, which truncated the low partials and flattened the slope;
-> what to do about it is [P10/N3](../PLAN.md), which is waiting on a fit against
+> what to do about it is [P10/N3](https://github.com/cwbudde/algo-drum/blob/main/PLAN.md), which is waiting on a fit against
 > that reference. Nothing below has been changed yet, and one recording would not
 > be enough to change it.
 
@@ -105,7 +105,7 @@ splits each head-pair mode into an in-phase and an out-of-phase member: the
 squeezing member pumps the cavity and is heavily damped, the sliding member is
 not. The model has that mechanism, but only for \(m = 0\), and only as the
 \(\Delta\) correction above. Extending it is
-[P10/N3](../PLAN.md), which also states the check that keeps the extension
+[P10/N3](https://github.com/cwbudde/algo-drum/blob/main/PLAN.md), which also states the check that keeps the extension
 honest — a fitted per-mode damping vector is physics if its sign pattern
 reproduces the predicted pairwise alternation, and fitted noise if it is
 structureless.
@@ -379,7 +379,7 @@ is in [`physical-objective-validation.md`](physical-objective-validation.md).
 
 `reference/tom.wav`, which earlier work on this path was fitted against, was
 44.1 kHz, a spaced pair, of unknown provenance and unlicensed. It was deleted on
-2026-08-01 ([P10/N8](../PLAN.md)) and no number derived from it survives in this
+2026-08-01 ([P10/N8](https://github.com/cwbudde/algo-drum/blob/main/PLAN.md)) and no number derived from it survives in this
 document.
 
 ## Dependency compatibility

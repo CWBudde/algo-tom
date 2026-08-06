@@ -332,4 +332,4 @@ So widening the attack layer, or moving it, is not the lever. The actionable
 defect is a damping-distribution problem in the modal band — see
 [`physical-objective-validation.md`](physical-objective-validation.md) for the
 residual budget and the falsification tests behind that conclusion, and
-[P10/N3](../PLAN.md) for the work it implies.
+[P10/N3](https://github.com/cwbudde/algo-drum/blob/main/PLAN.md) for the work it implies.
