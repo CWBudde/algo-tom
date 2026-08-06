@@ -1490,6 +1490,56 @@ time-varying residual and reject two observation-side explanations. They do not
 identify a unique physical mechanism. Result 13 simultaneously rejects the one
 mode correction that had been proposed as that mechanism.
 
+## Result 15 — the current objective cannot identify cavity loss
+
+N19 establishes that the cavity's 659.5 Hz transverse mode is under-damped
+against the head loss law, but the default pressure loss of 5 /s has no physical
+calibration. Before asking a new capture to calibrate it, the existing licensed
+recordings can answer a narrower question: does the current objective constrain
+the field at all?
+
+`cmd/fit-physical -cavity-loss` is the engineering override for that experiment.
+Like `-mode-correction`, it is not a product parameter and is recorded in the
+report and checkpoint fingerprint. An explicit zero means a lossless cavity;
+leaving the flag unset keeps the configured default. With `-rescore-report`, the
+normalised bank and all sixteen per-take velocities stay fixed while every WAV is
+reloaded, every take is re-rendered and every feature is re-extracted.
+
+Against the same archived joint fit as Results 13–14:
+
+| cavity loss λ |  total | decay log ratio | spectral dB | envelope dB | glide cents |
+| ------------: | -----: | --------------: | ----------: | ----------: | ----------: |
+|          0 /s | 15.209 |           0.621 |      14.287 |       3.813 |      25.296 |
+|          5 /s | 15.186 |           0.620 |      14.287 |       3.813 |      25.195 |
+|         10 /s | 15.183 |           0.620 |      14.288 |       3.814 |      25.092 |
+|         15 /s | 15.168 |           0.620 |      14.288 |       3.814 |      24.617 |
+|         20 /s | 15.154 |           0.620 |      14.288 |       3.815 |      24.201 |
+|         30 /s | 15.131 |           0.620 |      14.288 |       3.816 |      23.470 |
+|         40 /s | 15.112 |           0.620 |      14.289 |       3.818 |      22.866 |
+|         60 /s | 15.104 |           0.620 |      14.290 |       3.820 |      22.547 |
+|         80 /s | 15.125 |           0.620 |      14.290 |       3.822 |      23.122 |
+
+The shallow minimum near 60 /s is **not a fitted value**. It improves the
+shipped 5 /s total by only **0.083**, against a measured total-objective floor of
+6.32 on these references, and the complete 0–80 /s span moves only 0.106. Even
+the terms designed to read decay barely respond: partial decay is unchanged to
+the displayed precision and amplitude envelope moves by 0.007 dB, against gates
+of 0.55 and 1.5 dB. Almost all of the apparent improvement is 2.65 cents in
+glide, itself only 0.088 of its 30-cent gate.
+
+**What this settles.** The licensed velocity series cannot calibrate λ through
+this objective, and a full search at 60 /s is not earned. N19 therefore stays
+physical-measurement-bound and the shipped default stays at 5. The result also
+prevents a tempting circular argument: choosing 60 because it matches the head
+ζ and then pointing at the 0.083 objective improvement would not be two pieces of
+evidence; neither exceeds the measurement floor.
+
+Reproduction is the same sixteen-reference `-rescore-report` command as Result
+13, with `-cavity-loss <rate>`. The sweep spans the lossless control, the shipped
+default, the 13.6 /s threshold at which N19's under-damping regression begins to
+close, and approximately 60 /s where the 659.5 Hz cavity mode reaches the head
+law's ζ.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -1541,3 +1591,8 @@ mode correction that had been proposed as that mechanism.
    arbitrary static per-band correction only 9.81 dB, both against a 3.5 dB gate.
    The residual is time-varying; neither missing high-band modes nor a static
    observation filter is its principal cause.
+9. **Cavity loss is not identifiable from the current fit** (Result 15). Holding
+   the fitted bank and velocities fixed while sweeping λ from 0 to 80 /s moves
+   the total by only 0.106, against the 6.32 objective floor. The shallow minimum
+   near 60 /s is not evidence for changing the default; N19 still needs a
+   radiation-versus-internal damping measurement.

@@ -1619,6 +1619,20 @@ than the item described. The number is kept because things point at it.
       default 5, while zero remains the valid lossless choice. A regression test
       pins both sides. The physical calibration half of N19 remains open.
 
+      **The current fit was asked before a new capture, 2026-08-07, and it cannot
+      answer.** `cmd/fit-physical -cavity-loss` now provides a reportable
+      engineering override, including the explicit zero-loss control, and
+      `-rescore-report` was used to hold the archived bank and all sixteen
+      velocities fixed while sweeping λ = 0, 5, 10, 15, 20, 30, 40, 60 and
+      80 /s. The total spans only **15.104–15.209**; the shallow minimum at 60
+      improves the shipped 5 by **0.083**, against this reference set's 6.32
+      measured objective floor. Decay is unchanged to three decimal places and
+      envelope moves by 0.007 dB; almost all of the movement is a sub-gate glide
+      change. So no full refit and no retune are earned. Result 15 in
+      [`physical-objective-validation.md`](docs/physical-objective-validation.md)
+      carries the table. The unchecked item is now irreducibly the physical
+      radiation-versus-internal damping measurement, not another fit experiment.
+
 - [x] **N20: can the objective's staircase be smoothed?** _Opened by N6, which
       measured it rather than assuming it._ The fitting objective is deterministic
       but piecewise-constant at the scale its own parameters live at: a

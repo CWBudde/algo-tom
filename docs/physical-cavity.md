@@ -468,6 +468,17 @@ product decision: four committed render digests regenerate, and
 \(\lambda \ge 13.6\), which is the point of it — the closing is what gets
 written down.
 
+**The licensed recordings cannot choose it through the objective either.** A
+guarded re-score of the current sixteen-take joint fit sweeps λ from the lossless
+control at 0 through 80 /s while holding the normalised bank and every fitted
+strike velocity fixed. The total spans only **15.104–15.209**, and the apparent
+minimum near 60 /s improves the shipped 5 /s by **0.083**, against the 6.32
+measured objective floor. Partial decay is unchanged to three decimal places and
+amplitude envelope moves by 0.007 dB; almost all of the movement is a sub-gate
+change in glide. [`physical-objective-validation.md`](physical-objective-validation.md)
+Result 15 records the full table and reproduction path. This is evidence that
+the existing fit cannot calibrate λ, not evidence that 60 /s is the answer.
+
 **The persistence hazard found here is closed.** A persisted document may predate
 the field even though no version migration names it. Decoding therefore checks
 field presence: an absent `lossPerSecond` receives the shipped default 5, while
