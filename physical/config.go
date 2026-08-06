@@ -735,6 +735,23 @@ func DecodeConfig(data []byte) (PhysicalDrum, error) {
 		return PhysicalDrum{}, fmt.Errorf("%w: decode: %v", ErrInvalidConfig, err)
 	}
 
+	// Every schema this decoder accepts had a lossy cavity, and every current
+	// EncodeConfig writes this field because it is not optional. The JSON zero
+	// value cannot carry that history: an omitted field and an explicitly chosen
+	// lossless cavity both otherwise decode to 0. Preserve the latter, which is a
+	// valid configuration used by the energy tests, and move only an absent field
+	// onto the documented default.
+	var fields struct {
+		Cavity map[string]json.RawMessage `json:"cavity"`
+	}
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return PhysicalDrum{}, fmt.Errorf("%w: inspect fields: %v", ErrInvalidConfig, err)
+	}
+
+	if _, present := fields.Cavity["lossPerSecond"]; !present {
+		config.Cavity.LossPerSecond = DefaultPhysicalDrum().Cavity.LossPerSecond
+	}
+
 	if config.Version == legacyConfigVersion {
 		migrateV1Config(&config)
 	}

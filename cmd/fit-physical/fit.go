@@ -51,6 +51,13 @@ type evaluator struct {
 	// set to, so its result is evidence about the bound and not a bank to ship.
 	lossScale float64
 
+	// cavityLossPerSecond overrides the uncalibrated cavity pressure-loss field.
+	// It is deliberately not a product parameter: N19 needs to learn whether the
+	// current recordings can see the field before a physical calibration is
+	// attempted. Nil keeps the configured default; a pointer admits the meaningful
+	// zero-loss control without confusing it with "not specified".
+	cavityLossPerSecond *float64
+
 	// corrections override the loss law at named modes, on both heads, after
 	// the bank has been mapped. It is the same kind of thing as lossScale and
 	// not a knob: the shipped correction table has exactly one entry, the (0,1),
@@ -137,6 +144,10 @@ func (e *evaluator) config() (physical.PhysicalDrum, error) {
 	if e.lossScale > 0 && e.lossScale != 1 {
 		tomparams.ScaleHeadLosses(&config.Batter, e.lossScale)
 		tomparams.ScaleHeadLosses(&config.Resonant, e.lossScale)
+	}
+
+	if e.cavityLossPerSecond != nil {
+		config.Cavity.LossPerSecond = *e.cavityLossPerSecond
 	}
 
 	for _, correction := range e.corrections {

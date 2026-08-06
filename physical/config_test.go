@@ -34,6 +34,56 @@ func TestConfigRoundTrip(t *testing.T) {
 	}
 }
 
+// An omitted cavity loss used to decode as an intentional lossless cavity,
+// even though every encoder writes the field and every shipped schema used the
+// lossy default. Absence and an explicit zero are different persisted choices.
+func TestDecodeConfigDefaultsOnlyAnAbsentCavityLoss(t *testing.T) {
+	t.Parallel()
+
+	config := DefaultPhysicalDrum()
+	encoded, err := EncodeConfig(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var document map[string]any
+	if err := json.Unmarshal(encoded, &document); err != nil {
+		t.Fatal(err)
+	}
+	cavity, ok := document["cavity"].(map[string]any)
+	if !ok {
+		t.Fatalf("cavity is not an object: %#v", document["cavity"])
+	}
+	delete(cavity, "lossPerSecond")
+
+	withoutLoss, err := json.Marshal(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := DecodeConfig(withoutLoss)
+	if err != nil {
+		t.Fatalf("DecodeConfig(without lossPerSecond) error = %v", err)
+	}
+	if decoded.Cavity.LossPerSecond != config.Cavity.LossPerSecond {
+		t.Fatalf("absent cavity loss decoded as %v, want default %v",
+			decoded.Cavity.LossPerSecond, config.Cavity.LossPerSecond)
+	}
+
+	cavity["lossPerSecond"] = 0.0
+	explicitlyLossless, err := json.Marshal(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err = DecodeConfig(explicitlyLossless)
+	if err != nil {
+		t.Fatalf("DecodeConfig(explicit zero lossPerSecond) error = %v", err)
+	}
+	if decoded.Cavity.LossPerSecond != 0 {
+		t.Fatalf("explicit zero cavity loss decoded as %v, want 0",
+			decoded.Cavity.LossPerSecond)
+	}
+}
+
 func TestConfigRejectsUnsupportedVersion(t *testing.T) {
 	t.Parallel()
 

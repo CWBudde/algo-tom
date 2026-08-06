@@ -233,34 +233,29 @@ log-linear decay fit while keeping R² high. Both are measured in
 [`physical-objective-validation.md`](physical-objective-validation.md) and are
 P10's N2.
 
-## The two genuine model errors
+## The current residual
 
-Only two of the nine terms carry model error that survives the measurement above:
-the **spectral envelope**, at 11.07 dB against a floor around 3.2–3.4 dB, and the
-**spurious share**, at 0.327 against a 0.121 floor. Both were measured against the
-retired recording, so the totals around them are gone; these two are quoted
-because the envelope term reproduces and because the defect behind them is
-identified.
+The old 11.07 dB / 186 Hz account belonged to the retired recording and is no
+longer the result. Re-run on the committed sixteen-take low-pitch target, the
+joint fit's spectral envelope is **14.29 dB against a 3.5 dB gate**. Its four
+windows read **8.86 / 12.57 / 17.97 / 17.75 dB**: already wrong at attack and
+roughly twice as wrong through body and tail.
 
-**They are the same defect seen twice.** The model synthesizes a mode at 186 Hz
-with a T60 of **1.81 s** — the longest-ringing thing it produces — that the
-recording does not contain. It is simultaneously the top contributor to the
-envelope term, most of the spurious share, and part of the frequency error.
+Two falsifications survive the target change. Re-centering and restricting the
+comparison to the model's fully modal band reaches only **11.70 dB**. Fitting an
+arbitrary static correction with one control per band reaches only **9.81 dB**,
+the lower bound for any static observation filter on these features. The
+residual is time-varying; high-band coverage and static radiation shape are real
+but secondary. Current tables and the committed reproduction path are Result 14
+of [`physical-objective-validation.md`](physical-objective-validation.md#result-14--the-residual-findings-survive-on-the-current-target).
 
-**It is a damping-distribution defect, not a spectral-shape one.** Decomposing the
-envelope term by window gives attack 6.46 / early 9.99 / body 14.36 / tail
-13.47 dB: flat at onset, diverging monotonically with time. The residual budgets
-into a measurement floor, a large time-varying part that is the actual target, and
-a small static-shape part — three independent routes agree, and the numbers are in
-[`physical-objective-validation.md`](physical-objective-validation.md#result-2--the-residual-budgeted).
-
-The missing freedom is **structured, not free-per-mode**. No smooth loss law can
-reach the decay gate: fitting a smooth power law to the reference's own T60s
-leaves **0.677**, and the model already achieves **0.573**. What a smooth γ(k)
-cannot express is in-phase/out-of-phase head-pair splitting, which the model has
-only for m = 0. P10's N3 is where that is addressed, and it says to check the sign
-pattern before fitting any per-mode damping vector: alternation is physics,
-structurelessness is fitted noise.
+The damping evidence is narrower than the old mechanism claim. Resolved close
+pairs have a median ring-time ratio of 1.39 and synthetic controls show the split
+is real, but the predicted cavity sign is absent. A proposed explicit loss on
+the batter (1,1) was then tested directly: **1 /s raises the total 15.186 →
+18.823**, and every larger rate is worse. Pairwise damping freedom remains a
+model limitation; neither a signed physical mechanism nor a shippable correction
+has been identified.
 
 ## Recorded negative results
 

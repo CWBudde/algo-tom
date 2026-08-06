@@ -323,13 +323,14 @@ reference set now supplies.
 
 It is tempting to read the sections above as saying the voice's remaining error
 is above the top retained mode, in the region only this layer covers. **It is
-not**, and the point has been measured rather than argued: band-limiting the
-spectral-envelope error to 50 Hz–2 kHz, where the model has full modal content,
-moves it only from **11.07 to 9.11 dB**. The band-coverage hypothesis is real and
-worth about 2 dB of 11; the rest is inside the modal band.
+not**, and the point has been re-measured on the current sixteen-take target:
+band-limiting the spectral-envelope error to 50 Hz–2 kHz, where the model has
+full modal content, moves it only from **14.29 to 11.70 dB**. The band-coverage
+hypothesis is real and worth 2.59 dB; the rest is inside the modal band.
 
-So widening the attack layer, or moving it, is not the lever. The actionable
-defect is a damping-distribution problem in the modal band — see
+So widening the attack layer, or moving it, is not the lever. The residual is
+time-varying and lies substantially in the modal band — see
 [`physical-objective-validation.md`](physical-objective-validation.md) for the
-residual budget and the falsification tests behind that conclusion, and
-[P10/N3](PLAN.md) for the work it implies.
+current residual budget and falsification tests. N3's proposed single-mode
+damping correction was itself falsified, so this bounds the attack layer without
+claiming a unique repair.

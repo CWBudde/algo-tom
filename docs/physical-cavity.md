@@ -393,8 +393,8 @@ stiffness scale is fitted, and four candidate explanations for its distance from
 the rigid ceiling are eliminated arithmetically. \(\lambda\) —
 `Cavity.LossPerSecond`, the pressure loss — is the one quantity in this section
 with none of that. It is `5` in `config.go`, with no comment where its two
-neighbours carry fifteen and nine lines of justification, no citation, no
-migration that has ever touched it, and — until this section was written — no row
+neighbours carry fifteen and nine lines of justification, no citation, and —
+until this section was written — no row
 in the paper's provenance table. Every other mention of it above is a symbol in
 an equation; the passivity argument in particular shows only that it dissipates
 for either sign, which is a statement about its _sign_ and not about its size.
@@ -468,10 +468,12 @@ product decision: four committed render digests regenerate, and
 \(\lambda \ge 13.6\), which is the point of it — the closing is what gets
 written down.
 
-**One hazard worth recording while it is in view.** No migration has ever touched
-`Cavity.LossPerSecond`, so a persisted document that omits the field decodes to
-0 — the lossless limit, not the shipped 5. Nothing known writes such a document,
-and nothing checks that either.
+**The persistence hazard found here is closed.** A persisted document may predate
+the field even though no version migration names it. Decoding therefore checks
+field presence: an absent `lossPerSecond` receives the shipped default 5, while
+an explicit `0` remains the valid lossless choice. The distinction is pinned by
+`TestDecodeConfigDefaultsOnlyAnAbsentCavityLoss`; this repairs persistence and
+does not supply the missing physical calibration above.
 
 ## Closed: what the one-mode cavity was not hiding
 

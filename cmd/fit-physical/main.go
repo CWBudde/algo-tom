@@ -310,6 +310,8 @@ type Report struct {
 	Baseline      Candidate        `json:"baseline"`
 	Best          *Candidate       `json:"best,omitempty"`
 	Targets       []match.Features `json:"targets"`
+	// Residual is the optional reproducible falsification report from fresh features.
+	Residual *ResidualAnalysis `json:"residual,omitempty"`
 }
 
 // ReferenceInfo records what was measured, so a report can be read a year
@@ -338,6 +340,10 @@ type SearchInfo struct {
 	// LossScale is 1 for every run that stays inside the shipped ranges, and
 	// anything else marks a report whose bank the product cannot express.
 	LossScale float64 `json:"lossScale,omitempty"`
+	// CavityLossPerSecond is present only for an engineering override. The
+	// pointer preserves the distinction between no override and the valid
+	// lossless control at zero.
+	CavityLossPerSecond *float64 `json:"cavityLossPerSecond,omitempty"`
 	// SearchBlind marks a report whose search included the parameters the
 	// objective is measured to be blind to. Such a run is evidence about the
 	// objective and not a bank to ship, so a report carrying it should not be
@@ -347,6 +353,9 @@ type SearchInfo struct {
 	// reason LossScale is here: they describe a drum whose correction table the
 	// product does not ship, so the bank in such a report is not one either.
 	ModeCorrections string `json:"modeCorrections,omitempty"`
+	// RescoredFrom names the report whose bank and velocities were held fixed;
+	// references, renders, features and terms are all recomputed.
+	RescoredFrom string `json:"rescoredFrom,omitempty"`
 	// SeedErrorCents records what the analytic pre-solve achieved for each
 	// seeded restart, best first. It is the honest caption for a seeded run: a
 	// low number here says the starting point matched the reference's partial
@@ -386,6 +395,8 @@ func run(args []string, stdout, stderr io.Writer) error {
 		"stick mass in grams, or 0 for the configured default")
 	lossScale := flags.Float64("loss-scale", 1,
 		"extra multiplier on every head loss rate, to search past DAMP's own range")
+	cavityLoss := flags.Float64("cavity-loss", 0,
+		"override cavity pressure loss in 1/s (engineering experiment; unset keeps the configured default)")
 	seededRestarts := flags.Int("seeded-restarts", 0,
 		"start this many restarts from an analytic solve for the reference's partial frequencies")
 	seedWidth := flags.Float64("seed-width", 0.25,
@@ -396,6 +407,10 @@ func run(args []string, stdout, stderr io.Writer) error {
 	restarts := flags.Int("restarts", 0, "independent seeded runs, best of; 0 picks one per available core")
 	seed := flags.Int64("seed", 1, "base RNG seed; restart n uses seed+n")
 	reportOnly := flags.Bool("report-only", false, "measure the shipped defaults against the reference and stop")
+	rescorePath := flags.String("rescore-report", "",
+		"re-score the best bank and per-take velocities in this report, without searching")
+	residualAnalysis := flags.Bool("residual-analysis", false,
+		"with -rescore-report, measure the four-window, band-limit and static-EQ residual")
 	velocity := flags.Float64("velocity", defaultVelocity,
 		"strike velocity for -report-only, in the search's own 0-1 units; ignored when searching")
 	progressEvery := flags.Int("progress", 500,
@@ -476,6 +491,11 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return fmt.Errorf("%w: -reference is required", errInvalidFitOption)
 	}
 
+	if err := validateRescoreOptions(*rescorePath, *residualAnalysis,
+		*reportOnly, *inspect, *identify.scope != "", *checkpointPath != ""); err != nil {
+		return err
+	}
+
 	if repeated := references.duplicate(); repeated != "" {
 		return fmt.Errorf("%w: reference %q given twice", errInvalidFitOption, repeated)
 	}
@@ -532,6 +552,15 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return fmt.Errorf("%w: loss scale %v", errInvalidFitOption, *lossScale)
 	}
 
+	var cavityLossOverride *float64
+	if flagWasSet(flags, "cavity-loss") {
+		if math.IsNaN(*cavityLoss) || *cavityLoss < 0 || *cavityLoss > 10_000 {
+			return fmt.Errorf("%w: cavity loss %v", errInvalidFitOption, *cavityLoss)
+		}
+
+		cavityLossOverride = cavityLoss
+	}
+
 	// Velocity is the one dimension of the search space -fix cannot reach, and
 	// it is not a gain: it sets the contact duration, the size of the nonlinear
 	// glide and the balance between the modal and stochastic layers. Re-scoring
@@ -569,7 +598,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 
-	bank, free, err := resolveFixed(fixed, !*reportOnly, *searchBlind)
+	bank, free, err := resolveFixed(fixed, !*reportOnly && *rescorePath == "", *searchBlind)
 	if err != nil {
 		return err
 	}
@@ -631,18 +660,19 @@ func run(args []string, stdout, stderr io.Writer) error {
 	}
 
 	base := &evaluator{
-		references:      targets,
-		referencePaths:  references.paths,
-		options:         options,
-		weights:         match.DefaultWeights(),
-		bank:            bank,
-		free:            free,
-		sampleRateHz:    sampleRateHz,
-		durationSeconds: *duration,
-		contact:         physical.ContactModel(*contact),
-		malletMassKg:    *malletGrams / 1000,
-		lossScale:       *lossScale,
-		corrections:     corrections.entries,
+		references:          targets,
+		referencePaths:      references.paths,
+		options:             options,
+		weights:             match.DefaultWeights(),
+		bank:                bank,
+		free:                free,
+		sampleRateHz:        sampleRateHz,
+		durationSeconds:     *duration,
+		contact:             physical.ContactModel(*contact),
+		malletMassKg:        *malletGrams / 1000,
+		lossScale:           *lossScale,
+		cavityLossPerSecond: cavityLossOverride,
+		corrections:         corrections.entries,
 		// Rendered at the reference's own rate, so no resampler ever enters
 		// the measurement path on either side.
 		buffer:     make([]float64, int(*duration*sampleRateHz)),
@@ -659,19 +689,20 @@ func run(args []string, stdout, stderr io.Writer) error {
 		ObjectiveFloor:     *floor,
 		Targets:            targets,
 		Search: SearchInfo{
-			Variant:         *variant,
-			Iterations:      *iterations,
-			Population:      *population,
-			Restarts:        *restarts,
-			Seed:            *seed,
-			DurationSeconds: *duration,
-			Quality:         *quality,
-			Contact:         *contact,
-			MalletGrams:     *malletGrams,
-			LossScale:       *lossScale,
-			SearchBlind:     *searchBlind,
-			ModeCorrections: corrections.String(),
-			FixedParams:     fixed,
+			Variant:             *variant,
+			Iterations:          *iterations,
+			Population:          *population,
+			Restarts:            *restarts,
+			Seed:                *seed,
+			DurationSeconds:     *duration,
+			Quality:             *quality,
+			Contact:             *contact,
+			MalletGrams:         *malletGrams,
+			LossScale:           *lossScale,
+			CavityLossPerSecond: cavityLossOverride,
+			SearchBlind:         *searchBlind,
+			ModeCorrections:     corrections.String(),
+			FixedParams:         fixed,
 		},
 	}
 
@@ -706,6 +737,13 @@ func run(args []string, stdout, stderr io.Writer) error {
 	}
 
 	_, _ = fmt.Fprintf(stderr, "baseline:  %s\n", summarize(report.Baseline.Terms))
+
+	if *rescorePath != "" {
+		return runRescore(stdout, stderr, base, report, rescoreOptions{
+			path: *rescorePath, residual: *residualAnalysis, wavPath: *wavPath,
+			wavDuration: *wavDuration, wavTake: *wavTake, outputPath: *outputPath,
+		})
+	}
 
 	// The pre-solve is analytic and takes a second or two, so it runs before the
 	// checkpoint is opened and its outcome goes into the fingerprint: a resume
@@ -761,24 +799,25 @@ func run(args []string, stdout, stderr io.Writer) error {
 		// The baseline goes into the fingerprint, so it has to be measured
 		// before the checkpoint is opened — which it is, just above.
 		fingerprint := Fingerprint{
-			SeededRestarts:  len(seeds),
-			SeedWidth:       fingerprintSeedWidth,
-			Reference:       strings.Join(references.paths, "\n"),
-			Channel:         *channel,
-			Contact:         *contact,
-			MalletGrams:     *malletGrams,
-			LossScale:       *lossScale,
-			SearchBlind:     *searchBlind,
-			ModeCorrections: corrections.String(),
-			Quality:         *quality,
-			Variant:         *variant,
-			DurationSeconds: *duration,
-			Iterations:      *iterations,
-			Population:      *population,
-			Restarts:        *restarts,
-			Seed:            *seed,
-			Fixed:           fixed,
-			BaselineCost:    report.Baseline.Terms.Total,
+			SeededRestarts:      len(seeds),
+			SeedWidth:           fingerprintSeedWidth,
+			Reference:           strings.Join(references.paths, "\n"),
+			Channel:             *channel,
+			Contact:             *contact,
+			MalletGrams:         *malletGrams,
+			LossScale:           *lossScale,
+			CavityLossPerSecond: cavityLossOverride,
+			SearchBlind:         *searchBlind,
+			ModeCorrections:     corrections.String(),
+			Quality:             *quality,
+			Variant:             *variant,
+			DurationSeconds:     *duration,
+			Iterations:          *iterations,
+			Population:          *population,
+			Restarts:            *restarts,
+			Seed:                *seed,
+			Fixed:               fixed,
+			BaselineCost:        report.Baseline.Terms.Total,
 		}
 
 		// -inspect and -hessian both read a stored *position* and re-measure

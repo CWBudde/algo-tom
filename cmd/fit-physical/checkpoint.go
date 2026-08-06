@@ -75,11 +75,12 @@ type Fingerprint struct {
 	// order they were given. Order is part of it: the velocities occupy the tail
 	// of every stored position, one per take, so resuming a re-ordered list
 	// would hand each take another take's velocity and never say so.
-	Reference   string  `json:"reference"`
-	Channel     string  `json:"channel"`
-	Contact     string  `json:"contact,omitempty"`
-	MalletGrams float64 `json:"malletGrams,omitempty"`
-	LossScale   float64 `json:"lossScale,omitempty"`
+	Reference           string   `json:"reference"`
+	Channel             string   `json:"channel"`
+	Contact             string   `json:"contact,omitempty"`
+	MalletGrams         float64  `json:"malletGrams,omitempty"`
+	LossScale           float64  `json:"lossScale,omitempty"`
+	CavityLossPerSecond *float64 `json:"cavityLossPerSecond,omitempty"`
 	// SearchBlind widens the search space itself, so a checkpoint taken with it
 	// set has positions of a different length. Resuming across it would not
 	// merely mix two searches, it would misread every stored vector.
@@ -115,6 +116,7 @@ func (f Fingerprint) disagreement(other Fingerprint) string {
 		{"contact", f.Contact == other.Contact},
 		{"mallet mass", f.MalletGrams == other.MalletGrams},
 		{"loss scale", f.LossScale == other.LossScale},
+		{"cavity loss", sameOptionalFloat(f.CavityLossPerSecond, other.CavityLossPerSecond)},
 		{
 			"mode corrections, so the drum being fitted is a different one",
 			f.ModeCorrections == other.ModeCorrections,
@@ -146,6 +148,14 @@ func (f Fingerprint) disagreement(other Fingerprint) string {
 	}
 
 	return ""
+}
+
+func sameOptionalFloat(left, right *float64) bool {
+	if left == nil || right == nil {
+		return left == nil && right == nil
+	}
+
+	return *left == *right
 }
 
 func sameAssignments(left, right map[string]float64) bool {

@@ -119,6 +119,7 @@ func TestFingerprintNamesWhatChanged(t *testing.T) {
 	}{
 		"reference":    {func(f *Fingerprint) { f.Reference = "other.wav" }, "reference"},
 		"mallet":       {func(f *Fingerprint) { f.MalletGrams = 5 }, "mallet mass"},
+		"cavity loss":  {func(f *Fingerprint) { value := 20.0; f.CavityLossPerSecond = &value }, "cavity loss"},
 		"duration":     {func(f *Fingerprint) { f.DurationSeconds = 0.8 }, "duration"},
 		"seed":         {func(f *Fingerprint) { f.Seed = 2 }, "seed"},
 		"fixed value":  {func(f *Fingerprint) { f.Fixed = map[string]float64{"DAMP": 0.6} }, "fixed parameters"},

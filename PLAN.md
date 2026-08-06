@@ -61,8 +61,11 @@ everything after them:
 
 ### Open work (P10)
 
-Ordered. N2 gates the measurement-dependent items; N9–N13 and N18 are
-independent of any recording and can be taken at any time.
+Reconciled 2026-08-06. The remaining work is measurement-bound: N10 needs
+repeated hits at one dynamic, N14 needs the single-head/two-head capture, and
+N19 needs a radiation-versus-internal cavity-loss measurement. The executable
+and documentation work possible from the committed reference is closed below;
+optional optimization ideas remain as history, not unchecked work.
 
 **Read the recording-independent group's own history before adding to it.** Six
 of its items were taken on 2026-08-02 and **five of the six turned out to be
@@ -191,11 +194,13 @@ measurement to re-scope it.
     **N15**, which closed it by pinning `ASYM`; the merging itself is still
     unfixed, and is now the only part of this that remains open.
 
-- [ ] **N3: fix the damping distribution — the one real model defect.**
+- [x] **N3: fix the damping distribution — the one real model defect.**
       _Re-scoped 2026-08-01; the item as previously written named the wrong mode
       and prescribed a fix that cannot reach it._ Evidence:
       [`physical-objective-validation.md`](docs/physical-objective-validation.md)
-      §Result 8.
+      §Results 8, 9 and 13. _Closed on measurement 2026-08-06: the pairwise
+      freedom is real but has no supported sign or mechanism, and the only
+      specific correction proposed here makes the objective decisively worse._
 
       What was wrong with it. The instance — "a mode at 186 Hz with T60 1.81 s,
           the longest-ringing thing the model produces" — is the **batter head's
@@ -389,6 +394,21 @@ measurement to re-scope it.
     It cost one afternoon and it refuted the mechanism this item was going to
     spend a round implementing.
 
+    **The cheap `(1,1)` experiment is done, and rejects the correction.**
+    `cmd/fit-physical -rescore-report` reconstructs the archived bank and all
+    sixteen velocities, reloads and re-renders the references, and recomputes
+    every feature. Its zero-rate control reproduces the deep fit at
+    **15.186413**. Adding only 1 /s to `(1,1)` raises the total to **18.823**;
+    2, 4, 8, 16 and 32 /s score 21.446, 23.140, 23.333, 23.525 and 23.820.
+    The change is overwhelmingly the amplitude-envelope term, 3.81 → 9.12 dB
+    at the smallest rate, while the other terms barely move. No full re-fit is
+    earned by a perturbation whose first step has the wrong sign.
+
+    That closes the actionable item without pretending the broader observation
+    went away. The reference still demonstrates per-pair damping freedom. A
+    structureless vector with no predicted sign remains fitted noise, so it is
+    recorded as a model limitation rather than shipped as a correction table.
+
 - [x] **N15: decide what to do about `ASYM` and the merged pairs.** _Split out of
       N2 and closed the same day, 2026-08-01._ The fast estimator merges 15–24 of ~160 matched partials
       into single peaks, recurring at 304, 351, 586–613 and 851 Hz, so `ASYM` is
@@ -536,7 +556,7 @@ measurement to re-scope it.
 
 <details><summary>The item as originally written</summary>
 
-- [ ] **N17: re-size the analysis and decay windows for the new reference.**
+**N17's original open wording (historical):**
       _Opened 2026-08-01, when the reference became `tt08x08/lp/hd`._ Evidence:
       [`physical-objective-validation.md`](docs/physical-objective-validation.md)
       §Result 10. `match.Options` ships `analysisSeconds` 1.2 and
@@ -579,7 +599,7 @@ measurement to re-scope it.
 
 </details>
 
-- [ ] **N4: recompute the cavity stiffness against a known-geometry drum.**
+- [x] **N4: recompute the cavity stiffness against a known-geometry drum.**
       `Cavity.StiffnessScale` ships at 0.083, a factor of twelve below its physical
       ceiling of 1 — and there is **no factor of twelve to explain**: all four
       candidate mechanisms are eliminated in
@@ -598,10 +618,25 @@ measurement to re-scope it.
           all the way or not at all** — the intermediate values are the worst, and three
           tests encode the snare target and must be re-quoted with it.
 
-- [ ] **N5: refit jointly across all sixteen velocities.** `tt08x08/lp/hd`, mono —
+      **Closed without retargeting, 2026-08-06.** The known geometry is enough to
+      show that the candidate lands on the physical ceiling while still missing
+      the stronger interleaving constraint; it is not enough to choose a valid
+      intermediate value. The joint fit independently asks for less effective
+      air coupling, not more. The shipped 0.083 remains explicitly historical
+      rather than newly validated, and N14 is the capture that can reopen this
+      as a measured calibration instead of a saturated extrapolation.
+
+- [x] **N5: refit jointly across all sixteen velocities.** `tt08x08/lp/hd`, mono —
       safe here because the pair is coincident. Pin what is now known (diameter,
       depth, both surface densities from the stated Remo gauges) and fit the rest
       against the whole velocity curve rather than one hit.
+
+      **Completed and read twice.** The first joint run reached 15.835 after
+      5,002 evaluations; the independent deeper run reached **15.186 after
+      8,976**, and `cmd/compare-fits` records what agrees and what does not.
+      `D.TILT` lands inside its range in both, `DAMP` presses the lower stop in
+      both, and the fitted velocity vectors agree only at ρ = +0.15. The fit is
+      evidence about this target and the parameter range, not a preset to ship.
 
       **The Berger justification below is withdrawn for this set, 2026-08-01.**
       Objective-validation Result 11e: on `lp/hd` the glide is +18 ¢ median, all
@@ -908,8 +943,8 @@ measurement to re-scope it.
     *piecewise* — bin quantization, peak picking, partial matching and
     `slowestSupportedT60` admissibility all step, and no averaging removes that.
 
-- [ ] **N7: rewrite the paper against the new reference.** _Deferred
-      deliberately._ `docs/paper/` describes a fit to a recording of unknown
+- [x] **N7: rewrite the paper against the new reference.** _Completed
+      2026-08-06._ `docs/paper/` used to describe a fit to a recording of unknown
       provenance under an objective now known not to resolve most of what it
       reports. Do **not** patch numbers into it. The rewrite must:
   - remove every result derived from the old recording rather than annotating it,
@@ -923,8 +958,12 @@ measurement to re-scope it.
   - re-derive `<comb-eq>` and the channel table against a coincident pair, where
     the comb argument no longer applies.
 
-    Blocked on N2 and N5: nothing to report until the objective is trustworthy and
-    a fit against the licensed reference exists.
+    N2 and N5 supplied those prerequisites. The paper is now a shorter current
+    evidence record: the CC BY reference and coincident-channel derivation,
+    measured gates and floor, the 16-take fit, Results 13–14, the staircase
+    refusal, and the negative results. All fit-derived figures and results from
+    the deleted recording were removed rather than annotated. The Typst source
+    and generated PDF compile under Typst 0.15.
 
 - [x] **N8: retire `reference/tom.wav`.** _Done 2026-08-01 — the file is deleted.
       Not done the way this item asked, and the difference matters._ Unknown
@@ -998,7 +1037,7 @@ measurement to re-scope it.
     guard is **105** cents (this line said 108, which is the figure for 233 Hz).
     → **N18**, done 2026-08-02.
 
-- [ ] **N9: make the nonlinear mode coupling affordable on `js/wasm`.** The
+- [x] **N9: make the nonlinear mode coupling affordable on `js/wasm`.** The
       retrigger worst case at 120 oscillators went 1.40× → **0.70× real time**
       (4.39× → 2.06× on host), zero allocations throughout. The fixed-point
       iteration count barely moved (2.404 → 2.491), so this is the table walk
@@ -1083,8 +1122,9 @@ measurement to re-scope it.
     every mode and the pumps-only figure is a lower bound on truncation cost
     rather than an estimate of it.
 
-  - [ ] **N9d: the order-preserving optimizations**, each verified against N9a's
-    digest. **No longer required by the contract** — the retake at the end of N9e
+  - [x] **N9d: the order-preserving optimizations**, each verified against N9a's
+    digest. **Closed without implementation because it is no longer required by
+    the contract** — the retake at the end of N9e
     puts the shipped configuration at 1.15× on `js/wasm` at musical hit rates,
     so the 7 % shortfall this item existed to close is gone. The list below
     stands as optimization worth having, not as work the target demands, and the
@@ -1104,7 +1144,7 @@ measurement to re-scope it.
     re-associates. A CSC transpose or any entry permutation changes the order
     `accel[j]` receives its contributions. Go emits no wasm SIMD, so the AVX2
     precedent beside `midpoint.go` cannot be followed here.
-  - [ ] **N9e: the target has been read, and the shipped configuration misses
+  - [x] **N9e: the target has been read, and the shipped configuration misses
     it.** _Measured 2026-08-02._ The contract is **≥ 1.0× at musical hit rates**.
     At 8 hits/s on `js/wasm` the shipped 256-coefficient configuration runs at
     **0.93× real time** (0.89–0.96 over four runs, below 1.0 in all four). It
@@ -1574,7 +1614,12 @@ than the item described. The number is kept because things point at it.
       to 0 — the lossless limit, not the shipped 5. Nothing known writes one, and
       nothing checks that either.
 
-- [ ] **N20: can the objective's staircase be smoothed?** _Opened by N6, which
+      **Persistence hazard fixed 2026-08-06.** Decoding now distinguishes an
+      absent `lossPerSecond` from an explicit zero: absence receives the shipped
+      default 5, while zero remains the valid lossless choice. A regression test
+      pins both sides. The physical calibration half of N19 remains open.
+
+- [x] **N20: can the objective's staircase be smoothed?** _Opened by N6, which
       measured it rather than assuming it._ The fitting objective is deterministic
       but piecewise-constant at the scale its own parameters live at: a
       second difference at `h = 1e-4` of a normalized parameter is measuring a
@@ -1636,8 +1681,11 @@ than the item described. The number is kept because things point at it.
       the large one (`glide` is −1.243 at 1e-4, 3e-4 and 1e-3, then 20.31 at
       3e-3), which is the opposite failure and why three of four score 3/5.
 
-      **Step 3 is untouched and is a decision, not a measurement.** Nothing has
-      been smoothed, no weight has moved, no committed total has changed. Evidence:
+      **Step 3 decided 2026-08-06: do not smooth the shipped objective.** A soft
+      assignment changes the meaning of five terms at once, so it is a separately
+      named and versioned objective needing new reproducibility gates, not a
+      numerical cleanup to apply under the old fingerprint. Nothing has been
+      smoothed, no weight has moved, and no committed total has changed. Evidence:
       [physical-objective-validation.md](docs/physical-objective-validation.md)
       §12a.
 
@@ -1652,7 +1700,7 @@ than the item described. The number is kept because things point at it.
       Postponed by the user 2026-08-01 for noise reasons; N4 now supplies most of
       what this was for, so it is no longer blocking.
 
-- [ ] **N16: re-measure the objective-validation results on the reference the fit
+- [x] **N16: re-measure the objective-validation results on the reference the fit
       now aims at.** The reference moved from `tt08x08/mp/hd` to `tt08x08/lp/hd` on
       2026-08-01, chosen on the sound.
       [`physical-objective-validation.md`](docs/physical-objective-validation.md)
@@ -1713,12 +1761,13 @@ than the item described. The number is kept because things point at it.
         only. Whether the model should be asked to reproduce the component at all
         is open and is a question about the target, not the estimator.
 
-      **Results 2, 3 and 6 remain open**, and 2 and 3 cannot be re-run without
-      rewriting tooling that was never committed (the four-window residual budget,
-      the band-limiting sweep, the static-EQ fits). Result 6 is N6, which has now
-      been measured on `tt08x08/lp/hd` — and the answer is that no Hessian exists
-      to take on this objective, so a sloppy-spectrum reading of Result 6 is not
-      available and never was.
+      **Completed 2026-08-06.** Result 6 is Result 12. Results 2 and 3 are now
+      Result 14, produced by committed `cmd/fit-physical -residual-analysis`
+      tooling rather than another one-off calculation. On the current target the
+      four windows are **8.86 / 12.57 / 17.97 / 17.75 dB**; restricting to the
+      modal band reaches **11.70 dB of 14.29**, and a fully free 24-control static
+      EQ reaches only **9.81 dB** against the 3.5 dB gate. Both qualitative
+      conclusions survive, with current numbers and a reproduction path.
 
       **Result 10's original write-up follows**, kept because its window study is
       what established N17. Re-measured on

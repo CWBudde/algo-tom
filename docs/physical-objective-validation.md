@@ -252,6 +252,11 @@ Two structural causes, both in `internal/physical/match/features.go`:
 
 ## Result 2 — the residual, budgeted
 
+> **Historical result, superseded numerically by Result 14.** This section is the
+> experiment against the retired recording. Result 14 reruns the same questions
+> on the committed low-pitch reference through repository tooling. Its two
+> qualitative conclusions survive; none of the numbers in this section transfer.
+
 Against the retired recording the fit reached 11.07 dB spectral envelope. Three
 independent routes agree on how it decomposes:
 
@@ -274,6 +279,10 @@ of the frequency error. Together with four others (269.7, 341.9, 428.3, 742.0 Hz
 it makes the spurious term worth **0.654 of the 10.38 total**.
 
 ## Result 3 — falsification tests, all negative
+
+> **Historical result, rerun as Result 14.** The band-coverage and static-filter
+> hypotheses are still negative on the current target. The current values and
+> reproduction path are in Result 14 below.
 
 Each hypothesis below was proposed, tested and refuted. They are recorded so the
 work is not repeated.
@@ -1190,20 +1199,13 @@ The medium-pitch set does have the curve, and it is the same drum one tuning
 apart. Nothing here says the nonlinearity is unmeasurable — it says it is not
 measurable from the recording the fit is aimed at.
 
-### What Results 2, 3 and 6 still need
+### Results 2, 3 and 6 are now discharged
 
-Not re-run, and the reason is recorded rather than deferred silently:
-
-- **Results 2 and 3** rest on experiments — the four-window residual budget, the
-  band-limiting sweep, the static-EQ fits at 2/3/5/7/24 free parameters — whose
-  code was never committed. Re-running them means writing that tooling again.
-  Their qualitative claims (the residual is time-varying; a static post-filter
-  cannot reach it) are about the model rather than the target and are more likely
-  to transfer than their numbers, but neither has been checked here.
-- **Result 6** has since been run, on this reference, and is Result 12 below. It
-  needs nothing further; what it needed was doing, and the answer was that the
-  measurement it asked for cannot be taken. Its own two predictions were checked
-  as part of that and one of them was wrong.
+Result 6 is Result 12 below. Results 2 and 3 are Result 14: the missing analysis
+is now `cmd/fit-physical -residual-analysis`, it is tested, and it reruns the
+four-window budget, band-limit sweep and static-EQ lower bound from freshly
+rendered features. The old sections remain because they are the hypotheses as
+originally tested, not because their values are current.
 
 ## Result 12 — the objective has no Hessian at the resolution its parameters live at
 
@@ -1380,6 +1382,114 @@ the only evidence on that question remains the two independent `compare-fits` ru
 — which agree poorly on the per-take velocities (ρ = +0.15). A staircase is a
 sufficient explanation for that, and now a measured one.
 
+## Result 13 — the proposed (1,1) damping correction has the wrong sign
+
+N3's cheapest remaining hypothesis was an explicit decay correction on the
+batter (1,1): the longest-ringing mode is forced to be the lowest-wavenumber mode
+the existing correction table does not name, so damp that mode and ask whether
+the objective improves before paying for another search.
+
+The experiment needed one missing guard. Hand-editing an archived report would
+reuse stored features and prove nothing, while reconstructing a bank from rounded
+engineering values would not reconstruct it. `cmd/fit-physical -rescore-report`
+therefore reads every **normalised** parameter and every per-take velocity from a
+report, but nothing measured: it reloads all WAVs, re-renders all sixteen takes
+and re-extracts every feature. It refuses a different reference order, objective
+options, duration, quality, parameter table or weight set. Reports predating the
+weight fingerprint are admitted only when their complete stored weight object is
+exactly equal.
+
+Against `fits/fit-tt08x08-lp-hd-series-deep.json`, at the current two-second
+objective and weight set `aab79d40fd96`:
+
+| effective (1,1) correction |  total | spectral dB | envelope dB | decay log ratio |
+| -------------------------: | -----: | ----------: | ----------: | --------------: |
+|                       0 /s | 15.186 |      14.287 |       3.813 |           0.620 |
+|                       1 /s | 18.823 |      14.317 |       9.124 |           0.635 |
+|                       2 /s | 21.446 |      14.354 |      13.039 |           0.640 |
+|                       4 /s | 23.140 |      14.426 |      15.537 |           0.643 |
+|                       8 /s | 23.333 |      14.586 |      15.729 |           0.641 |
+|                      16 /s | 23.525 |      15.279 |      15.669 |           0.640 |
+|                      32 /s | 23.820 |      15.821 |      15.574 |           0.651 |
+
+The zero row reproduces the archived total to the displayed precision and is the
+control that makes the rest readable. The smallest nonzero rate worsens the total
+by **3.64**, overwhelmingly through amplitude envelope; the partial decay term
+it was meant to help moves slightly worse. Every larger rate stays worse.
+
+**What this settles.** The proposed second correction-table entry is rejected,
+and no full refit is earned: the local perturbation already points the wrong way.
+This does not withdraw Results 8, 9 and 11d. The reference still shows real
+per-pair damping freedom, but with no stable sign and no supported mechanism a
+freely fitted vector would be structureless fitted noise. The honest product
+change is no change, with that limitation recorded.
+
+Reproduction is the same sixteen-reference command as the fit, plus
+`-rescore-report fits/fit-tt08x08-lp-hd-series-deep.json` and
+`-mode-correction 1,1=<rate>`. The rate is effective, applied after the fitted
+global damping and tilt.
+
+## Result 14 — the residual findings survive on the current target
+
+Results 2 and 3 were stranded on the retired recording because the scripts that
+made their four-window budget, band-limit sweep and static-filter fits were never
+committed. `cmd/fit-physical -residual-analysis` now performs all three from the
+fresh features produced by `-rescore-report` and stores the result in the report.
+
+The full-band result exactly reproduces the fit's spectral-envelope term,
+**14.2873595 dB**, both as an aggregate and as the mean of its sixteen take
+terms. By window:
+
+| attack 0–20 ms | early 20–100 ms | body 100–400 ms | tail 400–2000 ms |
+| -------------: | --------------: | --------------: | ---------------: |
+|       8.865 dB |       12.565 dB |       17.974 dB |        17.746 dB |
+
+The error is already above the 3.5 dB reproducibility gate at attack, then nearly
+doubles. The later spectrum is wrong; the conclusion does not depend on the old
+recording's particular partial at 186 Hz.
+
+### Band coverage is real and insufficient
+
+Every restricted vector is re-centred after selecting its bands, so a removed
+high-band offset cannot leak into the retained shape:
+
+| maximum centre | bands | mean error | attack |  early |   body |   tail |
+| -------------: | ----: | ---------: | -----: | -----: | -----: | -----: |
+|       12.5 kHz |    24 |     14.287 |  8.865 | 12.565 | 17.974 | 17.746 |
+|        3.2 kHz |    19 |     12.189 |  8.528 | 10.008 | 11.857 | 18.361 |
+|        2.0 kHz |    16 |     11.697 |  9.137 | 10.439 |  9.741 | 17.471 |
+|        1.6 kHz |    16 |     11.697 |  9.137 | 10.439 |  9.741 | 17.471 |
+
+Restricting the comparison to where the modal bank carries full content buys
+**2.59 dB of 14.29**. It cannot reach the gate, and the tail remains the worst
+window. Result 3's first falsification survives.
+
+### No static observation filter can reach the gate
+
+The correction is a piecewise-linear curve over the logarithmically spaced
+bands, shared by every take and window. Since each window is mean-removed,
+overall gain is unidentifiable and `controls - 1` is the number of shape degrees.
+IRLS minimises the exact reported quantity — the mean of per-window RMS norms —
+rather than a proxy global RMS.
+
+| controls | shape degrees |     residual |
+| -------: | ------------: | -----------: |
+|        2 |             1 |    12.710 dB |
+|        3 |             2 |    11.426 dB |
+|        5 |             4 |    11.414 dB |
+|        7 |             6 |    11.199 dB |
+|       24 |            23 | **9.813 dB** |
+
+At 24 controls the basis spans every possible static mean-free per-band shape.
+Its 9.81 dB floor is therefore not a statement about a chosen filter topology;
+it is the lower bound for **any** static post-filter on these features, and it is
+still 2.80 times the 3.5 dB gate. Result 3's second falsification survives too.
+
+The positive claim is bounded deliberately. These measurements establish a
+time-varying residual and reject two observation-side explanations. They do not
+identify a unique physical mechanism. Result 13 simultaneously rejects the one
+mode correction that had been proposed as that mechanism.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -1394,7 +1504,9 @@ sufficient explanation for that, and now a measured one.
    does not carry the cavity's in-phase/out-of-phase signature. Result 9 closes the
    remaining escape route: on synthesised pairs with identical damping the
    estimator reports 1.001, so the 1.55 is the instrument being modelled and not
-   the instrument measuring it.
+   the instrument measuring it. Result 13 then rejects the only concrete product
+   patch proposed for it: an added (1,1) loss makes the total worse from its first
+   nonzero step. The limitation is real; a supported correction is not.
 3. Six rounds of intervention against the spectral envelope were aimed at a number
    whose composition had never been decomposed. Decomposing a metric before
    optimising against it is cheap; not doing so cost this project months.
@@ -1423,3 +1535,9 @@ sufficient explanation for that, and now a measured one.
    Result 6's confident "at least two exactly flat directions, by construction" is
    the third instance of the pattern point 4 names — one of the two was three
    dimensions, and the other was never a symmetry at all.
+8. **The old residual result transfers qualitatively, not numerically** (Result
+   14). On the current target the error grows 8.86 → 12.57 → 17.97 → 17.75 dB
+   across the four windows. Removing the unresolved band reaches 11.70 dB and an
+   arbitrary static per-band correction only 9.81 dB, both against a 3.5 dB gate.
+   The residual is time-varying; neither missing high-band modes nor a static
+   observation filter is its principal cause.

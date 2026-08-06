@@ -368,24 +368,18 @@ damping dominate — **do not copy its radiation weighting.**
    ζ ≈ 5 % → γ ≈ 33 /s at 104 Hz. `ModeDecayCorrections` already exists for
    exactly this. This single change is most of the difference between "boing"
    and "thump".
-   **Partly done, and the remainder is now the highest-value fix on the path.**
+   **Implemented; the proposed remainder was later rejected.**
    PLAN.md item S2 landed the correction on the batter head's own (0,1) on
    2026-07-30: that mode's T60 went from 2213 ms to 211 ms and suite RT60 from
-   ~2.1 s to 0.27–0.55 s. What this item asked for and did not get is the loss on
-   the **coupled doublet** — the pair the cavity creates, whose squeezing member
-   pumps the air and should be heavily damped while its sliding partner is not.
-   The model still has no such splitting, and the consequence is measurable: it
-   synthesizes a **186 Hz mode with a T60 of 1.81 s**, the longest-ringing thing
-   it produces and absent from the reference. That single mode is the top
-   contributor to the spectral-envelope term, most of the spurious-partial share,
-   and part of the frequency error — i.e. to the one metric that survived the
-   objective's own reproducibility check. It is PLAN.md §P10/N3, and it is the
-   single highest-value model fix outstanding. See
-   [`physical-objective-validation.md`](physical-objective-validation.md) for the
-   residual budget that identifies it, and note its warning: check the sign
-   pattern of any fitted per-mode damping vector before believing it, because
-   in-phase/out-of-phase splitting predicts pairwise alternation and a
-   structureless vector is fitted noise.
+   ~2.1 s to 0.27–0.55 s. The remaining "coupled doublet" diagnosis did not
+   survive measurement. The cited 186 Hz mode was the batter (1,1), not an
+   axisymmetric doublet member, and resolved pairs on two tunings carry no stable
+   squeezing/sliding sign. Pairwise damping differences are real, but their
+   mechanism is not identified. The one concrete follow-up — an added (1,1)
+   loss — worsened the current sixteen-take total **15.186 → 18.823** at only
+   1 /s, then stayed worse at every larger rate. PLAN.md N3 and
+   objective-validation Results 8, 9 and 13 close the patch while retaining the
+   model limitation.
 3. **Refit the cavity split** to a 10–20 % (0,1) separation instead of ρc²/V,
    which will also remove the spurious −9 dB partial at 219 Hz.
    **Implemented 2026-07-30** as PLAN.md item S3. `Cavity.StiffnessScale = 0.04`

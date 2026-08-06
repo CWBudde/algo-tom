@@ -137,15 +137,17 @@ func TestRunRejectsInvalidOptions(t *testing.T) {
 		"fix and set disagree": {
 			"-reference", reference, "-fix", "SIZE=0.2032", "-set", "SIZE=0.2032",
 		},
-		"stray argument":    {"-reference", reference, "extra"},
-		"unknown channel":   {"-reference", reference, "-channel", "centre"},
-		"unknown contact":   {"-reference", reference, "-contact", "impulse"},
-		"negative mallet":   {"-reference", reference, "-mallet-g", "-1"},
-		"absurd mallet":     {"-reference", reference, "-mallet-g", "5000"},
-		"zero loss scale":   {"-reference", reference, "-loss-scale", "0"},
-		"absurd loss scale": {"-reference", reference, "-loss-scale", "1000"},
-		"silent velocity":   {"-reference", reference, "-report-only", "-velocity", "0"},
-		"loud velocity":     {"-reference", reference, "-report-only", "-velocity", "1.5"},
+		"stray argument":       {"-reference", reference, "extra"},
+		"unknown channel":      {"-reference", reference, "-channel", "centre"},
+		"unknown contact":      {"-reference", reference, "-contact", "impulse"},
+		"negative mallet":      {"-reference", reference, "-mallet-g", "-1"},
+		"absurd mallet":        {"-reference", reference, "-mallet-g", "5000"},
+		"zero loss scale":      {"-reference", reference, "-loss-scale", "0"},
+		"absurd loss scale":    {"-reference", reference, "-loss-scale", "1000"},
+		"negative cavity loss": {"-reference", reference, "-cavity-loss", "-1"},
+		"absurd cavity loss":   {"-reference", reference, "-cavity-loss", "10001"},
+		"silent velocity":      {"-reference", reference, "-report-only", "-velocity", "0"},
+		"loud velocity":        {"-reference", reference, "-report-only", "-velocity", "1.5"},
 		// A stereo file with no -channel is the trap this guard closes: the
 		// default would have averaged the pair and fitted a signal nobody asked
 		// for, silently. Both references are exactly this shape.
@@ -402,6 +404,72 @@ func TestReportOnlyHonoursTheStrikeVelocity(t *testing.T) {
 	}
 }
 
+// A hidden correction earns a full search only after it improves the bank a
+// search already found. Rescoring must therefore preserve both the normalized
+// bank and every take's fitted velocity while recomputing the sound and terms.
+func TestRescoreReportPreservesTheCandidateAndRemeasuresIt(t *testing.T) {
+	t.Parallel()
+
+	reference := writeSyntheticReference(t)
+	directory := t.TempDir()
+	sourcePath := filepath.Join(directory, "source.json")
+	rescoredPath := filepath.Join(directory, "rescored.json")
+
+	if err := run(tinySearch(reference, "", "-restarts", "1", "-iterations", "1", "-o", sourcePath),
+		io.Discard, io.Discard); err != nil {
+		t.Fatalf("source fit: %v", err)
+	}
+	if err := run([]string{
+		"-reference", reference,
+		"-duration", "2",
+		"-rescore-report", sourcePath,
+		"-mode-correction", "1,1=12.5",
+		"-o", rescoredPath,
+	}, io.Discard, io.Discard); err != nil {
+		t.Fatalf("rescore: %v", err)
+	}
+
+	decode := func(path string) Report {
+		t.Helper()
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var report Report
+		if err := json.Unmarshal(raw, &report); err != nil {
+			t.Fatal(err)
+		}
+		return report
+	}
+
+	source := decode(sourcePath)
+	rescored := decode(rescoredPath)
+	if rescored.Search.RescoredFrom != sourcePath || rescored.Search.Evaluations != 1 {
+		t.Fatalf("rescore provenance = %#v", rescored.Search)
+	}
+	if rescored.Search.ModeCorrections != "1,1=12.5" {
+		t.Fatalf("mode corrections = %q", rescored.Search.ModeCorrections)
+	}
+	if source.Best == nil || rescored.Best == nil {
+		t.Fatal("source or rescored report has no best candidate")
+	}
+	for index := range source.Best.Params {
+		if source.Best.Params[index].Normalized != rescored.Best.Params[index].Normalized {
+			t.Fatalf("parameter %d moved from %v to %v", index,
+				source.Best.Params[index].Normalized, rescored.Best.Params[index].Normalized)
+		}
+	}
+	for index := range source.Best.Takes {
+		if source.Best.Takes[index].Velocity01 != rescored.Best.Takes[index].Velocity01 {
+			t.Fatalf("take %d velocity moved from %v to %v", index,
+				source.Best.Takes[index].Velocity01, rescored.Best.Takes[index].Velocity01)
+		}
+	}
+	if source.Best.Terms == rescored.Best.Terms {
+		t.Fatal("a 12.5/s mode correction left every measured term unchanged")
+	}
+}
+
 // TestContactOverridesReachTheRenderedDrum pins the two settings the fitter
 // applies on top of the product bank. Neither is in PhysicalTomSpecs, so if
 // they stopped being applied nothing else in the report would notice — a
@@ -490,6 +558,37 @@ func TestLossScaleReachesPastTheDampingRange(t *testing.T) {
 
 	if math.Abs(after-before) > 1e-12 {
 		t.Errorf("loss tilt moved: %v -> %v", before, after)
+	}
+}
+
+func TestCavityLossOverridePreservesUnsetAndZero(t *testing.T) {
+	t.Parallel()
+
+	specs := tomparams.Specs()
+	bank := make([]float64, len(specs))
+	for index, spec := range specs {
+		bank[index] = spec.Default
+	}
+
+	subject := &evaluator{bank: bank, sampleRateHz: 44100, lossScale: 1}
+	configured, err := subject.config()
+	if err != nil {
+		t.Fatalf("config() error = %v", err)
+	}
+
+	if configured.Cavity.LossPerSecond != physical.DefaultPhysicalDrum().Cavity.LossPerSecond {
+		t.Fatalf("unset cavity loss = %v, want configured default", configured.Cavity.LossPerSecond)
+	}
+
+	zero := 0.0
+	subject.cavityLossPerSecond = &zero
+	lossless, err := subject.config()
+	if err != nil {
+		t.Fatalf("config() with zero override error = %v", err)
+	}
+
+	if lossless.Cavity.LossPerSecond != 0 {
+		t.Errorf("zero cavity loss override = %v, want 0", lossless.Cavity.LossPerSecond)
 	}
 }
 

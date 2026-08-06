@@ -18,9 +18,9 @@ objective, the reference, and what is actually broken" carries the plan. Four
 results from there bear directly on this document, and none of them is restated
 here:
 
-- The residual **budgets**, and the actionable part of it is time-varying — the
-  spectrum evolves wrongly, flat at onset and diverging monotonically with time.
-  That is a **damping-distribution** problem, not an excitation one.
+- The residual **budgets**, and its dominant part is time-varying — on the current
+  target the four windows read 8.86 / 12.57 / 17.97 / 17.75 dB. That rules out a
+  purely static explanation without identifying one unique damping repair.
 - **A static observation or post-filter cannot fix the envelope term.** This is
   the sharpest constraint on the present document: the deficit below is a
   missing-excitation story with an observation-side alternative, and the
