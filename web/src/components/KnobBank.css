@@ -1,6 +1,9 @@
 .knob-bank {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  /* Ten tracks fit inside the wide panel at the app's desktop max-width. With
+     nineteen controls that gives the bank a balanced 10/9 split, while
+     auto-fit still reduces the column count naturally on narrower screens. */
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
   gap: 10px 4px;
 }
 

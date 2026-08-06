@@ -77,7 +77,7 @@ export default function KnobBank({
               defaultValue={spec.default}
               valueText={(value) => readout(spec, value)}
               showReadout={false}
-              size={44}
+              size={60}
               color="var(--model)"
             />
             <span className="knob-value">
@@ -98,7 +98,7 @@ export default function KnobBank({
             defaultValue={NEUTRAL_DECAY_AMOUNT}
             valueText={decayText}
             showReadout={false}
-            size={44}
+            size={60}
             color="var(--analytic)"
           />
           <span className="knob-value">{decayText(decay)}</span>
