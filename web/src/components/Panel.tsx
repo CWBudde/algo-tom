@@ -29,15 +29,19 @@ export default function Panel({
   span,
   children,
 }: PanelProps) {
+  const classes = [
+    "panel",
+    wide ? "grid-wide" : "",
+    span && !wide ? `grid-span-${span}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     // aria-label rather than a bare <section>: a section without an accessible
     // name is not exposed as a landmark at all, so screen-reader users would get
     // fifteen unlabelled div-equivalents.
-    <section
-      className={`panel${wide ? " grid-wide" : ""}`}
-      aria-label={title}
-      style={span && !wide ? { gridColumn: `span ${span}` } : undefined}
-    >
+    <section className={classes} aria-label={title}>
       <header>
         <h2>{title}</h2>
         {aside}

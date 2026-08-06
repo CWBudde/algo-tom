@@ -36,6 +36,7 @@ export default function ScalarTerms({ analysis, contact }: ScalarTermsProps) {
   return (
     <Panel
       title="Glide, attack and strike"
+      span={2}
       note={
         <>
           <strong>Glide</strong> is how far the fundamental bends as the strike

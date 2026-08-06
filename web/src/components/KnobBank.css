@@ -1,10 +1,27 @@
 .knob-bank {
   display: grid;
-  /* Ten tracks fit inside the wide panel at the app's desktop max-width. With
-     nineteen controls that gives the bank a balanced 10/9 split, while
-     auto-fit still reduces the column count naturally on narrower screens. */
-  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 4px;
+}
+
+@media (min-width: 560px) {
+  .knob-bank {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .knob-bank {
+    /* Five columns avoid the accidental 6/6/6/1 split around tablet width. */
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .knob-bank {
+    /* Nineteen controls settle into the intended desktop 10/9 split. */
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
 }
 
 .knob-cell {
@@ -17,6 +34,15 @@
 
 .knob-cell-decay {
   border-left: 1px solid var(--border);
+}
+
+@media (max-width: 559px) {
+  .knob-cell-decay {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+    padding-top: 10px;
+  }
 }
 
 .knob-value {

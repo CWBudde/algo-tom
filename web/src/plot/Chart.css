@@ -1,8 +1,22 @@
+.chart-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
 .chart {
   display: block;
   max-width: 100%;
   height: auto;
   overflow: visible;
+}
+
+@media (max-width: 620px) {
+  /* Keep coordinate-space typography at its designed size. The chart can be
+     panned instead of shrinking 9px labels into illegibility. */
+  .chart {
+    max-width: none;
+  }
 }
 
 /* Recessive furniture: the measured data is the only thing on the panel with

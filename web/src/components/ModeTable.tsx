@@ -45,6 +45,7 @@ export default function ModeTable({ engine, revision }: ModeTableProps) {
   return (
     <Panel
       title="Modal bank"
+      span={2}
       aside={
         <select
           value={head}

@@ -111,7 +111,7 @@ export default function CavityPanel({ engine, revision }: CavityPanelProps) {
   return (
     <Panel
       title="Cavity and coupling"
-      wide
+      span={2}
       note={
         <>
           The lumped air cavity, and the two heads it couples. The pickup is on

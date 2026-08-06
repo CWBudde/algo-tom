@@ -1,8 +1,20 @@
+.term-bars-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
 .term-bars {
   display: block;
   max-width: 100%;
   height: auto;
   overflow: visible;
+}
+
+@media (max-width: 620px) {
+  .term-bars {
+    max-width: none;
+  }
 }
 
 .term-label {

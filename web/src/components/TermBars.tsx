@@ -101,66 +101,68 @@ export default function TermBars({ analysis, weights }: TermBarsProps) {
         </>
       }
     >
-      <svg
-        className="term-bars"
-        width={WIDTH}
-        height={height}
-        viewBox={`0 0 ${WIDTH} ${height}`}
-        role="img"
-        aria-label={`Nine objective terms over their adoption gates, totalling ${raw.total.toFixed(3)}.`}
-      >
-        {/* The reference line, drawn first so bars sit over it. */}
-        <line
-          x1={scale(1)}
-          x2={scale(1)}
-          y1={4}
-          y2={TERMS.length * ROW + 4}
-          stroke="var(--text-secondary)"
-          strokeWidth={1.5}
-        />
-        <text
-          className="term-gate-label"
-          x={scale(1)}
-          y={TERMS.length * ROW + 18}
+      <div className="term-bars-scroll">
+        <svg
+          className="term-bars"
+          width={WIDTH}
+          height={height}
+          viewBox={`0 0 ${WIDTH} ${height}`}
+          role="img"
+          aria-label={`Nine objective terms over their adoption gates, totalling ${raw.total.toFixed(3)}.`}
         >
-          1.0 — the objective&apos;s own reproducibility floor
-        </text>
+          {/* The reference line, drawn first so bars sit over it. */}
+          <line
+            x1={scale(1)}
+            x2={scale(1)}
+            y1={4}
+            y2={TERMS.length * ROW + 4}
+            stroke="var(--text-secondary)"
+            strokeWidth={1.5}
+          />
+          <text
+            className="term-gate-label"
+            x={scale(1)}
+            y={TERMS.length * ROW + 18}
+          >
+            1.0 — the objective&apos;s own reproducibility floor
+          </text>
 
-        {TERMS.map((term, index) => {
-          const value = gates[term.key];
-          const y = index * ROW + 6;
-          const inside = value <= 1;
+          {TERMS.map((term, index) => {
+            const value = gates[term.key];
+            const y = index * ROW + 6;
+            const inside = value <= 1;
 
-          return (
-            <g key={term.key}>
-              <title>
-                {`${term.label}: ${raw[term.key].toFixed(4)} ${term.unit}, gate ${(1 / (weights?.[GATE_KEY[term.key]] ?? NaN)).toPrecision(3)} ${term.unit}`}
-              </title>
+            return (
+              <g key={term.key}>
+                <title>
+                  {`${term.label}: ${raw[term.key].toFixed(4)} ${term.unit}, gate ${(1 / (weights?.[GATE_KEY[term.key]] ?? NaN)).toPrecision(3)} ${term.unit}`}
+                </title>
 
-              <text className="term-label" x={plotLeft - 8} y={y + 11}>
-                {term.label}
-              </text>
+                <text className="term-label" x={plotLeft - 8} y={y + 11}>
+                  {term.label}
+                </text>
 
-              <rect
-                x={plotLeft}
-                y={y + 2}
-                width={Math.max(scale(value) - plotLeft, 1.5)}
-                height={ROW - 10}
-                rx={3}
-                fill={inside ? "var(--text-muted)" : "var(--model)"}
-              />
+                <rect
+                  x={plotLeft}
+                  y={y + 2}
+                  width={Math.max(scale(value) - plotLeft, 1.5)}
+                  height={ROW - 10}
+                  rx={3}
+                  fill={inside ? "var(--text-muted)" : "var(--model)"}
+                />
 
-              <text
-                className={`term-value${inside ? " term-value-inside" : ""}`}
-                x={WIDTH - 6}
-                y={y + 11}
-              >
-                {ratio(value)}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+                <text
+                  className={`term-value${inside ? " term-value-inside" : ""}`}
+                  x={WIDTH - 6}
+                  y={y + 11}
+                >
+                  {ratio(value)}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
 
       <div className="table-scroll" style={{ marginTop: 6, maxHeight: 260 }}>
         <table>

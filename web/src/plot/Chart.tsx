@@ -70,84 +70,86 @@ export default function Chart({
     // and at 7px inside a narrow one. Natural size keeps typography at the size
     // it was chosen at, and `max-width: 100%` still shrinks it uniformly on a
     // screen too narrow to hold it.
-    <svg
-      className="chart"
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      role="img"
-      aria-label={title}
-    >
-      <title>{title}</title>
-
-      {yTicks.map((value) => (
-        <g key={`y${value}`}>
-          <line
-            className="chart-grid"
-            x1={left}
-            x2={right}
-            y1={y(value)}
-            y2={y(value)}
-          />
-          <text
-            className="chart-tick chart-tick-y"
-            x={left - 6}
-            y={y(value)}
-            dy="0.32em"
-          >
-            {formatTick(value, false)}
-          </text>
-        </g>
-      ))}
-
-      {xTicks.map((value) => (
-        <g key={`x${value}`}>
-          <line
-            className="chart-grid"
-            x1={x(value)}
-            x2={x(value)}
-            y1={top}
-            y2={bottom}
-          />
-          <text className="chart-tick" x={x(value)} y={bottom + 14}>
-            {formatTick(value, xLog)}
-          </text>
-        </g>
-      ))}
-
-      <line
-        className="chart-axis"
-        x1={left}
-        x2={right}
-        y1={bottom}
-        y2={bottom}
-      />
-      <line className="chart-axis" x1={left} x2={left} y1={top} y2={bottom} />
-
-      {/* Marks are clipped so a partial outside the domain cannot draw over
-          the axis labels — which happens the moment a user widens a knob. */}
-      <clipPath id={`clip-${title.replace(/\W/g, "")}`}>
-        <rect
-          x={left}
-          y={top}
-          width={Math.max(right - left, 0)}
-          height={Math.max(bottom - top, 0)}
-        />
-      </clipPath>
-      <g clipPath={`url(#clip-${title.replace(/\W/g, "")})`}>{children}</g>
-
-      {overlay}
-
-      <text className="chart-label" x={(left + right) / 2} y={height - 2}>
-        {xLabel}
-      </text>
-      <text
-        className="chart-label"
-        transform={`translate(11 ${(top + bottom) / 2}) rotate(-90)`}
+    <div className="chart-scroll">
+      <svg
+        className="chart"
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={title}
       >
-        {yLabel}
-      </text>
-    </svg>
+        <title>{title}</title>
+
+        {yTicks.map((value) => (
+          <g key={`y${value}`}>
+            <line
+              className="chart-grid"
+              x1={left}
+              x2={right}
+              y1={y(value)}
+              y2={y(value)}
+            />
+            <text
+              className="chart-tick chart-tick-y"
+              x={left - 6}
+              y={y(value)}
+              dy="0.32em"
+            >
+              {formatTick(value, false)}
+            </text>
+          </g>
+        ))}
+
+        {xTicks.map((value) => (
+          <g key={`x${value}`}>
+            <line
+              className="chart-grid"
+              x1={x(value)}
+              x2={x(value)}
+              y1={top}
+              y2={bottom}
+            />
+            <text className="chart-tick" x={x(value)} y={bottom + 14}>
+              {formatTick(value, xLog)}
+            </text>
+          </g>
+        ))}
+
+        <line
+          className="chart-axis"
+          x1={left}
+          x2={right}
+          y1={bottom}
+          y2={bottom}
+        />
+        <line className="chart-axis" x1={left} x2={left} y1={top} y2={bottom} />
+
+        {/* Marks are clipped so a partial outside the domain cannot draw over
+          the axis labels — which happens the moment a user widens a knob. */}
+        <clipPath id={`clip-${title.replace(/\W/g, "")}`}>
+          <rect
+            x={left}
+            y={top}
+            width={Math.max(right - left, 0)}
+            height={Math.max(bottom - top, 0)}
+          />
+        </clipPath>
+        <g clipPath={`url(#clip-${title.replace(/\W/g, "")})`}>{children}</g>
+
+        {overlay}
+
+        <text className="chart-label" x={(left + right) / 2} y={height - 2}>
+          {xLabel}
+        </text>
+        <text
+          className="chart-label"
+          transform={`translate(11 ${(top + bottom) / 2}) rotate(-90)`}
+        >
+          {yLabel}
+        </text>
+      </svg>
+    </div>
   );
 }
 
