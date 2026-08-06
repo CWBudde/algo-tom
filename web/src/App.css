@@ -202,6 +202,7 @@ button.primary {
 
 .table-scroll {
   overflow-x: auto;
+  contain: inline-size paint;
   max-height: 320px;
   overflow-y: auto;
 }

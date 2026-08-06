@@ -199,3 +199,41 @@ test("a knob edit moves the drum and re-runs the analysis", async ({
 
   expect(errors, `console errors:\n${errors.join("\n")}`).toEqual([]);
 });
+
+test("the mobile layout contains panels and keeps dense plots pannable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await expect(page.locator(".masthead-status")).toContainText("kHz", {
+    timeout: ANALYSIS_TIMEOUT,
+  });
+
+  const spectrum = page.getByRole("region", {
+    name: /Spectrum, and what was matched/i,
+  });
+  await expect(spectrum.locator(".chart")).toBeVisible({
+    timeout: ANALYSIS_TIMEOUT,
+  });
+
+  const layout = await page.evaluate(() => ({
+    viewportWidth: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    offscreenPanels: [...document.querySelectorAll<HTMLElement>(".panel")]
+      .filter((panel) => {
+        const box = panel.getBoundingClientRect();
+        return box.left < 0 || box.right > window.innerWidth;
+      })
+      .map((panel) => panel.getAttribute("aria-label")),
+  }));
+
+  expect(layout.documentWidth).toBe(layout.viewportWidth);
+  expect(layout.offscreenPanels).toEqual([]);
+
+  const plot = spectrum.locator(".chart-scroll");
+  const plotWidths = await plot.evaluate((element) => ({
+    client: element.clientWidth,
+    scroll: element.scrollWidth,
+  }));
+  expect(plotWidths.scroll).toBeGreaterThan(plotWidths.client);
+});

@@ -1,5 +1,6 @@
 .heatmap-scroll {
   overflow-x: auto;
+  contain: inline-size paint;
 }
 
 table.heatmap {
