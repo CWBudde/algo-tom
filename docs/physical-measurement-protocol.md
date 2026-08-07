@@ -43,26 +43,91 @@ question — see
 air loading is not the missing mechanism".
 
 **A practical constraint on using it.** `match.DefaultOptions().AnalysisSeconds`
-is 1.2 s and the medium-pitch files are 1.250 s, which fits with almost nothing
-to spare. The higher tunings are shorter — down to 0.52 s — so the tail window
-has to be shortened before those files are usable at all. Do that before
-concluding anything about decay from them.
+is now 2.0 s, longer than the medium-pitch files at 1.250 s. The higher tunings
+are shorter still — down to 0.52 s — so the analysis window has to be stated and
+shortened before those files are usable at all. Do that before concluding
+anything about decay from them.
 
-**What the pack does not supply, and is not scheduled here.** One strike position
-per tuning, so no strike-position or microphone-position series. Single takes per
-velocity, so no repeated-hit spread at one dynamic — which is what PLAN item S7
-would need to size per-trigger jitter. No contact-time measurement; the
+**What the pack does not supply.** One strike position per tuning, so no
+strike-position or microphone-position series. Single takes per velocity, so no
+repeated-hit spread at one dynamic — which is what PLAN item N10 needs to size
+per-trigger jitter. No contact-time measurement; the
 repository's contact model already predicts 7.4 ms for its 15 g mallet, inside
 Wagner's 4.7–7.5 ms and Dahl, Grossbach & Altenmüller's 4.5–8 ms, so that
 measurement had the least headroom of anything here even before the pack existed.
 
 ---
 
-## The one outstanding physical measurement: the `(0,1)` doublet
+## Outstanding measurement: per-trigger mode-frequency jitter
 
-This is Fischer's protocol applied to a tom instead of a snare, and it is the
-only capture in this document that requires physical access to an instrument.
-PLAN.md carries it as **N14**. It was postponed by the user on 2026-08-01 for
+PLAN.md carries this as **N10**. Cook's PhISEM prescription varies resonances on
+each collision, but it does not supply a tom-specific amount, and the licensed
+pack cannot: its files are one hit each at sixteen different velocities. Reading
+their frequency spread as jitter would measure the Berger nonlinearity and the
+player's changing strike together and assign both to the wrong mechanism.
+
+### Capture
+
+Record **three groups of twelve hits**: soft, medium and hard. Each file contains
+one hit in two coincident channels, at 48 kHz/24-bit, with at least 0.5 s of
+pre-roll and 2.0 s after the onset. Keep gain, tuning, room, microphone geometry,
+stick, angle and a marked strike point at 0.30 of the head radius fixed for the
+whole session. Leave at least three seconds between hits when recording a
+continuous session before splitting it.
+
+The hardest group sets gain and must peak below −6 dBFS. Do not normalise files:
+the analysis uses within-group peak variation to remove the pitch movement that
+tracks strike strength. A file is refused if either channel clips, its pre-onset
+floor is above −45 dB relative to its peak, it lacks the requested pre-roll or
+tail, or it is not coincident stereo at 48 kHz/24-bit.
+
+Copy [`jitter-manifest.example.json`](jitter-manifest.example.json) beside the
+three capture directories and keep its paths relative. The manifest is
+versioned, requires exactly three uniquely named groups with at least twelve
+unique files each, and refuses paths outside the capture directory.
+
+### Analysis and decision gate
+
+```bash
+go run ./cmd/measure-tom \
+  -jitter-manifest capture/jitter-manifest.json \
+  -o testdata/physical-jitter.json
+```
+
+Both channels go through `match.Extract`, the same onset alignment and peak
+picker the fitting objective uses. Rows are aligned on their within-take `f/f0`
+position so the common dynamic shift cannot split one mode into three rows; the
+reported frequencies remain the measured hertz values. A mode enters the result only when both
+channels find it in at least 80 % of every group — ten of twelve hits in the
+specified session. For each retained mode the tool:
+
+1. expresses the channel mean in cents;
+2. removes its frequency slope against unnormalised peak level, with a separate
+   intercept for each dynamic group;
+3. removes the median common shift across modes on each hit;
+4. estimates the channel-mean measurement variance as
+   `variance(left-right)/4`; and
+5. subtracts that variance from the residual hit variance before taking the
+   square root.
+
+The proposed jitter is the median physical residual SD across reliable modes.
+A fixed-seed 2,000-draw bootstrap supplies its 95 % interval. N10 earns a model
+change only if the median is at least 1 cent, the interval's lower bound is above
+zero and the raw residual SD is at least twice the stereo estimator SD. Failure
+of any gate closes N10 as a measured no-change result; it does not invite a
+smaller hand-chosen value.
+
+If the gate passes, the amount becomes a calibrated configuration value, not a
+web knob. Old persisted configurations migrate to zero for exact compatibility;
+new defaults take the measured value. That implementation waits for this table
+because the capture decides whether it should exist at all.
+
+---
+
+## Outstanding measurement: the `(0,1)` doublet
+
+This is Fischer's protocol applied to a tom instead of a snare. PLAN.md carries
+it as **N14**. It was postponed by the user on 2026-08-01 for
 noise reasons and is **no longer blocking**: N4 recomputes the cavity stiffness
 against the licensed drum's known geometry, which supplies most of what this was
 for. It remains the cleanest evidence available, and it is worth doing if a quiet

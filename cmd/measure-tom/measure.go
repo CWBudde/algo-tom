@@ -25,6 +25,7 @@ type Report struct {
 	Series         *Series         `json:"series,omitempty"`
 	Correspondence *Correspondence `json:"correspondence,omitempty"`
 	Doublet        *Doublet        `json:"doublet,omitempty"`
+	Jitter         *JitterReport   `json:"jitter,omitempty"`
 }
 
 // BaseRule records how the partial the ratios are taken against was chosen. It

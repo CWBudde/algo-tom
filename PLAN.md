@@ -1270,6 +1270,21 @@ measurement to re-scope it.
       different pack. Confound to watch — a frequency spread that tracks take peak
       level is the Berger nonlinearity, not jitter.
 
+      **Capture and analysis path completed 2026-08-07; evidence still absent.**
+      `cmd/measure-tom -jitter-manifest` now requires three named groups of at
+      least twelve coincident-stereo hits, measures both channels through the
+      shipped extractor, removes the within-group level slope and each hit's
+      common modal shift, and subtracts the same-hit stereo estimator variance.
+      It reports a fixed-seed bootstrap interval and makes the decision itself:
+      median physical residual SD at least 1 cent, lower 95 % bound above zero,
+      and raw residual at least twice the estimator SD. Synthetic controls reject
+      pure level-dependent detuning and recover planted independent mode jitter
+      in the presence of channel error and an outlier mode. The exact 36-hit
+      protocol and manifest are in
+      [`physical-measurement-protocol.md`](docs/physical-measurement-protocol.md).
+      No configuration field, RNG or render change lands before a real capture
+      passes those gates; if it fails them, N10 closes with no model change.
+
 - [x] **N11: assert the damping shape across the modal bands, rendered.** _Done
       2026-08-02._ The analytic half was deliberately **not** built:
       `TestDefaultDampingHoldsConstantQ` already holds every retained mode's ζ

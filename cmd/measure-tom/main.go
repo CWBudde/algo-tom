@@ -119,14 +119,20 @@ func run(args []string, stdout, stderr io.Writer) error {
 		"lowest upper/lower ratio accepted as the stiffened branch")
 	doubletMaxRatio := flags.Float64("doublet-max-ratio", 1.45,
 		"highest such ratio; the default stops below the 1.5 the (1,1) family sits at")
+	jitterManifest := flags.String("jitter-manifest", "",
+		"measure paired-channel repeat groups declared by this JSON manifest")
 
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 
 	paths := flags.Args()
-	if len(paths) == 0 {
+	if len(paths) == 0 && *jitterManifest == "" {
 		return fmt.Errorf("no input files: pass one or more WAV recordings of single hits")
+	}
+
+	if *jitterManifest != "" && len(paths) != 0 {
+		return fmt.Errorf("-jitter-manifest supplies its own files; do not pass positional WAVs")
 	}
 
 	if *doublet && len(paths) != 2 {
@@ -171,6 +177,29 @@ func run(args []string, stdout, stderr io.Writer) error {
 	}
 
 	report := Report{Options: options, Base: base}
+
+	if *jitterManifest != "" {
+		if *doublet || *seriesMode || *highResolution || flagWasSet(flags, "channel") {
+			return fmt.Errorf("-jitter-manifest cannot be combined with doublet, series, high-resolution or channel modes")
+		}
+
+		jitter, err := measureJitterManifest(*jitterManifest, options, base)
+		if err != nil {
+			return err
+		}
+
+		report.Jitter = &jitter
+
+		if !*quiet && *outputPath != "-" {
+			printJitter(stdout, jitter)
+		}
+
+		if *outputPath == "" {
+			return nil
+		}
+
+		return encodeJSON(*outputPath, report, stdout)
+	}
 
 	// FlagSet.Visit walks only the flags that were actually set, which is how a
 	// typed "-channel mono" — a decision about a stereo capture — stays distinct
@@ -240,6 +269,11 @@ func printReport(writer io.Writer, report Report, correspondenceMinTakes int) {
 	if report.Doublet != nil {
 		_, _ = fmt.Fprintln(writer)
 		printDoublet(writer, *report.Doublet)
+	}
+
+	if report.Jitter != nil {
+		_, _ = fmt.Fprintln(writer)
+		printJitter(writer, *report.Jitter)
 	}
 }
 

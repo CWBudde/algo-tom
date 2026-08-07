@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "name": "soft",
+      "files": [
+        "soft/01.wav",
+        "soft/02.wav",
+        "soft/03.wav",
+        "soft/04.wav",
+        "soft/05.wav",
+        "soft/06.wav",
+        "soft/07.wav",
+        "soft/08.wav",
+        "soft/09.wav",
+        "soft/10.wav",
+        "soft/11.wav",
+        "soft/12.wav"
+      ]
+    },
+    {
+      "name": "medium",
+      "files": [
+        "medium/01.wav",
+        "medium/02.wav",
+        "medium/03.wav",
+        "medium/04.wav",
+        "medium/05.wav",
+        "medium/06.wav",
+        "medium/07.wav",
+        "medium/08.wav",
+        "medium/09.wav",
+        "medium/10.wav",
+        "medium/11.wav",
+        "medium/12.wav"
+      ]
+    },
+    {
+      "name": "hard",
+      "files": [
+        "hard/01.wav",
+        "hard/02.wav",
+        "hard/03.wav",
+        "hard/04.wav",
+        "hard/05.wav",
+        "hard/06.wav",
+        "hard/07.wav",
+        "hard/08.wav",
+        "hard/09.wav",
+        "hard/10.wav",
+        "hard/11.wav",
+        "hard/12.wav"
+      ]
+    }
+  ]
+}
