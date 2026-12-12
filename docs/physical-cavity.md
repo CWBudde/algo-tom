@@ -890,3 +890,29 @@ not shrinking it further.
 Still excluded: axial cavity order, shell modes, vents, non-axisymmetric leakage,
 and empirical head-to-head cross-coupling, until measurements or a
 higher-fidelity reference show that they are necessary.
+
+### Independent N14 baseline
+
+Once the dimensions and head properties are known, freeze a numerical forecast
+before analysing the capture. The example below uses **illustrative values**,
+not the licensed reference's parameters or measured N14 data:
+
+```sh
+go run ./cmd/predict-doublet \
+  -radius-m 0.102 -depth-m 0.203 \
+  -batter-kg-per-m2 0.24 -batter-n-per-m 650 \
+  -resonant-kg-per-m2 0.19 -resonant-n-per-m 590 \
+  -air-kg-per-m3 1.2 -sound-m-per-s 343 > n14-prediction.json
+```
+
+All inputs are explicit SI values. This calculation is separate from the
+synthesis engine and does not fit the capture or use shipping preset scales.
+It takes the single-head limit as a free membrane (no air loading), then
+compares zero coupling and the rigid, sealed uniform-pressure cavity. The
+first coupled row solves the two-fundamental problem; subsequent rows retain
+2, 4, 8 and 16 axisymmetric radial modes per head to expose truncation error.
+These are undamped pole frequencies, not predicted audible amplitudes,
+damped peak positions or uncertainty intervals. Geometry, venting, supports
+and real losses may limit how exactly they match measured peaks. Compare
+the three frequencies and repeatability of a head-off/head-on capture before
+treating any residual as evidence for a spatial-air model.
