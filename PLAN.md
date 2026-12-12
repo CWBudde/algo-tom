@@ -1729,6 +1729,17 @@ than the item described. The number is kept because things point at it.
       Postponed by the user 2026-08-01 for noise reasons; N4 now supplies most of
       what this was for, so it is no longer blocking.
 
+      **Independent numerical check for N14 (offline, optional).** The existing analytical
+      and frequency-domain baselines remain the first comparisons. Before fitting a capture,
+      predict the same triplet from the measured dimensions, head masses/tensions and air
+      properties using only two membranes and the cavity. Check convergence and the uncoupled
+      limit. Compare the released reduced model and an independent reduced solve against all
+      three measured frequencies within capture repeatability, without fitting the two coupled
+      frequencies separately. Stop if the reduced model agrees. Only if a repeatable residual
+      survives and points to spatial pressure coupling, try a converged 2D-heads/3D-air reference
+      solve targeting that residual; no shell, room or realtime work is implied. This does not
+      reopen the rejected full-model remedies or make N14 a release blocker.
+
 - [x] **N16: re-measure the objective-validation results on the reference the fit
       now aims at.** The reference moved from `tt08x08/mp/hd` to `tt08x08/lp/hd` on
       2026-08-01, chosen on the sound.
