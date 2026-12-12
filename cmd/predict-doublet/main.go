@@ -47,42 +47,52 @@ func main() {
 }
 
 func run(args []string, out, stderr io.Writer) error {
-	var g geometry
-	f := flag.NewFlagSet("predict-doublet", flag.ContinueOnError)
-	f.SetOutput(stderr)
-	f.Float64Var(&g.RadiusM, "radius-m", 0, "common vibrating radius of both heads (m)")
-	f.Float64Var(&g.DepthM, "depth-m", 0, "internal air cavity depth (m)")
-	f.Float64Var(&g.BatterMass, "batter-kg-per-m2", 0, "batter head areal mass (kg/m²)")
-	f.Float64Var(&g.BatterTension, "batter-n-per-m", 0, "batter head tension (N/m)")
-	f.Float64Var(&g.ResonantMass, "resonant-kg-per-m2", 0, "resonant head areal mass (kg/m²)")
-	f.Float64Var(&g.ResonantTension, "resonant-n-per-m", 0, "resonant head tension (N/m)")
-	f.Float64Var(&g.AirDensity, "air-kg-per-m3", 0, "air density (kg/m³)")
-	f.Float64Var(&g.SoundSpeed, "sound-m-per-s", 0, "speed of sound (m/s)")
-	if err := f.Parse(args); err != nil {
+	var input geometry
+
+	flags := flag.NewFlagSet("predict-doublet", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	flags.Float64Var(&input.RadiusM, "radius-m", 0, "common vibrating radius of both heads (m)")
+	flags.Float64Var(&input.DepthM, "depth-m", 0, "internal air cavity depth (m)")
+	flags.Float64Var(&input.BatterMass, "batter-kg-per-m2", 0, "batter head areal mass (kg/m²)")
+	flags.Float64Var(&input.BatterTension, "batter-n-per-m", 0, "batter head tension (N/m)")
+	flags.Float64Var(&input.ResonantMass, "resonant-kg-per-m2", 0, "resonant head areal mass (kg/m²)")
+	flags.Float64Var(&input.ResonantTension, "resonant-n-per-m", 0, "resonant head tension (N/m)")
+	flags.Float64Var(&input.AirDensity, "air-kg-per-m3", 0, "air density (kg/m³)")
+	flags.Float64Var(&input.SoundSpeed, "sound-m-per-s", 0, "speed of sound (m/s)")
+
+	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return nil
 		}
+
 		return err
 	}
-	if f.NArg() != 0 {
-		return fmt.Errorf("unexpected positional arguments: %v", f.Args())
+
+	if flags.NArg() != 0 {
+		return fmt.Errorf("unexpected positional arguments: %v", flags.Args())
 	}
+
 	var invalid string
-	f.VisitAll(func(v *flag.Flag) {
+
+	flags.VisitAll(func(v *flag.Flag) {
 		x := v.Value.(flag.Getter).Get().(float64)
 		if invalid == "" && (!(x > 0) || math.IsInf(x, 0)) {
 			invalid = v.Name
 		}
 	})
+
 	if invalid != "" {
 		return fmt.Errorf("-%s must be a finite positive value", invalid)
 	}
-	data, err := predict(g)
+
+	data, err := predict(input)
 	if err != nil {
 		return err
 	}
+
 	enc := json.NewEncoder(out)
 	enc.SetIndent("", "  ")
+
 	return enc.Encode(data)
 }
 
@@ -91,27 +101,31 @@ const maxModes = 16
 // zeroJ0 gets the n-th positive axisymmetric membrane root from a bracket
 // around its asymptote. It deliberately does not use physical's mode bank.
 func zeroJ0(n int) float64 {
-	lo, hi := math.Pi*(float64(n)-0.5), math.Pi*float64(n)
-	positive := math.J0(lo) > 0
+	lowerBound, upperBound := math.Pi*(float64(n)-0.5), math.Pi*float64(n)
+
+	positive := math.J0(lowerBound) > 0
 	for range 52 {
-		mid := (lo + hi) / 2
+		mid := (lowerBound + upperBound) / 2
 		if (math.J0(mid) > 0) == positive {
-			lo = mid
+			lowerBound = mid
 		} else {
-			hi = mid
+			upperBound = mid
 		}
 	}
-	return (lo + hi) / 2
+
+	return (lowerBound + upperBound) / 2
 }
 
-func predict(g geometry) (report, error) {
-	batter := math.Sqrt(g.BatterTension/g.BatterMass) / g.RadiusM
-	resonant := math.Sqrt(g.ResonantTension/g.ResonantMass) / g.RadiusM
+func predict(input geometry) (report, error) {
+	batter := math.Sqrt(input.BatterTension/input.BatterMass) / input.RadiusM
+
+	resonant := math.Sqrt(input.ResonantTension/input.ResonantMass) / input.RadiusM
 	if max(batter, resonant)*zeroJ0(1) >= min(batter, resonant)*zeroJ0(2) {
 		return report{}, errors.New("uncoupled fundamental pair is not isolated from the first axisymmetric overtone")
 	}
-	r := report{
-		Model: "n14-uniform-sealed-cavity-v1", Input: g,
+
+	result := report{
+		Model: "n14-uniform-sealed-cavity-v1", Input: input,
 		BatterOnlyHz:   batter * zeroJ0(1) / (2 * math.Pi),
 		ResonantOnlyHz: resonant * zeroJ0(1) / (2 * math.Pi),
 		ZeroCoupling: split{
@@ -122,33 +136,38 @@ func predict(g geometry) (report, error) {
 	}
 
 	// Work in mass-normalized modal coordinates. For the circular membrane
-	// shape J0(z*r/R), swept area is 2*pi*R²*J1(z)/z and modal mass is
+	// shape J0(z*result/R), swept area is 2*pi*R²*J1(z)/z and modal mass is
 	// sigma*pi*R²*J1(z)². With bulk stiffness rho*c²/(pi*R²*depth),
 	// the square-root-scaled coupling vector simplifies to the expression
 	// below (modal signs may be flipped independently).
-	bulk := g.AirDensity * g.SoundSpeed * g.SoundSpeed / g.DepthM
+	bulk := input.AirDensity * input.SoundSpeed * input.SoundSpeed / input.DepthM
+
 	var poles, gains [2 * maxModes]float64
 	for j := range maxModes {
 		z := zeroJ0(j + 1)
 		poles[2*j] = (z * batter) * (z * batter)
 		poles[2*j+1] = (z * resonant) * (z * resonant)
-		gains[2*j] = 2 * math.Sqrt(bulk/g.BatterMass) / z
-		gains[2*j+1] = 2 * math.Sqrt(bulk/g.ResonantMass) / z
+		gains[2*j] = 2 * math.Sqrt(bulk/input.BatterMass) / z
+		gains[2*j+1] = 2 * math.Sqrt(bulk/input.ResonantMass) / z
 	}
+
 	for i := range poles {
 		if !(poles[i] > 0) || math.IsInf(poles[i], 0) ||
 			math.IsNaN(gains[i]) || math.IsInf(gains[i]*gains[i], 0) {
 			return report{}, errors.New("input magnitudes overflow or underflow the modal calculation")
 		}
 	}
-	for _, n := range []int{1, 2, 4, 8, maxModes} {
-		lower, upper := lowestPair(poles[:2*n], gains[:2*n])
+
+	for _, modeCount := range []int{1, 2, 4, 8, maxModes} {
+		lower, upper := lowestPair(poles[:2*modeCount], gains[:2*modeCount])
 		if math.IsInf(upper, 0) || math.IsNaN(upper) {
 			return report{}, errors.New("input magnitudes overflow the coupled calculation")
 		}
-		r.Convergence = append(r.Convergence, split{n, math.Sqrt(lower) / (2 * math.Pi), math.Sqrt(upper) / (2 * math.Pi)})
+
+		result.Convergence = append(result.Convergence, split{modeCount, math.Sqrt(lower) / (2 * math.Pi), math.Sqrt(upper) / (2 * math.Pi)})
 	}
-	return r, nil
+
+	return result, nil
 }
 
 // lowestPair finds the lowest two eigenvalues of diag(poles)+gain*gainᵀ
@@ -157,18 +176,24 @@ func predict(g geometry) (report, error) {
 // instead of trying to bisect an interval of zero width.
 func lowestPair(poles, gain []float64) (float64, float64) {
 	type term struct{ pole, weight float64 }
+
 	terms := make([]term, len(poles))
 	total := 0.0
+
 	for i, pole := range poles {
 		w := gain[i] * gain[i]
 		terms[i] = term{pole, w}
 		total += w
 	}
+
 	sort.Slice(terms, func(i, j int) bool { return terms[i].pole < terms[j].pole })
+
 	if total == 0 {
 		return terms[0].pole, terms[1].pole
 	}
+
 	var eigen []float64
+
 	unique := terms[:0]
 	for _, t := range terms {
 		if len(unique) > 0 && t.pole == unique[len(unique)-1].pole {
@@ -178,31 +203,39 @@ func lowestPair(poles, gain []float64) (float64, float64) {
 			unique = append(unique, t)
 		}
 	}
+
 	if math.IsInf(total+unique[len(unique)-1].pole, 0) {
 		return 0, math.Inf(1)
 	}
+
 	for i := 0; i < min(2, len(unique)); i++ {
-		lo, hi := unique[i].pole, unique[i].pole+total
+		lowerBound, upperBound := unique[i].pole, unique[i].pole+total
 		if i+1 < len(unique) {
-			hi = unique[i+1].pole
+			upperBound = unique[i+1].pole
 		}
+
 		for range 64 {
-			mid := lo + (hi-lo)/2
-			if mid == lo || mid == hi {
+			mid := lowerBound + (upperBound-lowerBound)/2
+			if mid == lowerBound || mid == upperBound {
 				break
 			}
+
 			value := 1.0
 			for _, t := range unique {
 				value += t.weight / (t.pole - mid)
 			}
+
 			if value < 0 {
-				lo = mid
+				lowerBound = mid
 			} else {
-				hi = mid
+				upperBound = mid
 			}
 		}
-		eigen = append(eigen, lo+(hi-lo)/2)
+
+		eigen = append(eigen, lowerBound+(upperBound-lowerBound)/2)
 	}
+
 	sort.Float64s(eigen)
+
 	return eigen[0], eigen[1]
 }
