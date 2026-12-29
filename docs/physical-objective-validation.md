@@ -1578,6 +1578,56 @@ early frequency that moves, as tension modulation predicts.
 - The two windows here start later than the shipped 30 ms early probe, so the two
   columns are not expected to agree take by take.
 
+## Result 18 — velocities solved instead of searched, and takes the fit never saw
+
+A joint fit on this set searches 14 bank parameters and 16 strike velocities. The
+velocities are a nuisance: two searches returned vectors correlating at +0.15.
+Given a bank they are also independent of each other, so each can be picked off a
+grid. `cmd/fit-physical -profile-velocities` does that, at a cost that does not
+grow with the number of takes.
+
+**Searched velocities misranked the archived fits** (_measured 2026-12-29_, both
+banks frozen and re-scored through the Result 16 window with `-rescore-report`, a
+12-point grid):
+
+| Bank          | Recorded velocities | Solved velocities |
+| ------------- | ------------------: | ----------------: |
+| `series-deep` |          **15.475** |            14.750 |
+| `series`      |              16.110 |        **13.912** |
+
+The run with the worse total had the better drum. A solved total is a minimum over
+the grid, so compare it only with other solved totals.
+
+### 18a — the withheld-take protocol
+
+_Written 2026-12-29, before any of these runs was started._
+
+No fit in this file has been scored on a take it was not fitted to.
+`scripts/study-withheld.sh` does it for `lp/hd`: odd takes fitted and even takes
+withheld, then the reverse, so each of the sixteen is withheld once.
+
+- **Arms.** _Profiled_ solves the velocities (14 dimensions); _searched_ carries
+  them (22). Both get about 9,100 renders per fit, one unseeded restart, and
+  seeds 1 and 2.
+- **Score.** The mean total over the sixteen withheld takes, pooled over the two
+  halves. Both arms pick each withheld take's velocity from the same 12 points.
+- **Yardsticks**, on the same withheld takes: the shipped bank; the one fitted
+  _recording_ closest to the other fitted ones; and, harder, the closest fitted
+  recording for each withheld take.
+
+What will be concluded, decided in advance:
+
+1. _Profiled_ becomes the recommended way to fit a series only if it scores lower
+   than _searched_ under **both** seeds.
+2. A fitted bank is said to describe the drum better than one recording of it only
+   if its pooled score is below the single-recording yardstick under both seeds.
+3. A difference between arms smaller than the difference between seeds is reported
+   as no difference.
+
+This is a small budget: about a quarter of the renders per restart that
+`series-deep` had. A poor score therefore says the search did not get there, and
+not that the model cannot.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
