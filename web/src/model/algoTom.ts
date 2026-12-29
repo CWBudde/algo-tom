@@ -38,7 +38,7 @@ export interface AlgoTomApi {
   modesJSON: () => string;
   cavityJSON: () => string;
   couplingJSON: () => string;
-  contactJSON: () => string;
+  contactJSON: (velocity01: number) => string;
   frequencyResponseJSON: (
     points: number,
     lowHz: number,

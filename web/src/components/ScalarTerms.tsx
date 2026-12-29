@@ -141,6 +141,15 @@ export default function ScalarTerms({ analysis, contact }: ScalarTermsProps) {
               <dd>{contact.touchCount}</dd>
             </div>
           </dl>
+          {contact.divergedSteps > 0 && (
+            <p className="banner banner-refused" style={{ marginTop: 10 }}>
+              {contact.divergedSteps.toLocaleString()} samples of this strike
+              abandoned the coupled fixed point. The nonlinear mode coupling was
+              suspended from there until it could return without adding energy,
+              so part of what you heard was the Berger-only law. The strike is
+              too hard for this drum at this sample rate.
+            </p>
+          )}
         </>
       )}
     </Panel>

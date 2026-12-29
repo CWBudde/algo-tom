@@ -66,12 +66,6 @@ export interface CouplingReport {
   channelCount: number;
   pumpModes: number[] | null;
   worstForceHz: number;
-  /**
-   * Samples since the last reset whose coupled fixed point was abandoned and
-   * re-solved without the coupling. On any configuration Validate admits this
-   * stays zero; anything else means what was heard was the Berger-only law.
-   */
-  divergedSteps: number;
 }
 
 export interface ContactReport {
@@ -81,6 +75,11 @@ export interface ContactReport {
   touchCount: number;
   peakForceN: number;
   impulseNS: number;
+  /**
+   * Samples of this strike whose coupled fixed point was abandoned and re-solved
+   * without the coupling: what was heard for those was the Berger-only law.
+   */
+  divergedSteps: number;
 }
 
 export interface ResponsePoint {

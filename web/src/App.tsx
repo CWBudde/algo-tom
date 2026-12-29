@@ -22,12 +22,23 @@ import "./App.css";
 // The demo's root. It owns exactly three things:
 //
 //   - the engine (two Go runtimes and an audio graph),
-//   - the parameter bank, which lives *here* rather than in the workers because
-//     both of them need to be told the same thing,
+//   - the current drum, which lives *here* rather than in the workers because
+//     both of them need to be told the same thing. That is the parameter bank,
+//     or an SI document applied over it,
 //   - the chosen reference recording.
 //
 // Everything else on the page is derived from those by useAnalysis, in the
 // analysis runtime, through the code a fit runs.
+
+/**
+ * The drum both runtimes are supposed to hold. `document` is an applied SI
+ * document, which has no knob positions; null means the bank describes the drum.
+ */
+interface Drum {
+  params: Float32Array;
+  decay: number;
+  document: string | null;
+}
 
 function defaults(): Float32Array {
   return Float32Array.from(TOM_PARAMS, (spec) => spec.default);
@@ -38,8 +49,15 @@ export default function App() {
   const [fault, setFault] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
 
-  const [params, setParams] = useState<Float32Array>(defaults);
-  const [decay, setDecay] = useState(NEUTRAL_DECAY_AMOUNT);
+  const [drum, setDrum] = useState<Drum>(() => ({
+    params: defaults(),
+    decay: NEUTRAL_DECAY_AMOUNT,
+    document: null,
+  }));
+  // The same value, readable without a render in between: a sweep that takes
+  // twenty seconds restores the drum as it is when it ends, including any knob
+  // moved meanwhile, and not as it was when the sweep began.
+  const drumRef = useRef(drum);
   const [revision, setRevision] = useState(0);
 
   const [reference, setReference] = useState<Reference | null>(null);
@@ -76,46 +94,62 @@ export default function App() {
 
   const analysis = useAnalysis(engine, revision, reference);
 
+  const changeDrum = useCallback((change: Partial<Drum>) => {
+    drumRef.current = { ...drumRef.current, ...change };
+    setDrum(drumRef.current);
+    setRevision((value) => value + 1);
+  }, []);
+
+  /** Push the current drum to both runtimes, whichever way it is described. */
+  const restore = useCallback(() => {
+    const { params, decay, document } = drumRef.current;
+
+    // The bank goes first even under a document: it is what the runtimes fall
+    // back to on the next knob move, and a sweep has just been moving it.
+    void engine?.setParams(params);
+    void engine?.setDecay(decay);
+    if (document !== null) void engine?.setConfig(document);
+
+    setRevision((value) => value + 1);
+  }, [engine]);
+
+  // Any knob move takes the drum back to the bank: the Go side rebuilds the
+  // whole configuration from the knobs, so an applied document is gone.
   const onParam = useCallback(
     (index: number, value01: number) => {
       setRefusal(null);
-      setParams((previous) => {
-        const next = Float32Array.from(previous);
-        next[index] = value01;
-        return next;
-      });
+      const params = Float32Array.from(drumRef.current.params);
+      params[index] = value01;
       void engine?.setParam(index, value01);
-      setRevision((value) => value + 1);
+      changeDrum({ params, document: null });
     },
-    [engine],
+    [engine, changeDrum],
   );
 
   const onDecay = useCallback(
     (amount: number) => {
       setRefusal(null);
-      setDecay(amount);
       void engine?.setDecay(amount);
-      setRevision((value) => value + 1);
+      changeDrum({ decay: amount, document: null });
     },
-    [engine],
+    [engine, changeDrum],
   );
 
   const onReset = useCallback(() => {
-    const next = defaults();
     setRefusal(null);
-    setParams(next);
-    setDecay(NEUTRAL_DECAY_AMOUNT);
-    void engine?.setParams(next);
-    void engine?.setDecay(NEUTRAL_DECAY_AMOUNT);
-    setRevision((value) => value + 1);
-  }, [engine]);
+    changeDrum({
+      params: defaults(),
+      decay: NEUTRAL_DECAY_AMOUNT,
+      document: null,
+    });
+    restore();
+  }, [changeDrum, restore]);
 
-  /** Re-push the whole bank: after a sweep, or after an applied SI document. */
-  const restore = useCallback(() => {
-    void engine?.setParams(params);
-    void engine?.setDecay(decay);
-    setRevision((value) => value + 1);
-  }, [engine, params, decay]);
+  const onRevert = useCallback(() => {
+    setRefusal(null);
+    changeDrum({ document: null });
+    restore();
+  }, [changeDrum, restore]);
 
   const strike = useCallback(() => {
     if (!engine) return;
@@ -124,14 +158,13 @@ export default function App() {
     void engine.resume().then(() => {
       engine.strike(1.0);
 
-      // The contact metrics describe the strike that just happened, so they are
-      // read after it and not on a parameter change.
-      setTimeout(() => {
-        void engine
-          .json<ContactReport>("contactJSON")
-          .then(setContact)
-          .catch(() => setContact(null));
-      }, 60);
+      // The metrics describe a strike, so they are asked for with one and not on
+      // a parameter change. The analysis runtime strikes its own copy of the
+      // drum: the one that is heard is busy being heard.
+      void engine
+        .json<ContactReport>("contactJSON", [1.0])
+        .then(setContact)
+        .catch(() => setContact(null));
     });
   }, [engine]);
 
@@ -174,8 +207,8 @@ export default function App() {
 
       <div className="grid">
         <KnobBank
-          params={params}
-          decay={decay}
+          params={drum.params}
+          decay={drum.decay}
           onParam={onParam}
           onDecay={onDecay}
           onReset={onReset}
@@ -192,7 +225,9 @@ export default function App() {
         <SIInspector
           engine={engine}
           revision={revision}
-          onApplied={() => setRevision((value) => value + 1)}
+          detached={drum.document !== null}
+          onApplied={(document) => changeDrum({ document })}
+          onRevert={onRevert}
         />
 
         <TermBars analysis={analysis.analysis} weights={analysis.weights} />

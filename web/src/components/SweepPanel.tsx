@@ -52,7 +52,13 @@ export interface SweepPanelProps {
 interface Point {
   position: number;
   engineering: number;
-  value: number;
+  /** The whole result, so another term can be read off the same sweep. */
+  total: number;
+  overGates: Terms;
+}
+
+function valueOf(point: Point, term: keyof Terms): number {
+  return term === "total" ? point.total : point.overGates[term];
 }
 
 export default function SweepPanel({
@@ -118,7 +124,8 @@ export default function SweepPanel({
         collected.push({
           position,
           engineering: map(spec, position),
-          value: term === "total" ? explanation.terms.total : overGates[term],
+          total: explanation.terms.total,
+          overGates,
         });
 
         setProgress((step + 1) / steps);
@@ -131,14 +138,14 @@ export default function SweepPanel({
       // job because the caller is the one that holds it.
       onRestore();
     }
-  }, [engine, referenceFeaturesJSON, steps, index, spec, term, onRestore]);
+  }, [engine, referenceFeaturesJSON, steps, index, spec, onRestore]);
 
   const chart = (() => {
     if (!points || points.length < 2) return null;
 
     const area = plotArea(WIDTH, HEIGHT);
     const xs = points.map((point) => point.engineering);
-    const ys = points.map((point) => point.value);
+    const ys = points.map((point) => valueOf(point, term));
 
     return {
       x: linearScale(extent(xs), area.x),
@@ -151,7 +158,10 @@ export default function SweepPanel({
     };
   })();
 
-  const best = points?.reduce((a, b) => (b.value < a.value ? b : a), points[0]);
+  const best = points?.reduce(
+    (a, b) => (valueOf(b, term) < valueOf(a, term) ? b : a),
+    points[0],
+  );
 
   return (
     <Panel
@@ -283,7 +293,7 @@ export default function SweepPanel({
               <circle
                 key={point.position}
                 cx={chart.x(point.engineering)}
-                cy={chart.y(point.value)}
+                cy={chart.y(valueOf(point, term))}
                 r={point === best ? 4.5 : 2.5}
                 fill={point === best ? "var(--analytic)" : "var(--model)"}
                 stroke="var(--surface)"
@@ -304,7 +314,9 @@ export default function SweepPanel({
               <div className="stat">
                 <dt>{term === "total" ? "Total" : "Over gate"}</dt>
                 <dd>
-                  {term === "total" ? best.value.toFixed(3) : ratio(best.value)}
+                  {term === "total"
+                    ? best.total.toFixed(3)
+                    : ratio(valueOf(best, term))}
                 </dd>
               </div>
               <div className="stat">

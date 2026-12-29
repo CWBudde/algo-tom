@@ -1,4 +1,10 @@
-import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type ConsoleMessage,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 // The smoke test, against the production build.
 //
@@ -13,6 +19,11 @@ import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
 // Go precisely because doing it in JavaScript yields undefined nine times over,
 // and this test is what would catch someone moving it back.
 
+/** The one field of the SI document these tests edit. */
+interface SIDocument {
+  batter: { tensionNPerM: number };
+}
+
 /** The chain does real FFT work; each stage gets room rather than a guess. */
 const ANALYSIS_TIMEOUT = 45_000;
 
@@ -25,6 +36,16 @@ function collectErrors(page: Page): string[] {
   page.on("pageerror", (error) => errors.push(error.message));
 
   return errors;
+}
+
+/** The number a stat readout leads with. */
+async function stat(panel: Locator, label: string): Promise<number> {
+  const text = await panel
+    .locator(".stat", { has: panel.page().getByText(label, { exact: true }) })
+    .locator("dd")
+    .innerText();
+
+  return Number.parseFloat(text);
 }
 
 test("the model comes up, and the objective scores it against a real take", async ({
@@ -123,6 +144,17 @@ test("the model comes up, and the objective scores it against a real take", asyn
   // --- the drum can still be struck ----------------------------------------
   await page.getByRole("button", { name: "STRIKE" }).click();
 
+  // And what the panel says about the strike is about a strike: the runtime it
+  // asks is never played, and the shipped contact used to report nothing.
+  const strike = page.getByRole("region", {
+    name: /Glide, attack and strike/i,
+  });
+  await expect(strike).toContainText("Peak force", {
+    timeout: ANALYSIS_TIMEOUT,
+  });
+  expect(await stat(strike, "Peak force")).toBeGreaterThan(1);
+  expect(await stat(strike, "Touches")).toBe(1);
+
   // --- nothing complained --------------------------------------------------
   expect(errors, `console errors:\n${errors.join("\n")}`).toEqual([]);
 });
@@ -196,6 +228,81 @@ test("a knob edit moves the drum and re-runs the analysis", async ({
       { timeout: ANALYSIS_TIMEOUT },
     )
     .not.toBe(before);
+
+  expect(errors, `console errors:\n${errors.join("\n")}`).toEqual([]);
+});
+
+test("an applied SI document is the drum that is measured, until it is reverted", async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+
+  await page.goto("./");
+  await expect(page.locator(".masthead-status")).toContainText("kHz", {
+    timeout: ANALYSIS_TIMEOUT,
+  });
+
+  const frequency = page
+    .getByRole("region", { name: /^Partials$/i })
+    .locator("tbody tr td:nth-child(3)")
+    .first();
+  await expect(frequency).toBeVisible({ timeout: ANALYSIS_TIMEOUT });
+  const before = await frequency.innerText();
+
+  const inspector = page.getByRole("region", {
+    name: /The instrument, in SI/i,
+  });
+  const source = inspector.getByRole("textbox");
+  const tension = async () =>
+    (JSON.parse(await source.inputValue()) as SIDocument).batter.tensionNPerM;
+
+  await expect(source).not.toHaveValue("");
+  const shipped = await tension();
+
+  // --- applying it moves what is measured, not only what is heard ----------
+  const document = JSON.parse(await source.inputValue()) as SIDocument;
+  document.batter.tensionNPerM = 2 * shipped;
+  await source.fill(JSON.stringify(document));
+  await inspector.getByRole("button", { name: "APPLY" }).click();
+  await expect(inspector).toContainText("Applied.");
+
+  await expect
+    .poll(() => frequency.innerText(), { timeout: ANALYSIS_TIMEOUT })
+    .not.toBe(before);
+
+  // --- REVERT goes back to the knobs ---------------------------------------
+  await inspector.getByRole("button", { name: "REVERT" }).click();
+  await expect.poll(tension, { timeout: ANALYSIS_TIMEOUT }).toBe(shipped);
+  await expect
+    .poll(() => frequency.innerText(), { timeout: ANALYSIS_TIMEOUT })
+    .toBe(before);
+  await expect(inspector).not.toContainText("came from an applied document");
+
+  // --- a sweep borrows the drum and gives the same one back ----------------
+  await source.fill(JSON.stringify(document));
+  await inspector.getByRole("button", { name: "APPLY" }).click();
+  await expect(inspector).toContainText("came from an applied document");
+  await page.locator("select[aria-label='reference take']").selectOption("08");
+  await expect(page.locator(".term-total strong")).toBeVisible({
+    timeout: ANALYSIS_TIMEOUT,
+  });
+
+  const sweep = page.getByRole("region", { name: /Parameter sweep/i });
+  await sweep.getByRole("button", { name: "SWEEP" }).click();
+  await sweep.getByRole("button", { name: "STOP" }).click();
+  await expect(sweep.getByRole("button", { name: "SWEEP" })).toBeVisible({
+    timeout: ANALYSIS_TIMEOUT,
+  });
+  await expect(page.locator(".masthead-status")).not.toContainText(
+    "analysing",
+    { timeout: ANALYSIS_TIMEOUT },
+  );
+  expect(await tension()).toBe(2 * shipped);
+
+  // --- and so does moving a knob -------------------------------------------
+  await page.getByRole("slider", { name: "batter head tension" }).focus();
+  await page.keyboard.press("End");
+  await expect(inspector).not.toContainText("came from an applied document");
 
   expect(errors, `console errors:\n${errors.join("\n")}`).toEqual([]);
 });
