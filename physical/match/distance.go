@@ -233,7 +233,12 @@ type Weights struct {
 // the floor, not as a score: no fit total below 6.32 is distinguishable from the
 // objective's own noise, whatever else it claims.
 //
-// Those two numbers were briefly recorded as 6.54 / 7.86, which was an error of
+// Since 2026-12-29 the same measurement reads **6.13 and 8.06**: the tail window
+// had been cut to 0.741 s of its 2.0, and reading all of it lowered the spectral
+// envelope's p90 from 3.24 to 2.84 dB. cmd/measure-objective now proposes 3.0 for
+// that gate; 3.5 is kept until someone decides otherwise. Validation Result 16.
+//
+// The two original numbers were briefly recorded as 6.54 / 7.86, which was an error of
 // exactly the kind the paragraph below warns about: the run that produced them
 // was made minutes *before* the gates in this function were edited, so the
 // per-term p90s in the table above were right and the totals beside them were

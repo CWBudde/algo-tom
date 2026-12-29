@@ -61,6 +61,13 @@ everything after them:
 
 ### Open work (P10)
 
+**Corrected 2026-12-29: not everything left waits for a recording.** The three
+items below do, but the tension nonlinearity can be calibrated from the committed
+takes (objective-validation Result 17), N19's 630 Hz peak is mostly a stiffness
+choice in this repository's own model, and no fit has yet been scored on a take it
+was not fitted to. The tail window these fits were scored through was also a fifth
+of its declared length (Result 16), so archived totals need re-scoring first.
+
 Reconciled 2026-08-06. The remaining work is measurement-bound: N10 needs
 repeated hits at one dynamic, N14 needs the single-head/two-head capture, and
 N19 needs a radiation-versus-internal cavity-loss measurement. The executable
@@ -637,6 +644,13 @@ measurement to re-scope it.
       `D.TILT` lands inside its range in both, `DAMP` presses the lower stop in
       both, and the fitted velocity vectors agree only at ρ = +0.15. The fit is
       evidence about this target and the parameter range, not a preset to ship.
+
+      **Partly reinstated 2026-12-29.** The next paragraph read the glide's sign
+      backwards and missed its trend. Measured directly, pitch falls by 13 ¢ on
+      the softest take to 45 ¢ on the hardest, near-monotone in file order
+      (objective-validation Result 17). The shipped glide term still sees too
+      little of that curve to identify `BERGER` inside a joint fit, so the last
+      sentence below stands; a calibration against the curve itself is open.
 
       **The Berger justification below is withdrawn for this set, 2026-08-01.**
       Objective-validation Result 11e: on `lp/hd` the glide is +18 ¢ median, all
@@ -1285,6 +1299,12 @@ measurement to re-scope it.
       No configuration field, RNG or render change lands before a real capture
       passes those gates; if it fails them, N10 closes with no model change.
 
+      **Do not record against a build older than 2026-12-29.** Until then the
+      tool's bootstrap interval had zero width at 4, 8 and 16 modes, its SD read
+      11–16 % low, a spaced pair was accepted, and one channel misreading its base
+      cost the whole hit: on `tt10x08/hp/hd` that was 4 of 16 takes, and fixing it
+      took the modes that pair in ten or more takes from 3 to 6.
+
 - [x] **N11: assert the damping shape across the modal bands, rendered.** _Done
       2026-08-02._ The analytic half was deliberately **not** built:
       `TestDefaultDampingHoldsConstantQ` already holds every retained mode's ζ
@@ -1606,6 +1626,13 @@ than the item described. The number is kept because things point at it.
       finding, and it says the cavity is out of step with the instrument it sits
       inside without needing a target value for λ.
 
+      **Withdrawn 2026-12-29.** Twelve of the fifteen local head-strike tunings
+      invert somewhere, the fitted set among them. Most of the model's own peak
+      comes from applying the (0,1)'s fitted stiffness scale to the transverse
+      modes: at full stiffness on those alone the band reads 0.315 s. And λ = 5
+      is about the viscothermal minimum for a smooth closed shell of this size.
+      [`physical-cavity.md`](docs/physical-cavity.md) has the numbers.
+
       **The mechanism cannot be chosen from what is in the repository**, and the
       reason is sharper than "unmeasured": all of `physical-cavity.md`'s existing
       arithmetic is about **stiffness**, and a leak's compliance is a different
@@ -1875,7 +1902,7 @@ detail and citations in
   1.802, and re-closed 2026-08-01 on far better evidence: the licensed drum's
   geometry is **known**, so fixing the fundamental predicts every other mode with no
   free parameter, and the measured ratio is **1.584 against 1.594 ideal** — an
-  11-cent match, ~950 cents from the air-loaded ~1.78. The 1.802 belongs to that
+  11-cent match, ~200 cents from the air-loaded ~1.78. The 1.802 belongs to that
   drum's two-head tuning, a mechanism the model already has.
 - **A tom vent (Helmholtz) resonance.** A first-principles estimate puts a 12"×9"
   tom near 30 Hz, far below the (0,1), and no measurement of one was found.

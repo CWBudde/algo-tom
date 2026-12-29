@@ -42,8 +42,8 @@ here should be restated at length elsewhere — link to it instead.
 >   2026-08-01 and the gates in `DefaultWeights` are that measurement — partial
 >   decay 0.6 → 0.55, glide 10 → 30, unmatched and spurious 0.3 → 0.25, the rest
 >   unchanged. Read the comment on `DefaultWeights` for the four-column table; the
->   floor is now **6.32 median / 8.25 p90**, so **no total below 6.32 means
->   anything**. It was first recorded here as 6.54 / 7.86, from a run made minutes
+>   floor is now **6.32 median / 8.25 p90** (6.13 / 8.06 since the tail-window
+>   repair, Result 16), so **no total below it means anything**. It was first recorded here as 6.54 / 7.86, from a run made minutes
 >   before the gates were edited — right per term, wrong in the totals, which are a
 >   property of the weight set. The p90 moves _up_ under the tighter gates for the
 >   reason Result 7 already gave: a tighter gate is a heavier weight.
@@ -351,7 +351,7 @@ fundamental predicts every other mode with no free parameter.
 | **`tt08x08/mp/hd`, measured** | **1.584**   |
 | Air-loaded prediction         | ~1.78       |
 
-An **11-cent** match to the ideal model, ~950 cents from the air-loaded
+An **11-cent** match to the ideal model, ~200 cents from the air-loaded
 prediction. The 1.802 seen in the retired recording belongs to that drum's
 two-head tuning — a mechanism the model already has — not to missing physics. This
 **confirms** the original rejection of air loading in
@@ -390,8 +390,8 @@ The velocity series is the most valuable property: measured glide rises
 monotonically with strike velocity (**−130 ¢** at v04, **−174 ¢** at v08,
 **−353 ¢** at v12), so the Berger nonlinearity is finally constrained by a curve
 rather than by a single scalar. **That last sentence is withdrawn for the set the
-project ships** — see Result 11e, where the low-pitch takes show a small positive
-glide with no velocity trend.
+project ships**, where the shipped estimator finds only a small glide. Result 17
+measures it directly and does find a velocity curve there, 13 ¢ to 45 ¢.
 
 Two practical constraints: the analysis window is 1.2 s and the medium-pitch files
 are 1.25 s, so the higher tunings (down to 0.52 s) need the tail window shortened
@@ -1161,43 +1161,27 @@ resolve repeatably, so they are excluded from the summary above rather than read
 the doublet finally appearing. The conclusion is still the one Result 8 reached
 from the modes between 300 Hz and 2.7 kHz.
 
-### 11e — the glide is gone, and with it Result 4's velocity-series argument
+### 11e — the glide is small, falls with time, and does follow velocity
 
-Result 4's most valuable claimed property of the reference pack was that measured
-glide rises monotonically with strike velocity — −130 ¢ at `v04`, −174 ¢ at `v08`,
-−353 ¢ at `v12` — "so the Berger nonlinearity is finally constrained by a curve
-rather than by a single scalar". That is a property of `tt08x08/mp/hd`. **On
-`lp/hd` it is not there:**
+> **Rewritten 2026-12-29.** This section used to say that all sixteen glides mean
+> the pitch _rises_, that they show no velocity trend, and that this set therefore
+> cannot constrain the Berger nonlinearity. The sign was read backwards and the
+> trend was lost in the estimator. Result 17 has the measurement.
+
+The shipped estimator's readings on `lp/hd` are:
 
 | take  |  v01 |   v04 |   v08 | v12 |    v15 |   v16 |
 | ----- | ---: | ----: | ----: | --: | -----: | ----: |
 | glide | +2 ¢ | +16 ¢ | +30 ¢ | n/a | +133 ¢ | +40 ¢ |
 
-All sixteen readings are **positive** — the pitch rises slightly rather than
-falling — three (`v10`, `v11`, `v12`) are not measurable at all, the median is
-**+18 ¢**, and there is no monotone trend with the file order. Fifteen of the
-sixteen sit at or below `unreadableGlideCents` = 40, which is to say at or below
-the level this estimator declines to interpret.
+**Positive means the pitch fell** (`measureGlide` returns
+`1200 * log2(early / late)`), which is the direction tension modulation bends a
+drum. Three takes (`v10`, `v11`, `v12`) are not measurable through this estimator
+and `v15` is an outlier, which is what hid the trend.
 
-Three consequences, and the third is the one that costs something:
-
-- The measured glide gate of **30 ¢** (`DefaultWeights`) is the same size as the
-  entire spread of the measurement. The term is reproducible on this drum because
-  there is almost nothing there to reproduce.
-- A fit against this reference cannot be read as constraining the Berger
-  nonlinearity in either direction. `BERGER` is fitted against a target whose
-  glide is at the noise, so whatever it lands on is not a measurement of tension
-  nonlinearity.
-- **N5's velocity-series joint fit loses its stated justification.** Its argument
-  was the glide curve. On the set the project actually ships that curve does not
-  exist, and the remaining case for a series fit — one bank against many takes,
-  contact and nonlinearity not trading against a single assumed strike — is a
-  weaker and different one. It is still worth doing; it is no longer worth doing
-  _for this reason_.
-
-The medium-pitch set does have the curve, and it is the same drum one tuning
-apart. Nothing here says the nonlinearity is unmeasurable — it says it is not
-measurable from the recording the fit is aimed at.
+What still stands from the original: the glide gate of **30 ¢** is about the size
+of the whole effect on this drum, so the glide _term_ gives a fit little to work
+with. That is a limit of the term, not of the recordings.
 
 ### Results 2, 3 and 6 are now discharged
 
@@ -1540,6 +1524,60 @@ default, the 13.6 /s threshold at which N19's under-damping regression begins to
 close, and approximately 60 /s where the 659.5 Hz cavity mode reaches the head
 law's ζ.
 
+## Result 16 — the tail window was a fifth of its name
+
+_Measured 2026-12-29._ The spectral tail window is declared as 0.4–2.0 s. Until
+this date it was cut to `WindowFFTSize` = 16 384 samples before the transform, so
+at 48 kHz it ended at **0.741 s** and covered 21 % of its span. A 2 kHz tone
+entering at 1.0 s changed the tail's 2 kHz band by exactly 0.00 dB. The transform
+is now sized to hold its segment; windows that already fitted are unchanged.
+
+The floor, re-measured with `cmd/measure-objective` on
+`reference/tt08x08/lp/hd/v*.wav`:
+
+| Quantity                             | Before |     After |
+| ------------------------------------ | -----: | --------: |
+| Spectral envelope, median (dB)       |  2.842 | **2.428** |
+| Spectral envelope, p90 (dB)          |  3.242 | **2.835** |
+| Spectral envelope, proposed gate     |    3.5 |   **3.0** |
+| Total under shipped weights, median  |  6.324 | **6.126** |
+| Total under shipped weights, p90     |  8.251 | **8.056** |
+
+The other eight terms are identical to the last printed digit. The shipped gate
+is **still 3.5**: the tool proposes and a person applies, and nobody has yet.
+
+**Totals recorded before this change are not comparable with totals after it**,
+and the weight fingerprint does not catch the difference, because the weights did
+not move. Re-score an archived report with `-rescore-report` before comparing it.
+
+## Result 17 — the glide curve exists on the low-pitch set
+
+_Measured 2026-12-29_, independently of `measureGlide`: heterodyne the mono
+reduction at 240 Hz, smooth with a 12 ms Gaussian, and fit the phase slope over
+0.05–0.12 s and 0.40–0.60 s after the onset. Positive means the pitch fell.
+
+| take | early → late | shipped | take | early → late | shipped |
+| ---- | -----------: | ------: | ---- | -----------: | ------: |
+| v01  |      +13.2 ¢ |  +2.1 ¢ | v09  |      +28.5 ¢ | +40.5 ¢ |
+| v02  |      +16.0 ¢ | +12.1 ¢ | v10  |      +35.1 ¢ |     n/a |
+| v03  |      +19.4 ¢ | +20.5 ¢ | v11  |      +37.9 ¢ |     n/a |
+| v04  |      +19.4 ¢ | +16.2 ¢ | v12  |      +38.9 ¢ |     n/a |
+| v05  |      +19.1 ¢ | +20.7 ¢ | v13  |      +36.9 ¢ | +13.9 ¢ |
+| v06  |      +25.9 ¢ | +35.9 ¢ | v14  |      +39.4 ¢ | +37.3 ¢ |
+| v07  |      +17.6 ¢ | +14.2 ¢ | v15  |      +40.1 ¢ | +132.8 ¢ |
+| v08  |      +20.4 ¢ | +30.0 ¢ | v16  |      +44.5 ¢ | +40.1 ¢ |
+
+The curve is close to monotone, from 13 ¢ on the softest take to 45 ¢ on the
+hardest. The late frequency stays within 238.7–240.1 Hz throughout, so it is the
+early frequency that moves, as tension modulation predicts.
+
+- The Berger coefficient **can** be calibrated from these recordings, against
+  this curve. No fit has done so.
+- It cannot be read off the archived joint fits, whose glide term saw the shipped
+  column: three takes missing and one off by a factor of three.
+- The two windows here start later than the shipped 30 ms early probe, so the two
+  columns are not expected to agree take by take.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -1569,7 +1607,7 @@ law's ζ.
 5. **A number is a property of the estimator, the target and the window
    together.** Result 11 is the third demonstration in this file: the same code on
    two tunings of one drum gives decay exponents of 0.0 and −0.70, glide floors of
-   280 ¢ and 2 ¢, and a velocity-glide curve that exists on one and not the other;
+   280 ¢ and 2 ¢;
    and the same code on one tuning through two windows gives −0.52 and −0.70.
    Nothing here transfers by default, including the parts of it that read like
    statements about physics.

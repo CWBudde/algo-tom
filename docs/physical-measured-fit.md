@@ -123,12 +123,16 @@ What the columns say, in order:
   "glide is broken" stays withdrawn; what replaces it is "glide is usable and
   fragile", and Result 11e of
   [`physical-objective-validation.md`](physical-objective-validation.md) adds the
-  sharper caution — on this drum the entire glide measurement spans about one gate,
-  so the term is reproducible mostly because there is very little there.
+  sharper caution — on this drum the entire glide measurement spans about one gate.
+  The glide itself is real and follows strike velocity (Result 17).
 - **"The partial terms were never gateable" is withdrawn.** 65 cents is a wide
   tolerance, not an unusable one. The six rounds of intervention aimed at the old
   25-cent and 0.25 gates were nonetheless aimed at thresholds nothing could
   reach; that much stands.
+
+> **Superseded 2026-12-29:** the tail-window repair moved the floor to **6.13 /
+> 8.06** and the spectral-envelope p90 to 2.84 dB (validation Result 16). Totals
+> from either side of it are not comparable.
 
 Read totals against the floor, never alone: on this reference the objective's
 disagreement with itself totals **6.32 at the median and 8.25 at p90** under
@@ -278,7 +282,7 @@ in
 - **Exterior air loading is not the missing mechanism.** The licensed 8" × 8" tom
   has known geometry, so the ideal model predicts every mode from the fundamental
   with no free parameter, and the measured (1,1)/(0,1) ratio matches that
-  prediction to about eleven cents while sitting roughly 950 cents from the
+  prediction to about eleven cents while sitting roughly 200 cents from the
   air-loaded one. The ratio the old recording showed is that drum's two-head
   tuning, a mechanism the model already represents.
 

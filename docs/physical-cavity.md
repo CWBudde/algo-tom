@@ -422,18 +422,35 @@ It does not, for two independent reasons:
   fundamental. Comparing it against a third-octave band at 660 Hz is not
   like-for-like in either direction.
 
-**What does survive is a shape argument, and it needs no new measurement.** Band
-T60 falls with frequency in every real membranophone and in this model's own
-loss law; measured across the shipped bank's third octaves it runs 0.661 s at
-250 Hz down to 0.107 s at 1260 Hz — except at 630 Hz, which rings 0.743 s, longer
-than **every other band including the lowest**. That inversion is the finding.
-It says the cavity is out of step with the instrument it sits inside, and it says
-so without needing a target value for \(\lambda\).
+**The shape argument that used to stand here is withdrawn (2026-12-29).** It said
+band T60 falls with frequency in every real membranophone, so the shipped bank's
+630 Hz band ringing 0.743 s, longer than every other including the lowest, had to
+be a defect. The premise is false on this repository's own recordings: of the
+fifteen head-strike tunings in the local 8", 10" and 12" packs, **twelve** have a
+higher band outlasting a lower one consistently across their takes. The fitted
+set is one of them, 1.23 s at 630 Hz against 0.79 s at 500 Hz on fifteen of
+sixteen takes. The model's 630 Hz peak still deserves an explanation, but a peak
+alone does not show that anything is wrong.
 
-**Which mechanism is missing cannot be chosen from what is in the repository.**
-Absorption in a closed wooden shell is small, so a factor of eleven points at a
-path _out_ of the cavity rather than at a mis-set absorption coefficient. Three
-candidates, and the arithmetic above settles none of them, because all of it is
+**Most of the peak is the stiffness scale, not the loss.** `Cavity.StiffnessScale`
+multiplies every \(K_c\) alike, and its 0.083 was fitted to the uniform mode's
+effect on the (0,1). Applied to the transverse modes as well, it uncouples them
+from the heads that would otherwise damp them. In a probe that left the uniform
+mode at 0.083 and gave only the transverse modes their full stiffness, the 630 Hz
+band fell from 0.743 s to **0.315 s** and a smaller peak of 0.480 s appeared at
+794 Hz. Raising \(\lambda\) instead barely moves it: 5.4 gives 0.730 s and 20
+gives 0.437 s. Nothing has been changed on this evidence, because it would alter
+the shipped sound.
+
+**And 5 is about the least a closed shell can lose.** The viscous and thermal
+boundary layers on smooth rigid walls give the (1,1) air mode of the default shell
+\(\lambda \approx 5.1\)–5.4 at 659.5 Hz, depending on the air constants used. The
+default is therefore at the physical floor rather than a factor of eleven below a
+target: a real shell with a vent and unsealed wood loses more, but the head modes'
+\(\zeta\) was never the right yardstick for an air mode.
+
+**How far above that floor a real shell sits cannot be read from the repository.**
+Three paths would add to it, and the arithmetic above settles none of them, because all of it is
 about **stiffness** and a leak's compliance is a different question from its
 dissipation:
 
@@ -459,7 +476,9 @@ flatten the 630 Hz band would be fitting the one free parameter in the region to
 the one measurement that exposes it, which is not a calibration. What would
 settle it is the measurement
 [`physical-tom-review.md`](physical-tom-review.md) already lists as missing —
-a numeric radiation-versus-internal damping split for a real drum — and the
+a numeric radiation-versus-internal damping split for a real drum. The cheapest
+version replaces both heads with rigid discs, puts a small microphone through the
+vent and reads \(\lambda = 13.8/T_{60}\) off each air mode directly. The
 capture protocol already requires vent count and diameter on the provenance
 sheet, so the input is specified even though nobody has been asked for it.
 Changing \(\lambda\) moves the rendered output, so it would also be a labelled
