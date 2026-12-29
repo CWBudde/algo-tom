@@ -85,6 +85,9 @@ type Fingerprint struct {
 	// set has positions of a different length. Resuming across it would not
 	// merely mix two searches, it would misread every stored vector.
 	SearchBlind bool `json:"searchBlind,omitempty"`
+	// ProfiledVelocities is the size of the velocity grid, or 0 when velocities
+	// were searched. It changes the length of a stored position too.
+	ProfiledVelocities int `json:"profiledVelocities,omitempty"`
 	// ModeCorrections changes the instrument rather than the search space, so
 	// unlike SearchBlind a resume across it would read every stored vector
 	// correctly and score it against a different drum — which is worse, because
@@ -124,6 +127,10 @@ func (f Fingerprint) disagreement(other Fingerprint) string {
 		{
 			"search-blind, so the search space is a different width",
 			f.SearchBlind == other.SearchBlind,
+		},
+		{
+			"profiled velocities, so the search space is a different width",
+			f.ProfiledVelocities == other.ProfiledVelocities,
 		},
 		{"seeded restarts", f.SeededRestarts == other.SeededRestarts},
 		{"seed width", f.SeedWidth == other.SeedWidth},

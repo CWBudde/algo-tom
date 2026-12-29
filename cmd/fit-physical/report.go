@@ -30,6 +30,10 @@ type SearchInfo struct {
 	// objective and not a bank to ship, so a report carrying it should not be
 	// read as a fit result. See blindParameters.
 	SearchBlind bool `json:"searchBlind,omitempty"`
+	// ProfiledVelocities is how many velocities each take was offered per
+	// candidate, or 0 when the velocities were dimensions of the search. Totals
+	// from the two are not alike: a profiled one is a minimum over the grid.
+	ProfiledVelocities int `json:"profiledVelocities,omitempty"`
 	// ModeCorrections records any -mode-correction overrides, for the same
 	// reason LossScale is here: they describe a drum whose correction table the
 	// product does not ship, so the bank in such a report is not one either.
