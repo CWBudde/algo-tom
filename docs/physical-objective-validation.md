@@ -1535,13 +1535,13 @@ is now sized to hold its segment; windows that already fitted are unchanged.
 The floor, re-measured with `cmd/measure-objective` on
 `reference/tt08x08/lp/hd/v*.wav`:
 
-| Quantity                             | Before |     After |
-| ------------------------------------ | -----: | --------: |
-| Spectral envelope, median (dB)       |  2.842 | **2.428** |
-| Spectral envelope, p90 (dB)          |  3.242 | **2.835** |
-| Spectral envelope, proposed gate     |    3.5 |   **3.0** |
-| Total under shipped weights, median  |  6.324 | **6.126** |
-| Total under shipped weights, p90     |  8.251 | **8.056** |
+| Quantity                            | Before |     After |
+| ----------------------------------- | -----: | --------: |
+| Spectral envelope, median (dB)      |  2.842 | **2.428** |
+| Spectral envelope, p90 (dB)         |  3.242 | **2.835** |
+| Spectral envelope, proposed gate    |    3.5 |   **3.0** |
+| Total under shipped weights, median |  6.324 | **6.126** |
+| Total under shipped weights, p90    |  8.251 | **8.056** |
 
 The other eight terms are identical to the last printed digit. The shipped gate
 is **still 3.5**: the tool proposes and a person applies, and nobody has yet.
@@ -1556,16 +1556,16 @@ _Measured 2026-12-29_, independently of `measureGlide`: heterodyne the mono
 reduction at 240 Hz, smooth with a 12 ms Gaussian, and fit the phase slope over
 0.05–0.12 s and 0.40–0.60 s after the onset. Positive means the pitch fell.
 
-| take | early → late | shipped | take | early → late | shipped |
-| ---- | -----------: | ------: | ---- | -----------: | ------: |
-| v01  |      +13.2 ¢ |  +2.1 ¢ | v09  |      +28.5 ¢ | +40.5 ¢ |
-| v02  |      +16.0 ¢ | +12.1 ¢ | v10  |      +35.1 ¢ |     n/a |
-| v03  |      +19.4 ¢ | +20.5 ¢ | v11  |      +37.9 ¢ |     n/a |
-| v04  |      +19.4 ¢ | +16.2 ¢ | v12  |      +38.9 ¢ |     n/a |
-| v05  |      +19.1 ¢ | +20.7 ¢ | v13  |      +36.9 ¢ | +13.9 ¢ |
-| v06  |      +25.9 ¢ | +35.9 ¢ | v14  |      +39.4 ¢ | +37.3 ¢ |
+| take | early → late | shipped | take | early → late |  shipped |
+| ---- | -----------: | ------: | ---- | -----------: | -------: |
+| v01  |      +13.2 ¢ |  +2.1 ¢ | v09  |      +28.5 ¢ |  +40.5 ¢ |
+| v02  |      +16.0 ¢ | +12.1 ¢ | v10  |      +35.1 ¢ |      n/a |
+| v03  |      +19.4 ¢ | +20.5 ¢ | v11  |      +37.9 ¢ |      n/a |
+| v04  |      +19.4 ¢ | +16.2 ¢ | v12  |      +38.9 ¢ |      n/a |
+| v05  |      +19.1 ¢ | +20.7 ¢ | v13  |      +36.9 ¢ |  +13.9 ¢ |
+| v06  |      +25.9 ¢ | +35.9 ¢ | v14  |      +39.4 ¢ |  +37.3 ¢ |
 | v07  |      +17.6 ¢ | +14.2 ¢ | v15  |      +40.1 ¢ | +132.8 ¢ |
-| v08  |      +20.4 ¢ | +30.0 ¢ | v16  |      +44.5 ¢ | +40.1 ¢ |
+| v08  |      +20.4 ¢ | +30.0 ¢ | v16  |      +44.5 ¢ |  +40.1 ¢ |
 
 The curve is close to monotone, from 13 ¢ on the softest take to 45 ¢ on the
 hardest. The late frequency stays within 238.7–240.1 Hz throughout, so it is the
