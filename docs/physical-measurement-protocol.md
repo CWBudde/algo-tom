@@ -110,6 +110,16 @@ specified session. For each retained mode the tool:
 5. subtracts that variance from the residual hit variance before taking the
    square root.
 
+The residual variance in step 5 is corrected for what steps 2 and 3 fit out of it:
+one degree of freedom per group and one for the slope, and the part of a mode's
+own variance that a median across few modes removes. Without the correction the
+estimate reads 11–16 % low on this session's 36 hits.
+
+Partials are lined up into modes on the capture's median base frequency, found
+again in each hit, so a channel that misreads its own fundamental does not lose
+the hit. A capture whose channels are more than two samples apart is refused as a
+spaced pair: step 4 would be measuring the microphone stand.
+
 The proposed jitter is the median physical residual SD across reliable modes.
 A fixed-seed 2,000-draw bootstrap supplies its 95 % interval. N10 earns a model
 change only if the median is at least 1 cent, the interval's lower bound is above
@@ -284,7 +294,7 @@ the formula chain verifies before it is pointed at a drum.
    are not required to agree, and the gap is itself informative. It is no longer
    the estimate of missing exterior air loading it was once described as: on the
    licensed drum, whose diameter is known, the measured mode series matches the
-   **ideal** membrane to 11 cents and sits ~950 cents from an air-loaded
+   **ideal** membrane to 11 cents and sits ~200 cents from an air-loaded
    prediction, so air loading is not what the gap measures.
 3. **`R` is the vibrating radius**, not the head's nominal size. Measure the
    bearing-edge diameter and use half of it. Frequency goes as `1/R`, so a 3 mm

@@ -360,8 +360,8 @@ type SpectrumResult struct {
 	// FloorDB is the value substituted for an empty bin.
 	FloorDB float64 `json:"floorDB"`
 
-	// BinHz is the spacing of FrequenciesHz. It is the sample rate over
-	// Options.FFTSize, which is finer than the resolution the window actually
+	// BinHz is the spacing of FrequenciesHz. It is the sample rate over the
+	// transform length — Options.FFTSize, or longer when the window is — which is finer than the resolution the window actually
 	// achieved whenever the segment is shorter than the transform — the
 	// zero padding interpolates, it does not resolve.
 	BinHz float64 `json:"binHz"`
@@ -416,7 +416,9 @@ func Spectrum(samples []float64, sampleRateHz float64, options Options,
 
 	segment := hit[start:end]
 
-	magnitude, err := work.spectrum(segment, options.FFTSize)
+	fftSize := transformSize(len(segment), options.FFTSize)
+
+	magnitude, err := work.spectrum(segment, fftSize)
 	if err != nil {
 		return SpectrumResult{}, err
 	}
@@ -426,7 +428,7 @@ func Spectrum(samples []float64, sampleRateHz float64, options Options,
 		peak = max(peak, value)
 	}
 
-	binHz := sampleRateHz / float64(options.FFTSize)
+	binHz := sampleRateHz / float64(fftSize)
 
 	result := SpectrumResult{
 		FrequenciesHz:  make([]float64, len(magnitude)),
@@ -435,9 +437,9 @@ func Spectrum(samples []float64, sampleRateHz float64, options Options,
 		BinHz:          binHz,
 		SegmentSamples: len(segment),
 		// A periodic Hann's main lobe spans four bins of the transform it fills,
-		// and the segment fills min(len, FFTSize) of them — so the honest
-		// resolution is set by the audio, and zero padding does not improve it.
-		ResolutionHz: 4 * sampleRateHz / float64(min(len(segment), options.FFTSize)),
+		// and the segment fills len(segment) of them — so the honest resolution
+		// is set by the audio, and zero padding does not improve it.
+		ResolutionHz: 4 * sampleRateHz / float64(len(segment)),
 	}
 
 	reciprocal := 0.0

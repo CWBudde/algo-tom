@@ -38,6 +38,12 @@ const (
 	ChannelRight Channel = "right"
 )
 
+// CoincidentMaxDelaySamples is how far apart two channels may be and still be
+// treated as one observation of one event. Two samples at 48 kHz is 42
+// microseconds, well inside one period of anything the objective measures. Past
+// it, channel disagreement measures the microphone stand, not the estimator.
+const CoincidentMaxDelaySamples = 2
+
 // Reference is a decoded reference signal in its own sample rate.
 //
 // The rate is deliberately *not* converted: the physical model accepts any rate

@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# The withheld-take study of docs/physical-objective-validation.md, Result 18:
+# two arms with the same render budget, each fitted to half the committed series
+# and scored on the other half, both ways round.
+#
+#   scripts/study-withheld.sh <seed> [output directory]
+#
+# Four single-threaded searches run side by side, at low priority. Each writes a
+# report, a log and a checkpoint, named after the reference class; running the
+# script again skips finished ones.
+set -euo pipefail
+
+seed="${1:?usage: study-withheld.sh <seed> [output directory]}"
+out="${2:-fits/study-withheld}"
+class="tt08x08/lp/hd"
+takes="reference/$class"
+
+cd "$(dirname "$0")/.."
+mkdir -p "$out"
+go build -o "$out/fit-physical" ./cmd/fit-physical
+
+fit() {
+	local arm="$1" fold="$2"
+	shift 2
+
+	local name="$out/${class//\//-}-$arm-fit-$fold-seed$seed"
+	local -a files=()
+
+	if [[ -s "$name.json" ]]; then
+		echo "$name.json exists, skipping"
+		return
+	fi
+
+	for take in $(seq -w 1 16); do
+		if (((10#$take % 2 == 1) == (fold == 1))); then
+			files+=(-reference "$takes/v$take.wav")
+		else
+			files+=(-holdout "$takes/v$take.wav")
+		fi
+	done
+
+	# Geometry is what the pack states: 8" x 8".
+	GOMAXPROCS=2 nice -n 10 "$out/fit-physical" "${files[@]}" -channel mono \
+		-set SIZE=0.2032 -set DEPTH=0.2032 \
+		-restarts 1 -pop 12 -seed "$seed" -velocity-grid 12 -progress 100 \
+		-checkpoint "$name.checkpoint" -o "$name.partial" "$@" \
+		>"$name.txt" 2>"$name.log"
+	mv "$name.partial" "$name.json"
+}
+
+# 24 + 37 x iterations candidates at this population. A profiled candidate costs
+# 12 renders and a searched one 8, so 20 and 30 iterations are 9,168 and 9,072.
+jobs=()
+for fold in 1 2; do
+	fit profiled "$fold" -profile-velocities -iterations 20 &
+	jobs+=($!)
+	fit searched "$fold" -iterations 30 &
+	jobs+=($!)
+done
+
+failed=0
+for job in "${jobs[@]}"; do
+	wait "$job" || failed=1
+done
+exit "$failed"

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"math/rand"
 	"os"
 	"path/filepath"
 	"strings"
@@ -205,5 +206,117 @@ func TestJitterCaptureRequiresCoincidentStereo24Bit(t *testing.T) {
 	lowResolution.Format.BitDepth = 16
 	if err := validateJitterTake(lowResolution); err == nil || !strings.Contains(err.Error(), "24-bit") {
 		t.Fatalf("16-bit capture error = %v", err)
+	}
+}
+
+// TestBootstrapIntervalHasWidthAtEveryModeCount covers the counts where the
+// resampler used to be degenerate. Indexing by the low bits of a power-of-two
+// LCG cycles through all n values in turn when n is a power of two, so every
+// resample was the original sample and the interval had zero width — which reads
+// as certainty.
+func TestBootstrapIntervalHasWidthAtEveryModeCount(t *testing.T) {
+	t.Parallel()
+
+	for count := jitterMinimumModes; count <= 16; count++ {
+		values := make([]float64, count)
+		for index := range values {
+			values[index] = float64(index + 1)
+		}
+
+		low, high := bootstrapMedianCI(values)
+		if centre := median(values); low >= centre || high <= centre {
+			t.Errorf("%d modes: interval %.2f-%.2f does not bracket the median %.2f",
+				count, low, high, centre)
+		}
+	}
+}
+
+// TestJitterEstimateIsUnbiased averages the recommendation over many synthetic
+// captures with a known spread. Three group means, a level slope and a per-hit
+// common shift are all fitted out of the same residuals, and each takes some of
+// the variation being measured with it.
+func TestJitterEstimateIsUnbiased(t *testing.T) {
+	t.Parallel()
+
+	const (
+		plantedCents = 5.0
+		captures     = 300
+	)
+
+	groups := jitterGroups()
+
+	for _, modes := range [][]float64{
+		{150, 240, 360},
+		{150, 240, 360, 510},
+		{150, 240, 360, 510, 690, 870, 1080},
+	} {
+		rng := rand.New(rand.NewSource(1))
+		sum := 0.0
+
+		for range captures {
+			hits := syntheticJitterHits(groups, modes,
+				func(_, _, _ int, _ float64) (float64, float64) {
+					return plantedCents * rng.NormFloat64(), 0
+				})
+
+			report, err := analyzeJitter(groups, hits, 7.5)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			sum += report.RecommendedJitterSDCents
+		}
+
+		if got := sum / captures; math.Abs(got-plantedCents) > 0.04*plantedCents {
+			t.Errorf("%d modes: mean estimate %.2f cents, want the planted %.2f",
+				len(modes), got, plantedCents)
+		}
+	}
+}
+
+// TestJitterPairingSurvivesAMisreadBase gives a third of the hits one channel
+// whose base is the second mode, which is what happens on a real take whenever
+// the fundamental falls outside the base window in one microphone.
+func TestJitterPairingSurvivesAMisreadBase(t *testing.T) {
+	t.Parallel()
+
+	groups := jitterGroups()
+	modes := []float64{150, 240, 360, 510}
+	hits := syntheticJitterHits(groups, modes,
+		func(_, _, _ int, _ float64) (float64, float64) { return 0, 0 })
+
+	for index := range hits {
+		if index%3 == 0 {
+			hits[index].left.BaseHz = hits[index].left.Partials[1].FrequencyHz
+		}
+	}
+
+	report, err := analyzeJitter(groups, hits, 7.5)
+	if err != nil {
+		t.Fatalf("analyzeJitter() error = %v", err)
+	}
+
+	if report.ReliableModes != len(modes) {
+		t.Errorf("%d reliable modes, want all %d", report.ReliableModes, len(modes))
+	}
+}
+
+func TestJitterCaptureRefusesASpacedPair(t *testing.T) {
+	t.Parallel()
+
+	floor := -60.0
+	spaced := Take{
+		Format: Format{
+			Channels: 2, SampleRateHz: 48_000, BitDepth: 24,
+			ChannelDelaySamples: -3, ChannelCorrelation: 0.9,
+		},
+		Health: Health{
+			PeakAmplitude: 0.5, PreOnsetSeconds: 0.75, PreOnsetFloorDB: &floor,
+			AnalyzedSeconds: matchDefaults().AnalysisSeconds,
+		},
+	}
+
+	if err := validateJitterTake(spaced); err == nil || !strings.Contains(err.Error(), "spaced") {
+		t.Fatalf("spaced pair error = %v", err)
 	}
 }

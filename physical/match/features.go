@@ -63,7 +63,9 @@ type Options struct {
 	// partial that is over before it closes; this one can. See detectPartials.
 	EarlyDetectionStartSecs float64 `json:"earlyDetectionStartSecs"`
 	EarlyDetectionEndSecs   float64 `json:"earlyDetectionEndSecs"`
-	FFTSize                 int     `json:"fftSize"`
+	// FFTSize is the shortest transform detection uses. A window longer than it
+	// gets the next power of two that holds it; see transformSize.
+	FFTSize int `json:"fftSize"`
 
 	// Per-partial decay fitting.
 	DecayFitStartSeconds float64 `json:"decayFitStartSeconds"`
@@ -87,7 +89,7 @@ type Options struct {
 	// still be read: the lowest partial within this window is the fundamental.
 	GlidePartialWindowDB float64 `json:"glidePartialWindowDB"`
 
-	// Windowed spectra.
+	// Windowed spectra. WindowFFTSize is a minimum in the same sense FFTSize is.
 	Windows        []TimeWindow `json:"windows"`
 	WindowFFTSize  int          `json:"windowFFTSize"`
 	BandMinHz      float64      `json:"bandMinHz"`
@@ -487,12 +489,14 @@ type spectralPeak struct {
 
 // spectralPeaks returns the prominent peaks of one segment, strongest first.
 func spectralPeaks(work *extractScratch, segment []float64, sampleRateHz float64, options Options) ([]spectralPeak, error) {
-	magnitude, err := work.spectrum(segment, options.FFTSize)
+	fftSize := transformSize(len(segment), options.FFTSize)
+
+	magnitude, err := work.spectrum(segment, fftSize)
 	if err != nil {
 		return nil, err
 	}
 
-	binHz := sampleRateHz / float64(options.FFTSize)
+	binHz := sampleRateHz / float64(fftSize)
 	lowBin := max(1, int(options.MinFrequencyHz/binHz))
 	highBin := min(len(magnitude)-2, int(options.MaxFrequencyHz/binHz))
 
@@ -1317,12 +1321,14 @@ func measureWindows(work *extractScratch, hit []float64, sampleRateHz float64, o
 			continue
 		}
 
-		magnitude, err := work.spectrum(hit[start:end], options.WindowFFTSize)
+		fftSize := transformSize(end-start, options.WindowFFTSize)
+
+		magnitude, err := work.spectrum(hit[start:end], fftSize)
 		if err != nil {
 			return nil, err
 		}
 
-		binHz := sampleRateHz / float64(options.WindowFFTSize)
+		binHz := sampleRateHz / float64(fftSize)
 
 		features = append(features, WindowFeature{
 			TimeWindow: span,
@@ -1393,12 +1399,14 @@ func measureAttackBalance(work *extractScratch, hit []float64, sampleRateHz floa
 		return 0, nil
 	}
 
-	magnitude, err := work.spectrum(hit[:end], options.WindowFFTSize)
+	fftSize := transformSize(end, options.WindowFFTSize)
+
+	magnitude, err := work.spectrum(hit[:end], fftSize)
 	if err != nil {
 		return 0, err
 	}
 
-	binHz := sampleRateHz / float64(options.WindowFFTSize)
+	binHz := sampleRateHz / float64(fftSize)
 
 	scale := 1 / binHz
 

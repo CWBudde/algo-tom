@@ -11,7 +11,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -126,56 +125,6 @@ func resolveEngineering(fixed assignmentFlag, engineering engineeringFlag) error
 	}
 
 	return nil
-}
-
-// pathsFlag collects a repeatable file path, keeping the order it was given in.
-//
-// -reference used to be a single string and reads the same way when it is given
-// once. Repeating it is what asks for a joint fit: one bank against every take,
-// each with its own free velocity. The order is preserved so the report and the
-// summary name the takes the way the caller listed them — which for a velocity
-// series is the file order, and is the thing the fitted velocities are then
-// compared against.
-type pathsFlag struct {
-	paths []string
-}
-
-func (p *pathsFlag) String() string {
-	return strings.Join(p.paths, " ")
-}
-
-func (p *pathsFlag) Set(text string) error {
-	path := strings.TrimSpace(text)
-	if path == "" {
-		return fmt.Errorf("%w: empty reference path", errInvalidFitOption)
-	}
-
-	p.paths = append(p.paths, path)
-
-	return nil
-}
-
-// duplicate names the first path given twice, or "" when they are all distinct.
-//
-// A repeated take would be scored twice and would weight that hit double in the
-// mean, silently. Refused rather than deduplicated: a caller who listed a file
-// twice meant something, and neither guess is safe.
-//
-// Checked here rather than in Set because flag wraps a Set error with %v, which
-// severs the chain errors.Is walks — the caller would get an unidentifiable
-// error instead of an invalid option.
-func (p *pathsFlag) duplicate() string {
-	seen := make(map[string]bool, len(p.paths))
-
-	for _, path := range p.paths {
-		if seen[path] {
-			return path
-		}
-
-		seen[path] = true
-	}
-
-	return ""
 }
 
 // correctionFlag collects repeatable m,n=rate mode-decay corrections, in the
@@ -310,19 +259,15 @@ type Report struct {
 	Baseline      Candidate        `json:"baseline"`
 	Best          *Candidate       `json:"best,omitempty"`
 	Targets       []match.Features `json:"targets"`
+	// Holdout is the same bank on takes the search never saw, when -holdout
+	// named any.
+	Holdout *Holdout `json:"holdout,omitempty"`
 	// Residual is the optional reproducible falsification report from fresh features.
 	Residual *ResidualAnalysis `json:"residual,omitempty"`
-}
 
-// ReferenceInfo records what was measured, so a report can be read a year
-// later without the file beside it.
-type ReferenceInfo struct {
-	Path         string  `json:"path"`
-	Channel      string  `json:"channel"`
-	SampleRateHz float64 `json:"sampleRateHz"`
-	Channels     int     `json:"channels"`
-	BitDepth     int     `json:"bitDepth"`
-	Frames       int     `json:"frames"`
+	// holdout scores a finished bank on the withheld takes. It rides on the
+	// report because every mode that produces a bank ends in finish.
+	holdout func(Candidate) (*Holdout, error)
 }
 
 func run(args []string, stdout, stderr io.Writer) error {
@@ -333,6 +278,14 @@ func run(args []string, stdout, stderr io.Writer) error {
 	flags.Var(references, "reference",
 		"reference WAV file (required; repeatable — every take given is fitted "+
 			"jointly by one bank, each at its own velocity)")
+
+	withheldPaths := &pathsFlag{}
+	flags.Var(withheldPaths, "holdout",
+		"WAV file to score the finished bank on without fitting it (repeatable)")
+	profileVelocities := flags.Bool("profile-velocities", false,
+		"give each take the best velocity of -velocity-grid per candidate instead of searching for it")
+	velocityPoints := flags.Int("velocity-grid", 12,
+		"how many velocities -profile-velocities and -holdout choose from")
 
 	channel := flags.String("channel", string(match.ChannelMono), "channel reduction: mono, left or right")
 	outputPath := flags.String("o", "-", "JSON report path, or - for stdout")
@@ -404,7 +357,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 			"a run with this set is evidence about the objective, not a bank to ship")
 
 	// No default, and there will never be one. The floor is a property of a
-	// reference set — 6.32 median on reference/tt08x08/lp/hd is that drum at that
+	// reference set — 6.23 median on reference/tt08x08/lp/hd is that drum at that
 	// tuning through this estimator, and it does not transfer to another set — so
 	// baking any number in would hand every future run a threshold measured on a
 	// drum it is not aiming at. That is the exact mistake this repository has made
@@ -453,6 +406,25 @@ func run(args []string, stdout, stderr io.Writer) error {
 
 	if repeated := references.duplicate(); repeated != "" {
 		return fmt.Errorf("%w: reference %q given twice", errInvalidFitOption, repeated)
+	}
+
+	for _, path := range withheldPaths.paths {
+		if slices.Contains(references.paths, path) {
+			return fmt.Errorf("%w: %q is both fitted and withheld", errInvalidFitOption, path)
+		}
+	}
+
+	if repeated := withheldPaths.duplicate(); repeated != "" {
+		return fmt.Errorf("%w: withheld take %q given twice", errInvalidFitOption, repeated)
+	}
+
+	if *velocityPoints < 2 {
+		return fmt.Errorf("%w: velocity grid of %d", errInvalidFitOption, *velocityPoints)
+	}
+
+	if *profileVelocities && *identify.scope != "" {
+		return fmt.Errorf("%w: -hessian differentiates searched velocities and cannot be combined with -profile-velocities",
+			errInvalidFitOption)
 	}
 
 	if *wavTake < 1 || *wavTake > len(references.paths) {
@@ -564,51 +536,18 @@ func run(args []string, stdout, stderr io.Writer) error {
 	// reference keeps its own error.
 	options := match.DefaultOptions()
 
-	var (
-		info         = make([]ReferenceInfo, len(references.paths))
-		targets      = make([]match.Features, len(references.paths))
-		sampleRateHz float64
+	// Withheld takes are read together with the fitted ones, so a missing or
+	// mismatched file stops the run before the search rather than after it.
+	info, targets, sampleRateHz, err := loadTakes(
+		slices.Concat(references.paths, withheldPaths.paths),
+		match.Channel(*channel), flagWasSet(flags, "channel"), options,
 	)
-
-	for index, path := range references.paths {
-		reference, err := match.LoadReferenceExplicit(path, match.Channel(*channel),
-			flagWasSet(flags, "channel"))
-		if err != nil {
-			if errors.Is(err, match.ErrChannelNotChosen) {
-				return fmt.Errorf("%w: %w", errInvalidFitOption, err)
-			}
-
-			return err
-		}
-
-		// Every take is rendered from one buffer at one rate, and a resampler
-		// is not allowed anywhere in the measurement path on either side. A
-		// series recorded at two rates is therefore refused rather than
-		// converted — and in practice means two different sessions have been
-		// listed as one drum, which is the more useful thing to be told.
-		if index == 0 {
-			sampleRateHz = reference.SampleRateHz
-		} else if reference.SampleRateHz != sampleRateHz {
-			return fmt.Errorf("%w: %s is %g Hz but %s is %g Hz",
-				errInvalidFitOption, path, reference.SampleRateHz,
-				references.paths[0], sampleRateHz)
-		}
-
-		target, err := match.Extract(reference.Samples, reference.SampleRateHz, options)
-		if err != nil {
-			return fmt.Errorf("measure reference %s: %w", path, err)
-		}
-
-		info[index] = ReferenceInfo{
-			Path:         path,
-			Channel:      *channel,
-			SampleRateHz: reference.SampleRateHz,
-			Channels:     reference.Channels,
-			BitDepth:     reference.BitDepth,
-			Frames:       len(reference.Samples),
-		}
-		targets[index] = target
+	if err != nil {
+		return err
 	}
+
+	withheldTargets := targets[len(references.paths):]
+	info, targets = info[:len(references.paths)], targets[:len(references.paths)]
 
 	base := &evaluator{
 		references:          targets,
@@ -629,6 +568,12 @@ func run(args []string, stdout, stderr io.Writer) error {
 		buffer:     make([]float64, int(*duration*sampleRateHz)),
 		velocities: make([]float64, len(targets)),
 		rendered:   make([]match.Features, len(targets)),
+	}
+
+	profiled := 0
+	if *profileVelocities {
+		profiled = *velocityPoints
+		base.velocityGrid = velocityGrid(profiled)
 	}
 
 	report := Report{
@@ -652,6 +597,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 			LossScale:           *lossScale,
 			CavityLossPerSecond: cavityLossOverride,
 			SearchBlind:         *searchBlind,
+			ProfiledVelocities:  profiled,
 			ModeCorrections:     corrections.String(),
 			FixedParams:         fixed,
 		},
@@ -683,8 +629,15 @@ func run(args []string, stdout, stderr io.Writer) error {
 
 	if len(targets) > 1 {
 		_, _ = fmt.Fprintf(stderr,
-			"joint fit: one bank against %d takes, %d free parameters and %d velocities\n",
-			len(targets), len(free), len(targets))
+			"joint fit: one bank against %d takes, %d free parameters and %d searched velocities\n",
+			len(targets), len(free), base.dimensions()-len(free))
+	}
+
+	if len(withheldTargets) != 0 {
+		withheld := withhold(base, withheldPaths.paths, withheldTargets, *velocityPoints)
+		report.holdout = func(best Candidate) (*Holdout, error) {
+			return scoreHoldout(base, withheld, best, report.Baseline)
+		}
 	}
 
 	_, _ = fmt.Fprintf(stderr, "baseline:  %s\n", summarize(report.Baseline.Terms))
@@ -759,6 +712,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 			LossScale:           *lossScale,
 			CavityLossPerSecond: cavityLossOverride,
 			SearchBlind:         *searchBlind,
+			ProfiledVelocities:  profiled,
 			ModeCorrections:     corrections.String(),
 			Quality:             *quality,
 			Variant:             *variant,
@@ -872,7 +826,22 @@ func finish(
 	wavTake int,
 	outputPath string,
 ) error {
+	if report.holdout != nil {
+		scored := report.Baseline
+		if report.Best != nil {
+			scored = *report.Best
+		}
+
+		holdout, err := report.holdout(scored)
+		if err != nil {
+			return err
+		}
+
+		report.Holdout = holdout
+	}
+
 	writeSummary(stdout, report)
+	writeHoldout(stdout, report.Holdout)
 
 	// The baseline is the fallback for the same reason writeSummary uses it: with
 	// -report-only there is no fitted bank, and the shipped one is what the run
@@ -1079,7 +1048,12 @@ func search(
 				return
 			}
 
-			candidate, err := local.describe(warp(result.GlobalBest.Position))
+			// mayfly's position is a point in the restart's own box. Everything
+			// past this line reads bank coordinates, the checkpoint included: a
+			// resume replays the record without knowing which box it came from.
+			position := warp(result.GlobalBest.Position)
+
+			candidate, err := local.describe(position)
 			if err != nil {
 				results[run] = outcome{err: err}
 
@@ -1104,7 +1078,7 @@ func search(
 				Seed:        seed + int64(run),
 				Complete:    complete,
 				Cost:        result.GlobalBest.Cost,
-				Position:    result.GlobalBest.Position,
+				Position:    position,
 				Evaluations: result.FuncEvalCount,
 				Convergence: result.ConvergenceCurve,
 			}); err != nil {

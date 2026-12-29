@@ -68,6 +68,10 @@ type evaluator struct {
 	// default.
 	corrections []physical.ModeDecayCorrection
 
+	// velocityGrid, when set, takes the strike velocities out of the search: each
+	// take is given the grid point that scores best. See measureProfiled.
+	velocityGrid []float64
+
 	buffer []float64
 
 	// velocities and rendered are scratch, one entry per reference, reused
@@ -105,16 +109,28 @@ func newEvaluator(base *evaluator) *evaluator {
 // a series whose middle two files are swapped costs the fit nothing. The fitted
 // velocities then *measure* the order rather than assuming it — writeSummary
 // prints them against the file order for exactly that reason.
+//
+// With a velocityGrid the velocities are solved per candidate instead and the
+// space is the bank alone.
 func (e *evaluator) dimensions() int {
+	if len(e.velocityGrid) != 0 {
+		return len(e.free)
+	}
+
 	return len(e.free) + len(e.references)
 }
 
 // apply writes a search vector into the parameter bank and returns the
 // per-reference velocities it carries. The returned slice is owned by the
-// evaluator and is overwritten by the next call.
+// evaluator and is overwritten by the next call. With a velocityGrid the vector
+// carries none, and measureProfiled fills them in.
 func (e *evaluator) apply(position []float64) []float64 {
 	for i, index := range e.free {
 		e.bank[index] = clamp01(position[i])
+	}
+
+	if len(e.velocityGrid) != 0 {
+		return e.velocities
 	}
 
 	for i := range e.references {
@@ -202,6 +218,10 @@ func (e *evaluator) measure(position []float64) ([]match.Features, error) {
 	model, err := physical.NewDoubleHead(config)
 	if err != nil {
 		return nil, err
+	}
+
+	if len(e.velocityGrid) != 0 {
+		return e.measureProfiled(model)
 	}
 
 	for index, velocity := range velocities {
@@ -499,9 +519,6 @@ func (e *evaluator) describe(position []float64) (Candidate, error) {
 		}
 	}
 
-	// apply is called again rather than reusing what measure returned, because
-	// measure's velocities slice is scratch and the candidate outlives it.
-	velocities := e.apply(position)
 	takes := make([]TakeResult, len(rendered))
 
 	for index, features := range rendered {
@@ -509,7 +526,7 @@ func (e *evaluator) describe(position []float64) (Candidate, error) {
 
 		takes[index] = TakeResult{
 			Path:        e.referencePaths[index],
-			Velocity01:  velocities[index],
+			Velocity01:  e.velocities[index],
 			Terms:       terms,
 			TermsVsGate: gateRatios(terms),
 			Features:    features,
@@ -538,6 +555,10 @@ func (e *evaluator) position(velocity01 float64) []float64 {
 	position := make([]float64, e.dimensions())
 	for i, index := range e.free {
 		position[i] = e.bank[index]
+	}
+
+	if len(e.velocityGrid) != 0 {
+		return position
 	}
 
 	for i := range e.references {

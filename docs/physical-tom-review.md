@@ -334,7 +334,7 @@ the (0,1) by 13 dB: a boom, not a pitched drum.
   What settles it is a drum of **known geometry**. The licensed 8" × 8"
   reference states its diameter, so fixing the fundamental predicts every other
   mode with no free parameter at all. Measured (1,1)/(0,1) is **1.584** against
-  the ideal membrane's **1.594** — an 11-cent match, and roughly **950 cents**
+  the ideal membrane's **1.594** — an 11-cent match, and roughly **200 cents**
   from the ~1.78 an air-loaded head would give. There is no room in that for an
   added-mass term. Detail in
   [`physical-objective-validation.md`](physical-objective-validation.md) §"Exterior
