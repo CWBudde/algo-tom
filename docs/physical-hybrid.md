@@ -253,6 +253,12 @@ does.
   envelopes are about three times as loud as one for the same number, so the
   refitted default is 0.05 where the single-band version used 0.1.
 
+  The number is fitted at 48 kHz and means the same loudness at any rate. It did
+  not always: the envelope sums the force once per sample while the noise spreads
+  its power up to Nyquist, so the layer grew as the square root of the rate and was
+  3 dB too loud at 96 kHz. `attackRateGain` divides that out and is exactly 1 at
+  48 kHz. `TestAttackLevelDoesNotDependOnTheSampleRate` holds it.
+
 ### Determinism
 
 The noise source is xorshift64\*, one word of state, seeded from a constant and

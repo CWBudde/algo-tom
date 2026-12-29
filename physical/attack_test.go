@@ -3,6 +3,9 @@ package physical
 import (
 	"math"
 	"testing"
+
+	"github.com/cwbudde/algo-dsp/dsp/filter/biquad"
+	"github.com/cwbudde/algo-dsp/dsp/filter/design"
 )
 
 // TestAttackLayerSuppliesTheMissingBandwidth is the reason the hybrid layer
@@ -349,4 +352,68 @@ func TestAttackLayerStartsAboveTheModalBand(t *testing.T) {
 			topModeHz,
 		)
 	}
+}
+
+// The layer's level is a fitted number, so it has to mean the same loudness at
+// every rate the model renders at. It used to grow as the square root of the
+// rate, 3 dB per doubling.
+func TestAttackLevelDoesNotDependOnTheSampleRate(t *testing.T) {
+	t.Parallel()
+
+	reference := attackLevelDB(t, 48_000)
+
+	for _, rate := range []float64{44_100, 96_000, 192_000} {
+		if level := attackLevelDB(t, rate); math.Abs(level-reference) > 1 {
+			t.Errorf(
+				"%.0f Hz: attack %.2f dB, against %.2f dB at 48 kHz",
+				rate, level, reference,
+			)
+		}
+	}
+}
+
+// attackLevelDB is the energy the attack layer adds over the first 50 ms,
+// averaged over noise seeds: one realisation of a burst this short scatters by
+// more than the effect of a small rate change.
+func attackLevelDB(t *testing.T, sampleRateHz float64) float64 {
+	t.Helper()
+
+	const seeds = 64
+
+	config := DefaultPhysicalDrum()
+	config.SampleRateHz = sampleRateHz
+
+	contact, err := NewDoubleHead(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := contact.Trigger(1); err != nil {
+		t.Fatal(err)
+	}
+
+	forces := make([]float64, int(0.05*sampleRateHz))
+	for index := range forces {
+		forces[index] = contact.Tick().ContactForceN
+	}
+
+	// One octave around the layer's centre: every rate covers it, and the
+	// bilinear transform bends it least.
+	band := biquad.Section{
+		Coefficients: design.Bandpass(config.Attack.CentreHz, 1, sampleRateHz),
+	}
+	energy := 0.0
+
+	for seed := range uint64(seeds) {
+		layer := newAttackLayer(config.Attack, config.Batter, sampleRateHz)
+		layer.noiseState = attackNoiseSeed + seed*0x1234567
+		band.Reset()
+
+		for _, force := range forces {
+			sample := band.ProcessSample(layer.tick(force))
+			energy += sample * sample / sampleRateHz
+		}
+	}
+
+	return 10 * math.Log10(energy/seeds)
 }
