@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"slices"
@@ -24,6 +25,11 @@ const (
 	jitterMinimumEffectCent = 1
 	jitterBootstrapSamples  = 2000
 	jitterMinimumPreRoll    = 0.5
+
+	// jitterBaseTolerance is how far a hit's base may sit from the capture's
+	// before it is taken to be another partial: 4 % is 68 cents, which holds the
+	// level-dependent shift of a hard hit and not the neighbouring mode.
+	jitterBaseTolerance = 0.04
 )
 
 // JitterManifest names repeated-hit groups without making filename order carry
@@ -242,6 +248,10 @@ func validateJitterTake(take Take) error {
 		return fmt.Errorf("capture has %d channels, want coincident stereo", take.Format.Channels)
 	}
 
+	if delay := take.Format.ChannelDelaySamples; max(delay, -delay) > match.CoincidentMaxDelaySamples {
+		return fmt.Errorf("channels are %d samples apart, so this is a spaced pair and not coincident stereo", delay)
+	}
+
 	if take.Format.SampleRateHz != 48_000 || take.Format.BitDepth != 24 {
 		return fmt.Errorf("capture is %.0f Hz/%d-bit, want 48000 Hz/24-bit",
 			take.Format.SampleRateHz, take.Format.BitDepth)
@@ -303,6 +313,7 @@ func analyzeJitter(groups []JitterManifestGroup, hits []jitterHit, toleranceHz f
 
 	var (
 		common         = make([]float64, len(hits))
+		retained       = make([]float64, len(hits))
 		commonMeasured = make([]float64, 0, len(hits))
 	)
 	for hit := range hits {
@@ -315,6 +326,7 @@ func analyzeJitter(groups []JitterManifestGroup, hits []jitterHit, toleranceHz f
 
 		if len(values) != 0 {
 			common[hit] = median(values)
+			retained[hit] = varianceLeftByMedian(len(values))
 			commonMeasured = append(commonMeasured, common[hit])
 		}
 	}
@@ -326,11 +338,14 @@ func analyzeJitter(groups []JitterManifestGroup, hits []jitterHit, toleranceHz f
 
 	for _, mode := range series {
 		residuals := make([]float64, 0, len(mode.residuals))
+		share := 0.0
+
 		for hit, value := range mode.residuals {
 			residuals = append(residuals, value-common[hit])
+			share += retained[hit]
 		}
 
-		mode.report.RawResidualSDCents = standardDeviation(residuals)
+		mode.report.RawResidualSDCents = jitterResidualSD(residuals, share, len(groups))
 		mode.report.EstimatorSDCents = standardDeviation(mode.diffs) / 2
 		variance := mode.report.RawResidualSDCents*mode.report.RawResidualSDCents -
 			mode.report.EstimatorSDCents*mode.report.EstimatorSDCents
@@ -382,34 +397,110 @@ func analyzeJitter(groups []JitterManifestGroup, hits []jitterHit, toleranceHz f
 	}, nil
 }
 
-func flattenJitterPartials(hits []jitterHit) ([]jitterObservation, error) {
-	var (
-		out      []jitterObservation
-		baseLogs []float64
-	)
+// jitterResidualSD is the spread of one mode's residuals, corrected for what was
+// fitted out of them. A mean per group and one level slope cost len(groups)+1
+// degrees of freedom, and subtracting each hit's median leaves only part of the
+// variance behind; share is the sum of that part over the hits. Uncorrected the
+// estimate reads 11 to 16 % low at 36 hits, against a 1-cent decision threshold.
+func jitterResidualSD(residuals []float64, share float64, groups int) float64 {
+	freedom := len(residuals) - groups - 1
+	if freedom < 1 || share <= 0 {
+		return 0
+	}
+
+	average := mean(residuals)
+	sum := 0.0
+
+	for _, residual := range residuals {
+		sum += (residual - average) * (residual - average)
+	}
+
+	return math.Sqrt(sum / (share * float64(freedom) / float64(len(residuals))))
+}
+
+// varianceLeftByMedian is the fraction of a unit variance that survives
+// subtracting the median of count independent normal values from each of them:
+// 1 - 2/count + var(median). The covariance of a value with the median is
+// exactly 1/count; the variance of the median is its asymptote with a small-count
+// offset that is within 0.01 of the tabulated values from three values up.
+func varianceLeftByMedian(count int) float64 {
+	offset := math.Pi/2 - 1
+	if count%2 == 0 {
+		offset = 1.3
+	}
+
+	size := float64(count)
+
+	return 1 - 2/size + math.Pi/2/(size+offset)
+}
+
+// jitterAlignment is each hit's base frequency, as one number for both channels.
+//
+// It is only used to line partials up into modes. Taking every channel's own
+// BaseHz for it let one microphone that missed the fundamental shift its whole
+// table by the ratio of two modes, and no mode paired on that hit. Here the
+// capture's median base is found again in each channel, and a hit where neither
+// channel has it is left unscaled.
+func jitterAlignment(hits []jitterHit) (float64, []float64, error) {
+	logs := make([]float64, 0, 2*len(hits))
 
 	for _, measurement := range hits {
 		if measurement.left.BaseHz <= 0 || measurement.right.BaseHz <= 0 {
-			return nil, fmt.Errorf("%s has no base frequency in one or both channels", measurement.path)
+			return 0, nil, fmt.Errorf("%s has no base frequency in one or both channels", measurement.path)
 		}
 
-		baseLogs = append(baseLogs, math.Log2(measurement.left.BaseHz), math.Log2(measurement.right.BaseHz))
+		logs = append(logs, math.Log2(measurement.left.BaseHz), math.Log2(measurement.right.BaseHz))
 	}
 
-	anchorHz := math.Exp2(mean(baseLogs))
+	anchor := median(logs)
+	bases := make([]float64, len(hits))
+
+	for hit, measurement := range hits {
+		found := make([]float64, 0, 2)
+
+		for _, take := range []Take{measurement.left, measurement.right} {
+			nearest := math.Inf(1)
+
+			for _, row := range take.Partials {
+				if offset := math.Log2(row.FrequencyHz) - anchor; math.Abs(offset) < math.Abs(nearest) {
+					nearest = offset
+				}
+			}
+
+			if math.Abs(nearest) <= math.Log2(1+jitterBaseTolerance) {
+				found = append(found, nearest)
+			}
+		}
+
+		bases[hit] = math.Exp2(anchor)
+		if len(found) != 0 {
+			bases[hit] = math.Exp2(anchor + mean(found))
+		}
+	}
+
+	return math.Exp2(anchor), bases, nil
+}
+
+func flattenJitterPartials(hits []jitterHit) ([]jitterObservation, error) {
+	anchorHz, bases, err := jitterAlignment(hits)
+	if err != nil {
+		return nil, err
+	}
+
+	var out []jitterObservation
 
 	for hit, measurement := range hits {
 		for _, row := range measurement.left.Partials {
 			out = append(out, jitterObservation{
 				hit: hit, channel: 0, hz: row.FrequencyHz,
-				alignmentHz: row.FrequencyHz / measurement.left.BaseHz * anchorHz,
+				alignmentHz: row.FrequencyHz / bases[hit] * anchorHz,
 			})
 		}
 
 		for _, row := range measurement.right.Partials {
 			out = append(out, jitterObservation{
 				hit: hit, channel: 1, hz: row.FrequencyHz,
-				alignmentHz: row.FrequencyHz / measurement.right.BaseHz * anchorHz,
+				alignmentHz: row.FrequencyHz / bases[hit] * anchorHz,
 			})
 		}
 	}
@@ -567,14 +658,16 @@ func bootstrapMedianCI(values []float64) (float64, float64) {
 		return 0, 0
 	}
 
-	state := uint64(0x9E3779B97F4A7C15)
+	// Seeded, so a report is reproducible. Not a bare LCG reduced modulo the
+	// count: its low bits cycle, which at a power-of-two count returns the
+	// original sample every time and an interval of zero width.
+	rng := rand.New(rand.NewPCG(0x9E3779B97F4A7C15, 0))
 	medians := make([]float64, jitterBootstrapSamples)
 	sample := make([]float64, len(values))
 
 	for iteration := range medians {
 		for index := range sample {
-			state = state*6364136223846793005 + 1442695040888963407
-			sample[index] = values[int(state%uint64(len(values)))]
+			sample[index] = values[rng.IntN(len(values))]
 		}
 
 		medians[iteration] = median(sample)

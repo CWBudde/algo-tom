@@ -146,11 +146,6 @@ func terms() []term {
 	}
 }
 
-// coincidentMaxDelay is how far apart two channels may be and still be treated
-// as one observation. Two samples at 48 kHz is 42 microseconds, well inside one
-// period of anything this objective measures.
-const coincidentMaxDelay = 2
-
 func run(args []string, stdout, stderr io.Writer) error {
 	flags := flag.NewFlagSet("measure-objective", flag.ContinueOnError)
 	flags.SetOutput(stderr)
@@ -224,7 +219,7 @@ func measure(report *Report, path string, options match.Options, allowSpaced boo
 		return fmt.Errorf("%s: %w", path, err)
 	}
 
-	if !allowSpaced && abs(sum.ChannelDelaySamples) > coincidentMaxDelay {
+	if !allowSpaced && abs(sum.ChannelDelaySamples) > match.CoincidentMaxDelaySamples {
 		return fmt.Errorf(
 			"%s: channels are %d samples apart, so this is a spaced pair and its "+
 				"disagreement is mostly two arrival times; pass -allow-spaced to measure it anyway",
