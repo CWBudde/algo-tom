@@ -540,7 +540,8 @@ func run(args []string, stdout, stderr io.Writer) error {
 	// mismatched file stops the run before the search rather than after it.
 	info, targets, sampleRateHz, err := loadTakes(
 		slices.Concat(references.paths, withheldPaths.paths),
-		match.Channel(*channel), flagWasSet(flags, "channel"), options)
+		match.Channel(*channel), flagWasSet(flags, "channel"), options,
+	)
 	if err != nil {
 		return err
 	}
