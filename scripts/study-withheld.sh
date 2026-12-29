@@ -6,12 +6,14 @@
 #   scripts/study-withheld.sh <seed> [output directory]
 #
 # Four single-threaded searches run side by side, at low priority. Each writes a
-# report, a log and a checkpoint; running the script again skips finished ones.
+# report, a log and a checkpoint, named after the reference class; running the
+# script again skips finished ones.
 set -euo pipefail
 
 seed="${1:?usage: study-withheld.sh <seed> [output directory]}"
 out="${2:-fits/study-withheld}"
-takes="reference/tt08x08/lp/hd"
+class="tt08x08/lp/hd"
+takes="reference/$class"
 
 cd "$(dirname "$0")/.."
 mkdir -p "$out"
@@ -21,7 +23,7 @@ fit() {
 	local arm="$1" fold="$2"
 	shift 2
 
-	local name="$out/$arm-fit-$fold-seed$seed"
+	local name="$out/${class//\//-}-$arm-fit-$fold-seed$seed"
 	local -a files=()
 
 	if [[ -s "$name.json" ]]; then
