@@ -1,12 +1,15 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // tinySearch is the smallest run that still exercises the whole path. The
@@ -369,5 +372,51 @@ func TestInspectNeedsACheckpointThatHasSomethingInIt(t *testing.T) {
 
 	if !strings.Contains(err.Error(), "no best point") {
 		t.Errorf("error = %v, want it to say the checkpoint holds no best point", err)
+	}
+}
+
+// TestSeededRestartRecordsTheBankPositionItScored pins the coordinates a
+// restart is stored in. A seeded restart searches a box, so mayfly's own
+// position is a point in that box and not a bank; the record held the former
+// while everything that reads one takes it for the latter, and a resumed seeded
+// run then replayed a different drum under the stored cost.
+func TestSeededRestartRecordsTheBankPositionItScored(t *testing.T) {
+	t.Parallel()
+
+	base := benchEvaluator(t, 0.9)
+
+	seed := make([]float64, base.dimensions())
+	relevant := make([]bool, base.dimensions())
+
+	for index := range base.free {
+		seed[index] = 0.3
+		relevant[index] = true
+	}
+
+	path := filepath.Join(t.TempDir(), "seeded.checkpoint")
+
+	checkpoint, err := loadStore(path, Fingerprint{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	progress := newTracker(io.Discard, 0, 1, time.Now())
+	progress.checkpoint = checkpoint
+
+	if _, _, err := search(context.Background(), base, "ma", 1, 2, 1, 1,
+		[]seedCandidate{{position: seed}}, relevant, 0.1, io.Discard, progress, checkpoint); err != nil {
+		t.Fatal(err)
+	}
+
+	record := checkpoint.completed()[0]
+
+	replayed, err := newEvaluator(base).describe(record.Position)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if replayed.Terms.Total != record.Cost {
+		t.Errorf("the stored position scores %.6f, but its record says %.6f",
+			replayed.Terms.Total, record.Cost)
 	}
 }

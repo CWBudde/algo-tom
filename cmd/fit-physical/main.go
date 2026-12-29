@@ -1079,7 +1079,12 @@ func search(
 				return
 			}
 
-			candidate, err := local.describe(warp(result.GlobalBest.Position))
+			// mayfly's position is a point in the restart's own box. Everything
+			// past this line reads bank coordinates, the checkpoint included: a
+			// resume replays the record without knowing which box it came from.
+			position := warp(result.GlobalBest.Position)
+
+			candidate, err := local.describe(position)
 			if err != nil {
 				results[run] = outcome{err: err}
 
@@ -1104,7 +1109,7 @@ func search(
 				Seed:        seed + int64(run),
 				Complete:    complete,
 				Cost:        result.GlobalBest.Cost,
-				Position:    result.GlobalBest.Position,
+				Position:    position,
 				Evaluations: result.FuncEvalCount,
 				Convergence: result.ConvergenceCurve,
 			}); err != nil {
