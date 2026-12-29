@@ -1628,6 +1628,49 @@ This is a small budget: about a quarter of the renders per restart that
 `series-deep` had. A poor score therefore says the search did not get there, and
 not that the model cannot.
 
+### 18b — what came out
+
+_Measured 2026-12-29_ under the 3.5 dB spectral-envelope gate. Lower is better.
+"Fitted" is the total on the fit's own takes; its searched rows use searched
+velocities, so compare them with each other and not across the arms.
+
+| Seed | Arm      | Odd takes fitted: fitted → withheld | Even takes fitted: fitted → withheld | Pooled withheld |
+| ---- | -------- | ----------------------------------: | -----------------------------------: | --------------: |
+| 1    | profiled |                     13.885 → 14.432 |                      14.008 → 14.542 |      **14.487** |
+| 1    | searched |                     16.012 → 16.285 |                      14.432 → 14.025 |      **15.155** |
+| 2    | profiled |                     15.636 → 17.321 |                      17.479 → 17.179 |      **17.250** |
+| 2    | searched |                     17.745 → 18.274 |                      18.795 → 17.021 |      **17.648** |
+
+| Yardstick on the same withheld takes    | Pooled |
+| --------------------------------------- | -----: |
+| Shipped bank                            | 39.909 |
+| One recording (v05 for even, v06 odd)   | 13.129 |
+| Closest fitted recording, for each take |  7.824 |
+
+Against the rules in 18a:
+
+1. _Profiled_ scored lower under both seeds, by 0.67 and 0.40. That was necessary
+   for a recommendation, not sufficient.
+2. **No fitted bank beat one recording of the drum.** All four pooled scores are
+   above 13.129, the closest by 1.36.
+3. **The arms are reported as no different.** Changing the seed moves the pooled
+   score by 2.76 (profiled) and 2.49 (searched), four to seven times what changing
+   the arm does. _Profiled_ also won only the odd-fitted half, under both seeds,
+   and lost the other.
+
+So profiled velocities are **not** established as the better way to search. What
+stands is the narrower result above: a finished bank should be _scored_ with
+solved velocities, because searched ones reversed a ranking.
+
+The seed is the finding. One restart of about 9,100 renders returns a drum whose
+score depends mostly on where the search happened to start, so no change to the
+fitter worth less than about 2.5 points can be seen at this budget with one
+restart. The next comparison needs several restarts per arm before it needs a
+better idea. The withheld totals do not run away from the fitted ones, so the
+gap to the recording is not over-fitting: the search stops short, the model cannot
+get there, or both. Fitting the model's own renders, where the answer is known,
+would tell those apart.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -1684,3 +1727,7 @@ not that the model cannot.
    the total by only 0.106, against the 6.32 objective floor. The shallow minimum
    near 60 /s is not evidence for changing the default; N19 still needs a
    radiation-versus-internal damping measurement.
+10. **A fit from one short restart is mostly its seed** (Result 18b). Two seeds
+    differ by 2.5–2.8 points on withheld takes, more than any fitter change tried
+    here, and no fitted bank has yet predicted a withheld take as well as a single
+    recording of the drum does (13.13).
