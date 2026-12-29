@@ -179,7 +179,9 @@ uncoupled limit rather than the old sound. See
 [`physical-cavity.md`](physical-cavity.md) for why new configurations do not use
 the rigid value. Version 7 migrates onto the corrected radiated sum with the
 near-field mixture at zero, which is the exact absence of that term rather than
-a broken value, and onto the recalibrated output gain. Version 8 migrates onto
+a broken value, and onto the recalibrated output gain. It also supplies the
+attack layer that versions 1 to 7 never had, switched off; until it did, no
+genuine document from those versions decoded at all. Version 8 migrates onto
 the multi-band attack layer; its `decaySeconds` is dropped rather than mapped,
 because an absolute release has no image in a set of rates read off the loss law.
 

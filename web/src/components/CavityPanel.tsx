@@ -208,16 +208,6 @@ export default function CavityPanel({ engine, revision }: CavityPanelProps) {
         </div>
       </dl>
 
-      {coupling && coupling.divergedSteps > 0 && (
-        <p className="banner banner-refused" style={{ marginTop: 10 }}>
-          {coupling.divergedSteps.toLocaleString()} samples since the last reset
-          abandoned the coupled fixed point and were re-solved without the
-          coupling. What you heard for those samples was the Berger-only law,
-          not the coupled model. On any configuration Validate admits, this
-          stays at zero.
-        </p>
-      )}
-
       {cavity?.modes && cavity.modes.length > 0 && (
         <div className="table-scroll" style={{ marginTop: 10, maxHeight: 190 }}>
           <table>

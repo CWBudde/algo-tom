@@ -21,18 +21,24 @@ export interface SIInspectorProps {
   engine: Engine | null;
   /** Bumped whenever a knob moves, so the document is re-read from the model. */
   revision: number;
-  onApplied: () => void;
+  /** Whether the drum came from a document rather than from the knobs. */
+  detached: boolean;
+  /** The engine accepted this document; it is the drum from here on. */
+  onApplied: (source: string) => void;
+  /** Go back to the drum the knobs describe. */
+  onRevert: () => void;
 }
 
 export default function SIInspector({
   engine,
   revision,
+  detached,
   onApplied,
+  onRevert,
 }: SIInspectorProps) {
   const [source, setSource] = useState("");
   const [edited, setEdited] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
-  const [detached, setDetached] = useState(false);
 
   // Re-read on every parameter edit, unless the user is mid-edit — clobbering
   // half-typed JSON would make the field unusable for its only purpose.
@@ -72,15 +78,13 @@ export default function SIInspector({
 
     setStatus("Applied.");
     setEdited(false);
-    setDetached(true);
-    onApplied();
+    onApplied(source);
   }
 
   function revert() {
     setEdited(false);
-    setDetached(false);
     setStatus(null);
-    onApplied();
+    onRevert();
   }
 
   return (

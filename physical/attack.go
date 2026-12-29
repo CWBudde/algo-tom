@@ -26,6 +26,22 @@ const attackNoiseSeed = 0x9E3779B97F4A7C15
 // 1.6 kHz, 37 ms at 4 kHz, 15 ms at 10 kHz, against the flat 138 ms it had.
 var attackBandRatios = [3]float64{0.4, 1, 2.5}
 
+// attackReferenceRateHz is the rate Attack.LevelRelative was fitted at.
+const attackReferenceRateHz = 48_000
+
+// attackRateGain keeps LevelRelative meaning one loudness at every rate.
+//
+// The layer is a product of two sequences that both know the rate. The envelope
+// sums the contact force once per sample, so it charges in proportion to the
+// rate, and white noise of fixed variance spreads its power over the whole of
+// Nyquist, so its density at any one frequency falls as the reciprocal. The level
+// in a band therefore grew as the square root of the rate: 3 dB louder at 96 kHz
+// than the drum that was fitted, and 6 dB at 192 kHz. This is exactly 1 at the
+// reference rate, so nothing fitted there moves by a bit.
+func attackRateGain(sampleRateHz float64) float64 {
+	return math.Sqrt(attackReferenceRateHz / sampleRateHz)
+}
+
 // attackLayer is the non-modal half of the voice.
 //
 // Modal synthesis cannot reach a drum's real bandwidth in a browser: a membrane's
@@ -82,7 +98,7 @@ func newAttackLayer(attack Attack, head Head, sampleRateHz float64) attackLayer 
 
 	layer := attackLayer{
 		enabled:    true,
-		level:      attack.LevelRelative,
+		level:      attack.LevelRelative * attackRateGain(sampleRateHz),
 		noiseState: attackNoiseSeed,
 	}
 

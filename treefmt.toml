@@ -93,4 +93,7 @@ excludes = [
     "testdata/physical-fit-tom.json",
     "testdata/physical-reference-v2.json",
     "docs/paper/model-data.json",
+    # Written by the encoders that shipped each schema version, and kept as they
+    # wrote them: that is what the migration tests read them for.
+    "physical/testdata/config-v*.json",
 ]

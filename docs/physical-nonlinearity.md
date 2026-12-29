@@ -373,9 +373,29 @@ geometrically, so growth by more than `couplingResidualGrowth` (4) means the map
 not a contraction at this state and its iterate carries no information. The step is
 then re-solved from the same pre-step state with the coupling off — nothing has
 been committed at that point, so it is a clean redo rather than a rollback — which
-lands on the Berger-only update whose stability is unconditional. It is
-self-healing: the coupling re-engages as soon as the state decays back inside the
-contraction region.
+lands on the Berger-only update whose stability is unconditional.
+
+Growth alone turned out not to be enough. A 16 cm head hit by a 50 g stick at
+10 m/s, all of it inside the validated ranges and at the shipped coefficient,
+peaked at 2.2e3 against 4.7 without the coupling and held 5.6e5 J when the stick
+left, where the same hit uncoupled leaves 0.2 J. Two gaps let that through:
+
+- **A solve that ran out of iterations was committed whatever its residual.** At
+  the edge of contraction the residual wanders instead of growing, so the growth
+  test stays silent. Such a step now counts as diverged when its residual exceeds
+  `couplingResidualLimit` (1e-6 of the tension cap). More iterations are no cure:
+  with 256 in place of 8 the same steps still end unconverged. Merely slow solves
+  leave at most 1.2e-7, at the coefficient ceiling on the worst tier.
+- **Switching the coupling off and on again created energy.** A step solved
+  without it drops the channels' potential, and the next coupled step picked it up
+  at whatever displacement the head had reached. A drum at the edge switched
+  thousands of times and gained each time. The coupling now stays suspended until
+  its potential is no larger than when it was dropped (`couplingUsable`), which
+  makes every round trip a loss or nothing.
+
+Both are needed; either alone still fails `TestCouplingNeverCreatesEnergy`, which
+requires that the energy a struck drum can give back never rises between two
+samples once the stick has left.
 
 The guard sits here rather than in `internal/drum` because that hard clamp is
 per-sample and the model's own state is what goes non-finite: a NaN there poisons
@@ -385,8 +405,9 @@ Measured across every quality tier, sample rate and velocity at coefficients fro
 7.0e5 to a hundred times it, the largest residual growth a converging solve
 produces is **0.126** — a contraction with room to spare, not a marginal one — so
 the threshold of 4 has a factor of 30 in hand. `CouplingDivergedSteps()` reports
-how often it fired; on everything the validator admits it is zero, which is what
-keeps the shipped voice bit-identical.
+how often it fired; on the shipped configurations it is zero, which is what keeps
+the shipped voice bit-identical. It is not zero on everything the validator admits:
+the bound moves with the strike, as derived above.
 
 ### What it does, measured
 

@@ -124,6 +124,12 @@ func (d *DoubleHead) solveNonlinearStep(
 		resonantTension = nextResonantTension
 	}
 
+	// Out of iterations and nowhere near a solution. See couplingResidualLimit.
+	if useCoupling && iterationsUsed == iterationCount &&
+		previousResidual > couplingResidualLimit*d.channelTensionScale {
+		diverged = true
+	}
+
 	if d.config.Nonlinearity.Enabled {
 		d.nonlinearSolveIterations = iterationsUsed
 	} else {

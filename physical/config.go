@@ -879,6 +879,15 @@ func migrateV7Config(config *PhysicalDrum) {
 	// DefaultPhysicalDrum on every edit — so it is for internal consistency, not
 	// for user state.
 	config.Pickup.OutputGain = DefaultPhysicalDrum().Pickup.OutputGain
+
+	// Version 8 is also where the attack layer arrived, so a genuine document
+	// from here or earlier has no attack block at all and it decodes to zeros,
+	// whose centre frequency does not validate. Absence meant there was no layer,
+	// so it stays switched off, at settings that work if somebody enables it.
+	if config.Attack == (Attack{}) {
+		config.Attack = DefaultPhysicalDrum().Attack
+		config.Attack.Enabled = false
+	}
 }
 
 // migrateV8Config carries a version-8 document onto the multi-band attack layer.

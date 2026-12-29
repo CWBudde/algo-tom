@@ -257,3 +257,131 @@ func TestCouplingKnobExtremesRenderFinite(t *testing.T) {
 		}
 	}
 }
+
+// hardHitSmallDrumConfig is inside every validated range and is not an exotic
+// drum: a 16 cm head and a 50 g stick at 10 m/s. Its peak was 2.2e3 against 4.7
+// without the coupling.
+func hardHitSmallDrumConfig() PhysicalDrum {
+	config := DefaultPhysicalDrum()
+	config.Batter.RadiusM = 0.08
+	config.Resonant.RadiusM = 0.08
+	config.Strike.VelocityMPerS = 10
+	config.Strike.MalletMassKg = 0.05
+
+	return config
+}
+
+// TestCouplingNeverCreatesEnergy is the property the guard protects, stated on
+// the quantity it is about. Once the stick has left nothing does work on the drum
+// and every loss is a loss, so the energy the drum can still give back never
+// rises from one sample to the next.
+//
+// Two mechanisms used to break it. A step that ran out of iterations was
+// committed whatever its residual, and a step solved without the coupling
+// dropped its potential, which the next coupled step then handed back at
+// whatever displacement it found.
+func TestCouplingNeverCreatesEnergy(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name  string
+		apply func(*PhysicalDrum)
+	}{
+		{"16 cm head", func(*PhysicalDrum) {}},
+		{"18 cm slack head at 96 kHz", func(config *PhysicalDrum) {
+			config.SampleRateHz = 96_000
+			config.Batter.RadiusM = 0.089
+			config.Resonant.RadiusM = 0.089
+			config.Batter.TensionNPerM = 493
+			config.Strike.VelocityMPerS = 14
+			config.Strike.MalletMassKg = 0.019
+		}},
+		{"27 cm head at 44.1 kHz", func(config *PhysicalDrum) {
+			config.SampleRateHz = 44_100
+			config.Batter.RadiusM = 0.134
+			config.Resonant.RadiusM = 0.134
+			config.Batter.TensionNPerM = 929
+			config.Strike.VelocityMPerS = 14
+			config.Strike.MalletMassKg = 0.074
+		}},
+	}
+
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
+			config := hardHitSmallDrumConfig()
+			testCase.apply(&config)
+
+			coupled, coupledEnergyJ, rise := strikeEnergies(t, config)
+			t.Logf("guard fired %d times, largest rise %.2g", coupled.CouplingDivergedSteps(), rise)
+
+			if coupled.CouplingDivergedSteps() == 0 {
+				t.Error("the guard never fired, so this case exercises nothing")
+			}
+
+			// The solve is allowed its own residual, and nothing beyond it.
+			if rise > couplingResidualLimit {
+				t.Errorf("energy rose by %.2g of itself in one sample", rise)
+			}
+
+			// The stick can only deliver so much, coupled or not.
+			config.Nonlinearity.Coupling.Enabled = false
+
+			_, uncoupledEnergyJ, _ := strikeEnergies(t, config)
+			if coupledEnergyJ > 2*uncoupledEnergyJ {
+				t.Errorf(
+					"%.4g J at the end of contact, against %.4g J uncoupled",
+					coupledEnergyJ, uncoupledEnergyJ,
+				)
+			}
+		})
+	}
+}
+
+// availableEnergyJ is the energy the drum can still give back. While the coupling
+// is suspended its potential is whatever the displacement happens to imply and
+// can be far larger than anything stored, so what counts is the level it has to
+// fall to before it may return.
+func availableEnergyJ(model *DoubleHead, output DoubleHeadOutput) float64 {
+	if !model.couplingSuspended {
+		return output.TotalMechanicalEnergyJ
+	}
+
+	return output.TotalMechanicalEnergyJ - output.CouplingPotentialEnergyJ +
+		model.couplingSuspendedAtJ
+}
+
+// strikeEnergies renders one full-velocity hit and returns the energy when the
+// contact ended and the largest relative rise between two samples after that.
+func strikeEnergies(
+	t *testing.T,
+	config PhysicalDrum,
+) (*DoubleHead, float64, float64) {
+	t.Helper()
+
+	model, err := NewDoubleHead(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := model.Trigger(1); err != nil {
+		t.Fatal(err)
+	}
+
+	atRelease, previous, rise := 0.0, 0.0, 0.0
+
+	for range int(0.15 * config.SampleRateHz) {
+		energy := availableEnergyJ(model, model.Tick())
+
+		if model.contact.isActive() {
+			atRelease = energy
+		} else {
+			rise = max(rise, (energy-previous)/atRelease)
+		}
+
+		previous = energy
+	}
+
+	return model, atRelease, rise
+}

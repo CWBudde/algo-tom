@@ -334,12 +334,11 @@ func registerConfig(api js.Value) {
 		// the analysis nor cut short by it. This is what makes it safe for the
 		// analysis worker to call while the audio worker is playing — they are
 		// separate runtimes, and within this one it is still a separate drum.
-		config, err := tomparams.Config(params, decayAmount, sampleRateHz)
-		if err != nil {
-			return fail("renderOffline", err)
-		}
-
-		offline, err := physical.NewDoubleHead(config)
+		//
+		// Built from the live configuration and not from the knob bank: after
+		// setConfigJSON the two are different drums, and the one to analyse is
+		// the one that sounds.
+		offline, err := physical.NewDoubleHead(voice.Config())
 		if err != nil {
 			return fail("renderOffline", err)
 		}
@@ -427,26 +426,33 @@ func registerIntrospection(api js.Value) {
 			ChannelCount     int     `json:"channelCount"`
 			PumpModes        []int   `json:"pumpModes"`
 			WorstForceHz     float64 `json:"worstForceHz"`
-			// DivergedSteps counts samples since the last Reset whose coupled
-			// fixed point was abandoned and re-solved without the coupling.
-			// On any configuration Validate admits it stays zero; anything
-			// else means what was heard was the Berger-only law.
-			DivergedSteps uint64 `json:"divergedSteps"`
 		}{
 			CoefficientCount: voice.CouplingCoefficientCount(),
 			ChannelCount:     voice.CouplingChannelCount(),
 			PumpModes:        voice.CouplingPumpModes(),
 			WorstForceHz:     voice.CouplingWorstForceHz(),
-			DivergedSteps:    voice.CouplingDivergedSteps(),
 		})
 	}))
 
-	api.Set("contactJSON", export(func([]js.Value) any {
+	// A strike measured on a fresh drum, like renderOffline and for a second
+	// reason as well: the runtime that answers questions is not the one that
+	// plays, so its own voice has never been struck.
+	api.Set("contactJSON", export(func(args []js.Value) any {
 		if !ready() {
 			return js.Null()
 		}
 
-		metrics := voice.LastContact()
+		velocity, ok := argFloat(args, 0, "contactJSON")
+		if !ok {
+			return js.Null()
+		}
+
+		report, err := physical.MeasureStrike(voice.Config(), clamp01(velocity))
+		if err != nil {
+			return fail("contactJSON", err)
+		}
+
+		metrics := report.Contact
 
 		return marshal("contactJSON", struct {
 			PulseSamples     int     `json:"pulseSamples"`
@@ -455,13 +461,19 @@ func registerIntrospection(api js.Value) {
 			TouchCount       int     `json:"touchCount"`
 			PeakForceN       float64 `json:"peakForceN"`
 			ImpulseNS        float64 `json:"impulseNS"`
+			// DivergedSteps counts the samples of this strike whose coupled
+			// fixed point was abandoned and re-solved without the coupling.
+			// Zero on everything the knobs reach by default; an SI document
+			// can describe a drum that is struck too hard for the step.
+			DivergedSteps uint64 `json:"divergedSteps"`
 		}{
-			PulseSamples:     voice.PulseSamples(),
+			PulseSamples:     report.PulseSamples,
 			FirstLobeSeconds: metrics.FirstLobeSeconds,
 			DwellSeconds:     metrics.DwellSeconds,
 			TouchCount:       metrics.TouchCount,
 			PeakForceN:       metrics.PeakForceN,
 			ImpulseNS:        metrics.ImpulseNS,
+			DivergedSteps:    report.CouplingDivergedSteps,
 		})
 	}))
 
