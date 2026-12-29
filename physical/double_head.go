@@ -181,6 +181,12 @@ type DoubleHead struct {
 	// couplingDivergedSteps counts samples whose coupled fixed point was
 	// abandoned and re-solved without the coupling. See tickCoupled.
 	couplingDivergedSteps uint64
+	// couplingPotentialJ is the energy the channels hold in the committed state,
+	// and couplingSuspended marks a coupling that was switched off when they held
+	// couplingSuspendedAtJ. See couplingUsable.
+	couplingPotentialJ   float64
+	couplingSuspended    bool
+	couplingSuspendedAtJ float64
 }
 
 // NewDoubleHead precomputes two independently tuned modal banks, the enclosed
@@ -421,10 +427,12 @@ func (d *DoubleHead) CouplingWorstForceHz() float64 {
 }
 
 // CouplingDivergedSteps reports how many samples since the last Reset had their
-// coupled fixed point abandoned and re-solved without the coupling. On any
-// configuration the validator admits this stays zero; a non-zero count means the
-// coefficient is too large for the step at the amplitude being played, and what
-// was heard was the Berger-only law for those samples.
+// coupled fixed point abandoned and re-solved without the coupling. It is zero on
+// the shipped configurations. The validator cannot promise it for every one it
+// admits, because the bound moves with the strike: a small head hit very hard gets
+// there with the shipped coefficient. The coupling then stays off until its
+// potential has fallen back, so the Berger-only law was heard for longer than this
+// count. See couplingUsable.
 func (d *DoubleHead) CouplingDivergedSteps() uint64 {
 	return d.couplingDivergedSteps
 }
@@ -608,6 +616,9 @@ func (d *DoubleHead) Reset() {
 	clear(d.couplingEnd)
 	clear(d.couplingAccel)
 	d.couplingDivergedSteps = 0
+	d.couplingPotentialJ = 0
+	d.couplingSuspended = false
+	d.couplingSuspendedAtJ = 0
 	d.batterRadiatedM3PerS2 = 0
 	d.resonantRadiatedM3PerS2 = 0
 	d.attack.reset()
@@ -773,12 +784,35 @@ func (d *DoubleHead) tickUncoupled(forceN float64) DoubleHeadOutput {
 	return d.observe(false)
 }
 
+// couplingUsable reports whether the next step may be solved with the coupling,
+// lifting a suspension once that is safe.
+//
+// Solving a step without the coupling drops its potential from the energy the
+// step conserves. Dropping it only loses energy; picking it up again is what can
+// create some, because the channels then hand back whatever they would hold at
+// the displacement the head has reached meanwhile. A drum driven to the edge of
+// convergence switched thousands of times a second and gained a little each time.
+// So the coupling returns only when its potential is no larger than the one it
+// was suspended with, which makes every round trip a loss or nothing. The head
+// swings through rest twice a cycle, so the wait is short.
+func (d *DoubleHead) couplingUsable() bool {
+	if !d.couplingActive {
+		return false
+	}
+
+	if d.couplingSuspended && d.couplingPotentialJ <= d.couplingSuspendedAtJ {
+		d.couplingSuspended = false
+	}
+
+	return !d.couplingSuspended
+}
+
 func (d *DoubleHead) tickCoupled(forceN float64) DoubleHeadOutput {
 	timeStep := 1 / d.config.SampleRateHz
 
 	batterStrain, resonantStrain, diverged := d.solveNonlinearStep(
 		forceN,
-		d.couplingActive,
+		d.couplingUsable(),
 	)
 	// The coupled fixed point stopped contracting, so its iterate means nothing
 	// and the head state it would write is arbitrary. Nothing has been committed
@@ -788,6 +822,8 @@ func (d *DoubleHead) tickCoupled(forceN float64) DoubleHeadOutput {
 	// update whose stability is unconditional. See couplingResidualGrowth.
 	if diverged {
 		d.couplingDivergedSteps++
+		d.couplingSuspended = true
+		d.couplingSuspendedAtJ = d.couplingPotentialJ
 
 		batterStrain, resonantStrain, _ = d.solveNonlinearStep(forceN, false)
 	}
@@ -993,6 +1029,7 @@ func (d *DoubleHead) observe(channelTrialCurrent bool) DoubleHeadOutput {
 			output.CouplingPotentialEnergyJ += quarter * value * value
 		}
 
+		d.couplingPotentialJ = output.CouplingPotentialEnergyJ
 		output.NonlinearPotentialEnergyJ += output.CouplingPotentialEnergyJ
 	}
 

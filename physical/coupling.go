@@ -98,6 +98,21 @@ const maxCouplingCoefficientNPerM = 1e8
 // configurations that used to render NaN.
 const couplingResidualGrowth = 4
 
+// couplingResidualLimit is the largest residual, relative to the head's tension
+// cap, that a solve out of iterations may still be committed with.
+//
+// The growth test cannot see this case. At the edge of contraction the residual
+// neither falls nor grows by a factor of four, it wanders, and the solve runs to
+// its iteration cap with an iterate that solves nothing. Such steps used to be
+// committed. Raising the cap does not help: with 256 iterations in place of 8 the
+// same steps still end unconverged.
+//
+// Merely slow solves end here too and are harmless, so the limit separates the
+// two rather than demanding convergence. At the coefficient ceiling on the worst
+// tier the largest residual left at the cap is 1.2e-7 of the tension cap; on the
+// configurations that blow up it is of order one or far beyond.
+const couplingResidualLimit = 1e-6
+
 // couplingChannelFloor drops a Gram-Schmidt direction whose residual norm has
 // collapsed relative to the raw basis function it came from. Such a direction is
 // a linear combination of ones already retained and carries no new potential;
