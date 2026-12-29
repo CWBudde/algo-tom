@@ -1713,6 +1713,55 @@ seeds for each drum:
 4. A parameter counts as recovered if all three seeds end within 0.1 of its
    normalized value. A blind guess does that about once in a hundred.
 
+### 19b — what came out
+
+_Run 2026-12-29. Totals under the 3.5 dB gate, on the takes fitted and the takes
+withheld._
+
+| Drum     | Seed         | Fitted takes | Withheld takes |
+| -------- | ------------ | -----------: | -------------: |
+| _fitted_ | right answer |        3.121 |          3.428 |
+|          | 11           |        7.598 |          8.823 |
+|          | 12           |        7.960 |          9.256 |
+|          | 13           |        9.382 |         12.119 |
+|          | mean         |    **8.313** |     **10.066** |
+| _drawn_  | right answer |        1.112 |          1.853 |
+|          | 11           |        7.727 |          9.954 |
+|          | 12           |        2.949 |          4.358 |
+|          | 13           |        4.576 |          7.162 |
+|          | mean         |    **5.084** |      **7.158** |
+
+**Rule 3 applies: no verdict.** _Fitted_ is above 6.126 and below 10, so neither
+of the first two rules holds for both drums. What the numbers do show:
+
+- **The search stops short even when a perfect answer exists**, by 5.2 points on
+  _fitted_ and 4.0 on _drawn_ on average. A total cannot be read as the model's
+  distance from a recording without allowing for several points of search.
+- **Fits to recordings end higher still.** The worst of these six (9.382) is below
+  the best of the four profiled fits to recordings (13.885). That gap is not the
+  model's share: the search may also do worse where no exact answer exists, which
+  this study cannot see.
+- **The last third of the budget gained little.** From candidate 500 to the end
+  the six improved by 0.13 to 1.04 points, while the seeds of _drawn_ ended up to
+  4.8 apart. More seeds look like the better use of renders; this was not tested.
+
+**A low total does not mean the parameters were found.** By rule 4, one of
+fourteen free parameters was recovered on _fitted_ (batter tension) and two on
+_drawn_ (attack level and attack tone). A single run had five to seven of the
+fourteen within 0.1. The best of the six, _drawn_ under seed 12 at 2.949, is
+inside the objective's floor and still puts the resonant tension 0.20, the
+nonlinearity 0.23 and the hardness 0.17 away from the truth.
+
+**The velocities can come out backwards.** _Drawn_ under seed 11 gave the takes
+struck at 2, 4, 6, 7, 8, 9, 10 and 12 twelfths the velocities 12, 12, 11, 9, 8, 8,
+7 and 7. At the true bank the solver keeps the order, 10 and 12 tying, so this is a wrong
+bank compensating through the velocities. The other five runs kept the order, but
+for one pair under _drawn_ seed 13.
+
+One detail of the tool: under _drawn_ seed 13 the search returned a point scoring
+4.814 after it had evaluated one at 4.576. The report holds the better one, which
+the checkpoint had kept.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -1773,3 +1822,8 @@ seeds for each drum:
     differ by 2.5–2.8 points on withheld takes, more than any fitter change tried
     here, and no fitted bank has yet predicted a withheld take as well as a single
     recording of the drum does (13.13).
+11. **A total is partly the search, and a fitted parameter is not a measurement**
+    (Result 19). Against the model's own renders the same search ends 4 to 5
+    points above the right answer on average, and three seeds agree on the true
+    value of one to two parameters in fourteen. Do not read a drum's tension,
+    hardness or nonlinearity off a single fit, however low its total.
