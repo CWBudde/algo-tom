@@ -1675,6 +1675,44 @@ gap to the recording is not over-fitting: the search stops short, the model cann
 get there, or both. Fitting the model's own renders, where the answer is known,
 would tell those apart.
 
+## Result 19 — fitting a drum whose parameters are known
+
+Result 18 left open why no fit reaches a recording: the search stops short, or the
+model cannot get there. Here the target is the model itself, so the second cannot
+be the reason.
+
+### 19a — the known-drum protocol
+
+_Written 2026-12-29, before any of these searches was started._
+
+- **Targets.** `scripts/known-drum` renders two drums at the twelve velocities of
+  the fitter's grid. _Fitted_ is the bank Result 18b's profiled run found under
+  seed 1. _Drawn_ was drawn uniformly from [0.1, 0.9] and owes nothing to a search.
+- **Noise.** White, 90 dB below each take's peak, which is where the recordings
+  end. Without it the right answer is not 0 either once a file is written: the
+  band levels have no floor, so rounding alone moved the shipped drum 6.4 points
+  from itself at 16 bits and 4.9 at 24.
+- **Fits.** `scripts/study-known-drum.sh`, seeds 11, 12 and 13: Result 18's
+  profiled arm and budget (764 candidates, 9,168 renders), the same binary and the
+  same 3.5 dB gate. Eight takes fitted, four withheld.
+- **What the right answer scores**, measured beforehand on the fitted takes:
+  3.121 (_fitted_) and 1.112 (_drawn_). The solver returns fifteen of the sixteen
+  true velocities.
+- **Comparison.** The four profiled fits to recordings ended at 13.885, 14.008,
+  15.636 and 17.479 on their own takes, a mean of 15.25.
+
+What will be concluded, decided in advance, from the mean total over the three
+seeds for each drum:
+
+1. **At least 10 for both drums:** the search is the main limit at this budget. It
+   leaves most of the distance seen on recordings even when a perfect answer
+   exists.
+2. **At most 6.126 for both drums**, the objective's median floor under this gate:
+   the search arrives, and what remains on recordings is the model.
+3. **Anything else:** both contribute, and the numbers are given without a verdict.
+4. A parameter counts as recovered if all three seeds end within 0.1 of its
+   normalized value. A blind guess does that about once in a hundred.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather

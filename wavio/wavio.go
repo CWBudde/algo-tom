@@ -32,6 +32,17 @@ const NormalizedPeak = 0.9
 // WriteMonoPCM16 encodes samples as a mono 16-bit PCM WAV, peak-normalized to
 // NormalizedPeak, and returns the source peak before normalization.
 func WriteMonoPCM16(writer io.WriteSeeker, samples []float64, sampleRate int) (float64, error) {
+	return writeMono(writer, samples, sampleRate, 16)
+}
+
+// WriteMonoPCM24 is WriteMonoPCM16 for a file that will be measured rather than
+// only heard: a decaying drum spends most of its length in the bits that 16-bit
+// rounding removes.
+func WriteMonoPCM24(writer io.WriteSeeker, samples []float64, sampleRate int) (float64, error) {
+	return writeMono(writer, samples, sampleRate, 24)
+}
+
+func writeMono(writer io.WriteSeeker, samples []float64, sampleRate, bitDepth int) (float64, error) {
 	if writer == nil {
 		return 0, fmt.Errorf("%w: nil WAV writer", ErrInvalidAudio)
 	}
@@ -68,7 +79,7 @@ func WriteMonoPCM16(writer io.WriteSeeker, samples []float64, sampleRate int) (f
 		},
 		Data: data,
 	}
-	encoder := wav.NewEncoder(writer, sampleRate, 16, 1, 1)
+	encoder := wav.NewEncoder(writer, sampleRate, bitDepth, 1, 1)
 
 	if err := encoder.Write(buffer); err != nil {
 		return 0, fmt.Errorf("write WAV samples: %w", err)
