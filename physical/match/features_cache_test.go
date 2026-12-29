@@ -17,7 +17,7 @@ import (
 func referenceMagnitudeSpectrum(t *testing.T, segment []float64, fftSize int) []float64 {
 	t.Helper()
 
-	size := min(len(segment), fftSize)
+	size := len(segment)
 	coefficients := window.Generate(window.TypeHann, size, window.WithPeriodic())
 
 	input := make([]float64, fftSize)
@@ -45,7 +45,7 @@ func TestCachedSpectrumMatchesFreshBuild(t *testing.T) {
 	rng := rand.New(rand.NewSource(7))
 
 	for _, fftSize := range []int{1024, 4096, 16384} {
-		for _, length := range []int{fftSize / 3, fftSize, fftSize * 2} {
+		for _, length := range []int{fftSize / 3, fftSize / 2, fftSize} {
 			segment := make([]float64, length)
 			for i := range segment {
 				segment[i] = rng.NormFloat64()

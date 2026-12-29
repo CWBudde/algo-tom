@@ -149,6 +149,22 @@ func (work *extractScratch) basebandPair(length int) (inPhase, quadrature []floa
 	return work.inPhase, work.quadrature
 }
 
+// transformSize is the FFT length a segment is measured at: minimum, or the
+// next power of two that holds the whole segment when minimum does not.
+//
+// minimum is a resolution to interpolate to, not a limit on how much audio is
+// read. It was both until 2026-12, through a min() inside spectrum, and the tail
+// window paid for it: named 0.4 to 2.0 s, it read 16384 samples and stopped at
+// 0.741 s at 48 kHz. Segments that fit are transformed exactly as before.
+func transformSize(samples, minimum int) int {
+	size := minimum
+	for size < samples {
+		size *= 2
+	}
+
+	return size
+}
+
 // magnitudeSpectrum is a Hann-windowed, zero-padded real FFT magnitude,
 // allocating its result. Extract goes through spectrumInto instead; this form
 // is what the cache-equivalence test measures against.
@@ -165,12 +181,20 @@ func magnitudeSpectrum(segment []float64, fftSize int) ([]float64, error) {
 
 // spectrum is magnitudeSpectrum into the scratch buffers. The returned slice is
 // owned by work and is valid only until the next call.
+//
+// A segment longer than the transform is refused rather than cut, so a caller
+// that forgets transformSize finds out.
 func (work *extractScratch) spectrum(segment []float64, fftSize int) ([]float64, error) {
 	if len(segment) == 0 {
 		return nil, fmt.Errorf("%w: empty segment", ErrInvalidOptions)
 	}
 
-	size := min(len(segment), fftSize)
+	if len(segment) > fftSize {
+		return nil, fmt.Errorf("%w: %d-sample segment does not fit a %d-point transform",
+			ErrInvalidOptions, len(segment), fftSize)
+	}
+
+	size := len(segment)
 	coefficients := hannWindow(size)
 
 	input := growFloats(work.fftInput, fftSize)
