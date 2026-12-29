@@ -130,8 +130,9 @@ What the columns say, in order:
   25-cent and 0.25 gates were nonetheless aimed at thresholds nothing could
   reach; that much stands.
 
-> **Superseded 2026-12-29:** the tail-window repair moved the floor to **6.13 /
-> 8.06** and the spectral-envelope p90 to 2.84 dB (validation Result 16). Totals
+> **Superseded 2026-12-29:** the tail-window repair moved the spectral-envelope
+> p90 to 2.84 dB, its gate went from 3.5 to **3.0 dB**, and the floor is now **6.23
+> / 8.16** (validation Result 16). Totals
 > from either side of it are not comparable.
 
 Read totals against the floor, never alone: on this reference the objective's

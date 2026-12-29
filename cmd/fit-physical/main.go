@@ -357,7 +357,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 			"a run with this set is evidence about the objective, not a bank to ship")
 
 	// No default, and there will never be one. The floor is a property of a
-	// reference set — 6.32 median on reference/tt08x08/lp/hd is that drum at that
+	// reference set — 6.23 median on reference/tt08x08/lp/hd is that drum at that
 	// tuning through this estimator, and it does not transfer to another set — so
 	// baking any number in would hand every future run a threshold measured on a
 	// drum it is not aiming at. That is the exact mistake this repository has made

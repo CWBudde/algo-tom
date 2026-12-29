@@ -145,7 +145,7 @@ type Weights struct {
 //	partial frequency        113.0 ¢           76.2 ¢         65.0 ¢          65.5 ¢       70 ¢
 //	partial level             17.85 dB          6.81 dB        6.76 dB         6.42 dB      7 dB
 //	partial decay              1.262            0.558          0.589           0.535        0.55
-//	spectral envelope          3.65 dB          3.67 dB        3.24 dB         3.24 dB      3.5 dB
+//	spectral envelope          3.65 dB          3.67 dB        3.24 dB         2.84 dB      3 dB    (since 2026-12-29)
 //	envelope                   3.81 dB          3.84 dB        1.38 dB         1.38 dB      1.5 dB
 //	glide                    310.3 ¢          280.1 ¢          2.3 ¢          23.4 ¢       30 ¢
 //	attack balance             1.12 dB          1.13 dB        0.81 dB         0.81 dB      0.9 dB
@@ -208,7 +208,7 @@ type Weights struct {
 // Where that leaves the standing findings, after the change of reference:
 //
 //   - **The spectral envelope is still the term that was always right.** 3.24 dB
-//     against a gate of 3.5, and it was 3.67 against 4 on the other drum: the one
+//     against the 3.5 it then had, and 3.67 against 4 on the other drum: the one
 //     term neither an estimator defect, nor a change of target, nor N17's windows
 //     have moved at all. Every conclusion drawn from it stands. It and
 //     AttackBalance are the two terms that do not read the partial table, which is
@@ -233,10 +233,11 @@ type Weights struct {
 // the floor, not as a score: no fit total below 6.32 is distinguishable from the
 // objective's own noise, whatever else it claims.
 //
-// Since 2026-12-29 the same measurement reads **6.13 and 8.06**: the tail window
-// had been cut to 0.741 s of its 2.0, and reading all of it lowered the spectral
-// envelope's p90 from 3.24 to 2.84 dB. cmd/measure-objective now proposes 3.0 for
-// that gate; 3.5 is kept until someone decides otherwise. Validation Result 16.
+// Since 2026-12-29 the floor is **6.23 and 8.16**. The tail window had been cut to
+// 0.741 s of its 2.0, and reading all of it lowered the spectral envelope's p90
+// from 3.24 to 2.84 dB, so its gate moved from 3.5 to 3. The repair alone gave
+// 6.13 and 8.06; the tighter gate is a heavier weight and brings part of that back.
+// Validation Result 16.
 //
 // The two original numbers were briefly recorded as 6.54 / 7.86, which was an error of
 // exactly the kind the paragraph below warns about: the run that produced them
@@ -288,7 +289,7 @@ func DefaultWeights() Weights {
 		PartialFrequency:    1.0 / 70,
 		PartialLevel:        1.0 / 7,
 		PartialDecay:        1.0 / 0.55,
-		SpectralEnvelope:    1.0 / 3.5,
+		SpectralEnvelope:    1.0 / 3.0,
 		Envelope:            1.0 / 1.5,
 		Glide:               1.0 / 30,
 		AttackBalance:       1.0 / 0.9,

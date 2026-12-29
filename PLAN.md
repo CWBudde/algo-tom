@@ -548,6 +548,8 @@ measurement to re-scope it.
     exists. Gates now: decay 0.6 → **0.55**, glide 10 → **30**, unmatched and
     spurious 0.3 → **0.25**; frequency 70, level 7, spectrum 3.5, envelope 1.5
     and attack 0.9 unchanged. The floor is **6.32 median / 8.25 p90** under those gates; the 6.54 / 7.86 recorded first came from a run made minutes before the edit and is withdrawn.
+    _2026-12-29: spectrum 3.5 → **3.0** after the tail-window repair; the floor is
+    now **6.23 / 8.16** (validation Result 16)._
 
     **The transferable lesson, and the reason this is written out at length:** an
     estimator change justified by a *stability* measurement must be checked

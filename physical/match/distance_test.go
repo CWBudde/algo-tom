@@ -38,7 +38,7 @@ func TestWeightsAreReciprocalGates(t *testing.T) {
 		{"partial frequency", DefaultWeights().PartialFrequency, 70},
 		{"partial level", DefaultWeights().PartialLevel, 7},
 		{"partial decay", DefaultWeights().PartialDecay, 0.55},
-		{"spectral envelope", DefaultWeights().SpectralEnvelope, 3.5},
+		{"spectral envelope", DefaultWeights().SpectralEnvelope, 3.0},
 		{"envelope", DefaultWeights().Envelope, 1.5},
 		{"glide", DefaultWeights().Glide, 30},
 		{"attack balance", DefaultWeights().AttackBalance, 0.9},

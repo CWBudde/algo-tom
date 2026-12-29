@@ -42,7 +42,7 @@ here should be restated at length elsewhere — link to it instead.
 >   2026-08-01 and the gates in `DefaultWeights` are that measurement — partial
 >   decay 0.6 → 0.55, glide 10 → 30, unmatched and spurious 0.3 → 0.25, the rest
 >   unchanged. Read the comment on `DefaultWeights` for the four-column table; the
->   floor is now **6.32 median / 8.25 p90** (6.13 / 8.06 since the tail-window
+>   floor is now **6.32 median / 8.25 p90** (6.23 / 8.16 since the tail-window
 >   repair, Result 16), so **no total below it means anything**. It was first recorded here as 6.54 / 7.86, from a run made minutes
 >   before the gates were edited — right per term, wrong in the totals, which are a
 >   property of the weight set. The p90 moves _up_ under the tighter gates for the
@@ -1543,12 +1543,15 @@ The floor, re-measured with `cmd/measure-objective` on
 | Total under shipped weights, median |  6.324 | **6.126** |
 | Total under shipped weights, p90    |  8.251 | **8.056** |
 
-The other eight terms are identical to the last printed digit. The shipped gate
-is **still 3.5**: the tool proposes and a person applies, and nobody has yet.
+The other eight terms are identical to the last printed digit.
 
-**Totals recorded before this change are not comparable with totals after it**,
-and the weight fingerprint does not catch the difference, because the weights did
-not move. Re-score an archived report with `-rescore-report` before comparing it.
+**The gate moved from 3.5 to 3.0 later the same day**, after the runs of Result 18
+and separately from them. That is a heavier weight, so the floor rises again, to
+**6.230 median / 8.155 p90**, and that is the pair to read a total against now.
+
+**Totals recorded before either change are not comparable with totals after it.**
+The weight fingerprint catches the second and not the first, because repairing the
+window moved no weight. Re-score an archived report with `-rescore-report` before comparing it.
 
 ## Result 17 — the glide curve exists on the low-pitch set
 
@@ -1630,7 +1633,8 @@ not that the model cannot.
 
 ### 18b — what came out
 
-_Measured 2026-12-29_ under the 3.5 dB spectral-envelope gate. Lower is better.
+_Measured 2026-12-29_ under the 3.5 dB spectral-envelope gate, which has since
+moved to 3.0; re-score these reports before comparing them with newer ones. Lower is better.
 "Fitted" is the total on the fit's own takes; its searched rows use searched
 velocities, so compare them with each other and not across the arms.
 
