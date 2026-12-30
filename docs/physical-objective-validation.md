@@ -1979,6 +1979,31 @@ velocities up to a full strike, which is 3 m/s in this model.
 No rule changes a default. A new one changes the shipped sound and is a decision
 for a person.
 
+### 23b — the first run stopped at rule 1, and an amendment
+
+_Run 2026-12-30._ **Three of thirty drums matched**, so rule 1 gives no answer. The
+other 27 died too fast: at the lowest `DAMP` the knob has, their fundamental still
+fell 22 to 103 dB between the windows, where the recordings fall 18.9. The
+protocol caused that. It drew `D.TILT` from 0.3 to 2.7, `D.TILT` multiplies the
+same loss law as `DAMP`, and the three that matched all had 0.35 to 0.41.
+
+Those three bent by 1 to 4 ¢ at a full strike with `NLIN` at 2, the end of the
+knob, where the recordings bend by 13 to 45 ¢. So there may be a question before
+the one asked above.
+
+**Amended before the second run**, with everything not named here unchanged:
+
+- `D.TILT` is drawn uniformly from 0 to 0.5. The seeds and all other draws stay.
+- **Reach.** For each matched drum, the largest bend a full strike produces at
+  `NLIN` 2, 4, 8, 16, 32 and 64. Above 2 this scales the coefficients past what the
+  knob allows. It is reported for Result 17's early window and for one at
+  0.02–0.05 s, to tell a head that hardly bends from one that has finished bending
+  before the reading starts.
+- **Rule 4.** If fewer than half of the matched drums reach 44.8 ¢ at `NLIN` 2, the
+  model cannot produce the recorded curve with this knob, and rules 2 and 3 do not
+  apply. What is reported is how far short it falls, and whether any larger
+  coefficient closes the gap.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather

@@ -22,26 +22,31 @@ var (
 	errTooShort = errors.New("take ends before the late window does")
 )
 
-// glide is how far the fundamental fell between the two windows. Positive means
-// the pitch fell.
+// glide is how far the fundamental fell between the two windows, in pitch and in
+// level. Positive means that it fell.
 type glide struct {
 	EarlyHz, LateHz, Cents float64
+	FallDB                 float64
 }
 
 func readGlide(samples []float64, sampleRateHz float64) (glide, error) {
 	onset := onsetSample(samples)
 
-	early, err := frequencyIn(samples, sampleRateHz, onset, earlyWindow)
+	earlyHz, earlyDB, err := readWindow(samples, sampleRateHz, onset, earlyWindow)
 	if err != nil {
 		return glide{}, err
 	}
 
-	late, err := frequencyIn(samples, sampleRateHz, onset, lateWindow)
+	lateHz, lateDB, err := readWindow(samples, sampleRateHz, onset, lateWindow)
 	if err != nil {
 		return glide{}, err
 	}
 
-	return glide{EarlyHz: early, LateHz: late, Cents: 1200 * math.Log2(early/late)}, nil
+	return glide{
+		EarlyHz: earlyHz, LateHz: lateHz,
+		Cents:  1200 * math.Log2(earlyHz/lateHz),
+		FallDB: earlyDB - lateDB,
+	}, nil
 }
 
 // onsetFraction is where on the way to its peak a take counts as begun.
@@ -62,9 +67,9 @@ func onsetSample(samples []float64) int {
 	return 0
 }
 
-// frequencyIn is the least-squares slope of the smoothed baseband phase across
-// one window, as an absolute frequency.
-func frequencyIn(samples []float64, sampleRateHz float64, onset int, span window) (float64, error) {
+// readWindow is the least-squares slope of the smoothed baseband phase across one
+// window, as an absolute frequency, and the mean level across it in decibels.
+func readWindow(samples []float64, sampleRateHz float64, onset int, span window) (hz, levelDB float64, err error) {
 	const step = 48 // samples between phase readings, a millisecond at 48 kHz
 
 	from := onset + int(span.from*sampleRateHz)
@@ -72,7 +77,7 @@ func frequencyIn(samples []float64, sampleRateHz float64, onset int, span window
 	reach := int(4 * smoothingSeconds * sampleRateHz)
 
 	if to+reach > len(samples) {
-		return 0, errTooShort
+		return 0, 0, errTooShort
 	}
 
 	weights := make([]float64, 2*reach+1)
@@ -83,7 +88,7 @@ func frequencyIn(samples []float64, sampleRateHz float64, onset int, span window
 
 	var (
 		count, sumT, sumP, sumTT, sumTP float64
-		previous, unwrapped             float64
+		previous, unwrapped, sumDB      float64
 	)
 
 	for centre := from; centre <= to; centre += step {
@@ -106,6 +111,7 @@ func frequencyIn(samples []float64, sampleRateHz float64, onset int, span window
 		}
 
 		previous = phase
+		sumDB += 20 * math.Log10(math.Hypot(inPhase, quadrature))
 		seconds := float64(centre-from) / sampleRateHz
 		count++
 		sumT += seconds
@@ -116,5 +122,5 @@ func frequencyIn(samples []float64, sampleRateHz float64, onset int, span window
 
 	slope := (count*sumTP - sumT*sumP) / (count*sumTT - sumT*sumT)
 
-	return carrierHz + slope/(2*math.Pi), nil
+	return carrierHz + slope/(2*math.Pi), sumDB / count, nil
 }

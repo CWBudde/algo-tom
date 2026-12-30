@@ -41,6 +41,12 @@ func TestReadGlideFindsAKnownBend(t *testing.T) {
 	if math.Abs(got.Cents-want) > 1 {
 		t.Errorf("glide = %.2f cents, want %.2f", got.Cents, want)
 	}
+
+	// exp(-3t) between the window centres, 0.085 s and 0.5 s. The smoothing takes a
+	// little off the early level, where the tone is off the carrier.
+	if wantDB := 3 * 0.415 * 20 * math.Log10(math.E); math.Abs(got.FallDB-wantDB) > 0.2 {
+		t.Errorf("level fell %.2f dB, want %.2f", got.FallDB, wantDB)
+	}
 }
 
 // TestReadGlideReproducesResult17 pins the reader to the committed recordings.
@@ -68,6 +74,48 @@ func TestReadGlideReproducesResult17(t *testing.T) {
 
 		if math.Abs(got.Cents-cents) > 1 {
 			t.Errorf("v%02d glide = %.1f cents, Result 17 has %.1f", index+1, got.Cents, cents)
+		}
+	}
+}
+
+func TestVelocityForInterpolatesAndRefusesWhatIsOutOfReach(t *testing.T) {
+	curve := []strike{{velocity: 0.2, cents: 2}, {velocity: 0.6, cents: 10}, {velocity: 1, cents: 30}}
+
+	if got, ok := velocityFor(curve, 20); !ok || math.Abs(got-0.8) > 1e-12 {
+		t.Errorf("velocity for 20 cents = %v, %v, want 0.8", got, ok)
+	}
+
+	if got, ok := velocityFor(curve, 31); ok {
+		t.Errorf("31 cents answered with velocity %v, but a full strike bends by 30", got)
+	}
+}
+
+// TestClosestSettingFindsItsOwn lets a drum estimate itself, where the answer is
+// certain.
+func TestClosestSettingFindsItsOwn(t *testing.T) {
+	drum := matched{curves: make([][]strike, len(settings))}
+
+	for index, nonlinearity := range settings {
+		for step := 1; step <= velocitySteps; step++ {
+			velocity := float64(step) / velocitySteps
+			drum.curves[index] = append(drum.curves[index], strike{
+				velocity: velocity,
+				cents:    400 * nonlinearity * velocity * velocity,
+				crest:    2 + velocity,
+			})
+		}
+	}
+
+	glides := []float64{13, 20, 30, 44}
+
+	for index, nonlinearity := range settings {
+		crests, ok := crestsAt(drum.curves[index], glides)
+		if !ok {
+			t.Fatalf("setting %v cannot reach the glides", nonlinearity)
+		}
+
+		if got, ok := closestSetting(drum, glides, crests); !ok || got != nonlinearity {
+			t.Errorf("closest setting = %v, %v, want %v", got, ok, nonlinearity)
 		}
 	}
 }
