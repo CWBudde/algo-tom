@@ -61,12 +61,17 @@ everything after them:
 
 ### Open work (P10)
 
-**Corrected 2026-12-29: not everything left waits for a recording.** The three
-items below do, but the tension nonlinearity can be calibrated from the committed
-takes (objective-validation Result 17), N19's 630 Hz peak is mostly a stiffness
-choice in this repository's own model, and no fit has yet been scored on a take it
-was not fitted to. The tail window these fits were scored through was also a fifth
-of its declared length (Result 16), so archived totals need re-scoring first.
+**Corrected 2026-12-30.** N10, N14 and N19 wait for a recording. N22 waits for a
+decision or for a measured stick speed. N19's 630 Hz peak is mostly a stiffness
+choice in this repository's own model. The tail window the archived fits were
+scored through was a fifth of its declared length (objective-validation Result 16),
+so re-score them before comparing their totals.
+
+What was done since 2026-12-29, all of it in the same document: withheld takes
+(Result 18), fits to drums whose parameters are known (Result 19), and two ways of
+spending the search budget, neither of which helps (Results 20 and 21). Running
+several full searches and keeping the lowest total does. The tension nonlinearity
+could not be calibrated from the committed takes: that was N21.
 
 Reconciled 2026-08-06. The remaining work is measurement-bound: N10 needs
 repeated hits at one dynamic, N14 needs the single-head/two-head capture, and
@@ -652,7 +657,7 @@ measurement to re-scope it.
       the softest take to 45 ¢ on the hardest, near-monotone in file order
       (objective-validation Result 17). The shipped glide term still sees too
       little of that curve to identify `BERGER` inside a joint fit, so the last
-      sentence below stands; a calibration against the curve itself is open.
+      sentence below stands; the calibration against the curve itself is N21.
 
       **The Berger justification below is withdrawn for this set, 2026-08-01.**
       Objective-validation Result 11e: on `lp/hd` the glide is +18 ¢ median, all
@@ -1854,6 +1859,26 @@ than the item described. The number is kept because things point at it.
       total can now dominate one. Result 11e is the caution against reading much
       into it either way — on this set the whole glide measurement spans about one
       gate. No fit has been run under these weights.
+
+- [x] **N21: calibrate the tension nonlinearity against the measured glide.** _Done
+      2026-12-30; it cannot be done from these takes._ Evidence:
+      [`physical-objective-validation.md`](docs/physical-objective-validation.md)
+      Result 23.
+
+      Opened because Result 17 measured a clean glide curve, 13 ¢ on the softest
+      take to 45 ¢ on the hardest. Twenty-two random drums were matched to the
+      recording's pitch and decay and struck as hard as the model allows. None
+      reached 45 ¢ at `NLIN` 2, the end of the knob; the sixteen free of beating
+      have a median of 9 ¢. Result 17's reader is now committed as
+      `scripts/glide-curve`, with a test against its table. No default changed.
+
+- [ ] **N22: let a full strike bend the pitch as far as a real one does.** _Found by
+      N21, 2026-12-30._ Either the tension coefficients or the 3 m/s of a full strike
+      are too small. Raising either closes the gap (Result 23c), for half of the
+      drums at 16 times the coefficients of the knob's end, or at 4 times the speed
+      with `NLIN` at 1. The takes cannot say which, because nobody measured the stick. Both
+      change the shipped sound, so this is a labelled product decision, better made
+      with a measured stick speed.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one

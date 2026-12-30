@@ -1574,8 +1574,8 @@ The curve is close to monotone, from 13 ¢ on the softest take to 45 ¢ on the
 hardest. The late frequency stays within 238.7–240.1 Hz throughout, so it is the
 early frequency that moves, as tension modulation predicts.
 
-- The Berger coefficient **can** be calibrated from these recordings, against
-  this curve. No fit has done so.
+- ~~The Berger coefficient **can** be calibrated from these recordings, against
+  this curve.~~ Result 23 tried: the model cannot bend this far within its knobs.
 - It cannot be read off the archived joint fits, whose glide term saw the shipped
   column: three takes missing and one off by a factor of three.
 - The two windows here start later than the shipped 30 ms early probe, so the two
@@ -1925,6 +1925,120 @@ the search with the lowest total was also the lowest on the four withheld takes,
 6.710 on average against 8.330. `fit-physical` already works this way: by default it
 runs one restart per available core and keeps the best.
 
+## Result 23 — what the glide says about the tension nonlinearity
+
+Result 17 says the Berger coefficient can be calibrated against its glide curve.
+This checks that claim before anyone uses it. (Result 22 is the known-tension
+study, which was still running when this was written.)
+
+### 23a — the glide protocol
+
+_Written 2026-12-30, before any render was scored._
+
+**The problem.** The curve is sixteen glides. The model answers it with one `NLIN`
+and sixteen strike velocities, and nobody measured the velocities. A soft strike
+on a strongly nonlinear head and a hard strike on a weakly nonlinear one may bend
+alike, in which case the recordings fix the product and not `NLIN`.
+
+**The reading.** `scripts/glide-curve` repeats Result 17's measurement, whose code
+was never committed. A test holds it to that table within 1 ¢ per take.
+
+**The drums.** Thirty drums drawn as Result 19's `random-N`, seeds 101 to 130, at
+8" × 8" and the draft tier. Each then gets the two things the recordings do fix,
+at `NLIN` 0: `B.TUNE` so that its fundamental reads the takes' mean late
+frequency, searched between 1000 and 2000 N/m so that it is the (0,1) mode that
+lands there, and `DAMP` so that the fundamental falls between the two windows by
+the takes' mean amount. A drum counts as matched within 0.5 Hz and 1 dB. The
+others are dropped and counted.
+
+**The renders.** Every matched drum at `NLIN` 0.25, 0.5, 1 and 2, each at twelve
+velocities up to a full strike, which is 3 m/s in this model.
+
+1. **Product or value.** For a 30 ¢ glide, compare `NLIN` × velocity² across the
+   four settings. A median largest-to-smallest ratio below 1.2 means the glide
+   fixes the product only.
+2. **Can the attack supply the velocity?** Crest factor over the first 50 ms
+   follows the take order (ρ = +0.91) and ignores gain. With velocities chosen to
+   give the right glides, each setting predicts sixteen crest factors, and the one
+   closest to the measured ones is the estimate. _Control:_ let every matched drum
+   play the recording at `NLIN` 0.5 and at 1, and estimate it from the other drums,
+   as the real drum would have to be.
+3. **The bound.** The smallest `NLIN` at which a full strike still bends by the
+   44.5 ¢ of the hardest take.
+
+**Rules.**
+
+1. Fewer than ten matched drums: no answer.
+2. The control lands within a factor of 1.5 of the truth in at least 80 % of its
+   cases, and the recorded crest factors lie inside the range the drums produce:
+   `NLIN` is reported as a value with its spread over the drums.
+3. Otherwise `NLIN` **cannot be determined** from these recordings. What is
+   reported is the bound, and whether the shipped setting of 1 respects it. The
+   bound assumes that nobody struck harder than the model's full strike.
+
+No rule changes a default. A new one changes the shipped sound and is a decision
+for a person.
+
+### 23b — the first run stopped at rule 1, and an amendment
+
+_Run 2026-12-30._ **Three of thirty drums matched**, so rule 1 gives no answer. The
+other 27 died too fast: at the lowest `DAMP` the knob has, their fundamental still
+fell 22 to 103 dB between the windows, where the recordings fall 18.9. The
+protocol caused that. It drew `D.TILT` from 0.3 to 2.7, `D.TILT` multiplies the
+same loss law as `DAMP`, and the three that matched all had 0.35 to 0.41.
+
+Those three bent by 1 to 4 ¢ at a full strike with `NLIN` at 2, the end of the
+knob, where the recordings bend by 13 to 45 ¢. So there may be a question before
+the one asked above.
+
+**Amended before the second run**, with everything not named here unchanged:
+
+- `D.TILT` is drawn uniformly from 0 to 0.5. The seeds and all other draws stay.
+- **Reach.** For each matched drum, the largest bend a full strike produces at
+  `NLIN` 2, 4, 8, 16, 32 and 64. Above 2 this scales the coefficients past what the
+  knob allows. It is reported for Result 17's early window and for one at
+  0.02–0.05 s, to tell a head that hardly bends from one that has finished bending
+  before the reading starts.
+- **Rule 4.** If fewer than half of the matched drums reach 44.8 ¢ at `NLIN` 2, the
+  model cannot produce the recorded curve with this knob, and rules 2 and 3 do not
+  apply. What is reported is how far short it falls, and whether any larger
+  coefficient closes the gap.
+
+### 23c — what came out
+
+_Run 2026-12-30_, `go run ./scripts/glide-curve -study reference/tt08x08/lp/hd/v*.wav`.
+Twenty-two of thirty drums matched. **Rule 4 applies: at `NLIN` 2, the end of the
+knob, none of them bends by the 44.8 ¢ of the hardest take at a full strike.** So
+these recordings give no value for `NLIN`, and rules 2 and 3 do not apply.
+
+Sixteen of the 22 are the ones to read. The other six bend by 4 to 63 ¢ with the
+nonlinearity off, which is beating between neighbouring modes. That split was made
+after seeing the result, and it does not change which rule applies.
+
+| Full strike                   | Median bend | Largest | Reach 44.8 ¢ |
+| ----------------------------- | ----------: | ------: | -----------: |
+| 3 m/s, `NLIN` 1 (as shipped)  |       6.4 ¢ |    18.0 |      0 of 16 |
+| 3 m/s, `NLIN` 2 (end of knob) |       9.1 ¢ |    21.7 |      0 of 16 |
+| 3 m/s, as if `NLIN` were 8    |      19.1 ¢ |    39.1 |      0 of 16 |
+| 3 m/s, as if `NLIN` were 32   |      55.9 ¢ |    92.9 |      9 of 16 |
+| 6 m/s, `NLIN` 1               |      20.9 ¢ |    83.9 |      1 of 16 |
+| 9 m/s, `NLIN` 1               |      35.2 ¢ |    48.9 |      1 of 16 |
+| 12 m/s, `NLIN` 1              |      50.7 ¢ |   100.4 |      8 of 16 |
+
+- **Coefficient and strike speed both close the gap, and the recordings cannot say
+  which is right.** The 3 m/s of a full strike is a constant of the model, not a
+  measurement of this drummer. A measured stick speed would decide it.
+- The bend is not hidden before the reading starts. Between 0.02 and 0.05 s the
+  same 16 drums bend by a median of 9.3 ¢ at `NLIN` 2.
+- The 16-take fit of N5 has the same gap. Rendered at its own velocities, it bends
+  by less than 1 ¢ on every take.
+- _Cross-check._ On four of the drums at `NLIN` 2 the shipped glide estimator, which
+  starts earlier, also stays below 21 ¢.
+
+The attack does not help with the velocity either. In the control, crest factors
+found the right setting in 4 of 11 cases, and the recorded ones run from 2.77 to
+5.96 where the drums give 3.15 to 3.71.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -1996,3 +2110,8 @@ runs one restart per available core and keeps the best.
     searches nor racing them cures it. Running several full searches and keeping the
     lowest total does help, and on six known drums that was also the best one on
     withheld takes.
+13. **The model bends too little to be compared with the recorded glide** (Result
+    23). Matched to the drum's pitch and decay, it reaches a median of 9 ¢ at the
+    end of the `NLIN` knob where the hardest take bends by 45. Read no `NLIN` off a
+    fit to these takes. Whether the coefficient or the speed of a full strike is
+    too small needs a measured stick speed.
