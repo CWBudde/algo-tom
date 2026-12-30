@@ -1,8 +1,8 @@
 // Command glide-curve reads how far the fundamental of each take falls after the
 // strike, and with -study asks what that says about the tension nonlinearity. It
-// is the measurement of docs/physical-objective-validation.md, Results 17 and 23.
+// is the measurement of docs/physical-objective-validation.md, Results 17, 23 and 24.
 //
-//	go run ./scripts/glide-curve [-study] reference/tt08x08/lp/hd/v*.wav
+//	go run ./scripts/glide-curve [-study] [-strikes ABCD [-listen DIR]] reference/tt08x08/lp/hd/v*.wav
 package main
 
 import (
@@ -19,15 +19,18 @@ import (
 func main() {
 	study := flag.Bool("study", false, "run the study of Result 23 on the takes given")
 
+	strikes := flag.String("strikes", "", "run these parts of the study of Result 24 on the takes given, such as ABCD")
+	listen := flag.String("listen", "", "with -strikes, write listening examples to this directory")
+
 	flag.Parse()
 
-	if err := run(flag.Args(), *study); err != nil {
+	if err := run(flag.Args(), *study, *strikes, *listen); err != nil {
 		fmt.Fprintf(os.Stderr, "glide-curve: %v\n", err)
 		os.Exit(1)
 	}
 }
 
-func run(paths []string, study bool) error {
+func run(paths []string, study bool, strikes, listen string) error {
 	var glides, crests, lates, falls []float64
 
 	for _, path := range paths {
@@ -55,11 +58,17 @@ func run(paths []string, study bool) error {
 		falls = append(falls, read.FallDB)
 	}
 
-	if !study || len(paths) == 0 {
+	if len(paths) == 0 {
 		return nil
 	}
 
-	report(glides, crests, mean(lates), mean(falls))
+	if study {
+		report(glides, crests, mean(lates), mean(falls))
+	}
+
+	if strikes != "" {
+		return reportStrikes(strikes, mean(lates), mean(falls), slices.Max(glides), listen)
+	}
 
 	return nil
 }

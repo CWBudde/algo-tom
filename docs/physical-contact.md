@@ -159,6 +159,14 @@ scaling assumes a rigid target. Realized: 7.57 ms at HARD 0 against 7.39 ms at
 HARD 1, where the prescribed law spans 8.93 to 4.47 ms. The measured factor of
 two is not reachable through tip stiffness in this regime.
 
+> **Corrected 2026-12-30.** Do not rely on the 4–6 g below. The table does not come
+> out of the current model: `MeasureStrike` on `DefaultPhysicalDrum` with the
+> Hertzian contact gives ratios of 0.90, 0.89 and 0.89 for 4, 6 and 15 g between 0.6
+> and 3 m/s. A loud stroke is also not 3 m/s: professionals play forte at 4 to
+> 12 m/s, and Wagner's force grows 33-fold from piano to forte, not three- to
+> fourfold. Against measured impulses about 10 g fits best, and 15 g is too heavy
+> ([objective validation](physical-objective-validation.md), Result 24).
+
 **The mallet mass stops being free.** Under the prescribed model, mass sets only
 the impulse — that is, the loudness — so 15 g was never answerable to anything.
 Under the Hertzian model it sets the contact time, and therefore the excitation

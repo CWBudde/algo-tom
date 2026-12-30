@@ -480,6 +480,12 @@ monotonicity and that the coupling steepens the slope — not a fitted match.
 **The tension coefficients are fitting constants, not physical values, and the
 refit is now a curve rather than a scalar.**
 
+> **Added 2026-12-30.** Fitted, but at the physical value: Berger's formula for a
+> 12" PET head gives 9.07e6 N/m³ against the 9.6e6 shipped, and 6.48e6 against 6.4e6
+> on the resonant head. The formula divides by the head's area and
+> `tomparams.Config` does not, so the value is right at 12" only
+> ([objective validation](physical-objective-validation.md), Result 24).
+
 On the isolated P4 fixture the loud glide moved from **102.8 to 104.9 cents**
 when the coupling channels were added, and the test still passes inside its
 \[60,140\] window. That is a much smaller move than the ratio
