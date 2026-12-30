@@ -1171,6 +1171,21 @@ func contrastRange(numerator, denominator []StepSample) (low, high float64, step
 	return low, high, steps
 }
 
+// stepsAbove counts the steps at which the denominator's curvature exceeds the
+// numerator's by symmetryContrast. It takes them in contrastRange's order.
+func stepsAbove(numerator, denominator []StepSample) int {
+	count := 0
+
+	for index := range numerator {
+		low, _, steps := contrastRange(numerator[index:index+1], denominator[index:index+1])
+		if steps == 1 && low >= symmetryContrast {
+			count++
+		}
+	}
+
+	return count
+}
+
 // againstFloor reads a direction predicted to be soft rather than flat, against
 // the floor an exactly flat direction reaches at the same steps.
 //
@@ -1178,6 +1193,11 @@ func contrastRange(numerator, denominator []StepSample) (low, high float64, step
 // all. The common angle rotation is an exact symmetry of the model, so whatever
 // it returns is what this tool reports for zero — and a direction is flat only if
 // it is down at that level.
+//
+// At that level at most steps, not at one. The floor is rounding, so it grows as
+// one over the step squared, and at the smallest step it can reach a curvature that
+// is real: 6.8 against a floor of 0.07, where the next steps stood 700 to 2e6 times
+// above it. A flat direction is at the floor at every step.
 func againstFloor(samples, floor []StepSample, subject, flatMeans, caveat string) string {
 	low, high, steps := contrastRange(floor, samples)
 	if steps == 0 {
@@ -1186,7 +1206,7 @@ func againstFloor(samples, floor []StepSample, subject, flatMeans, caveat string
 
 	// contrastRange(floor, samples) is |samples| / |floor|, so a large number is
 	// far above the floor, which is what "not flat" means here.
-	if low < symmetryContrast {
+	if 2*stepsAbove(floor, samples) < steps {
 		return fmt.Sprintf(
 			"REFUTED: %s comes within %.3g of the floor an exact symmetry reaches (over %d steps) — %s",
 			subject, low, steps, flatMeans,
