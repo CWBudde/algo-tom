@@ -1882,6 +1882,49 @@ Drawing six drums at a time from the old curves, rule 1 fires 77 times in 100. W
 their mean gain subtracted it still fires 18 times in 100, so a pass is good
 evidence and not proof.
 
+### 21b — what came out
+
+_Run 2026-12-30. Totals on the fitted takes; the race column is the search that led
+after 3 iterations, read at 12._
+
+| Drum        | Right answer | Three searches of 20  |  Mean |  Race |   Gain |
+| ----------- | -----------: | --------------------- | ----: | ----: | -----: |
+| `random-2`  |        4.936 | 8.336 / 6.205 / 8.251 | 7.597 | 6.406 | +1.191 |
+| `random-6`  |        5.310 | 6.765 / 5.993 / 7.734 | 6.830 | 7.935 | −1.105 |
+| `random-12` |        2.217 | 6.090 / 6.987 / 8.286 | 7.121 | 7.199 | −0.078 |
+| `random-13` |        1.656 | 2.584 / 9.131 / 8.922 | 6.879 | 9.078 | −2.199 |
+| `random-14` |        4.004 | 6.084 / 9.050 / 8.287 | 7.807 | 9.211 | −1.403 |
+| `random-15` |        5.709 | 6.694 / 6.493 / 8.094 | 7.093 | 6.848 | +0.246 |
+
+**Rule 2 applies: the idea is dropped.** The mean gain is −0.558, with a gain on two
+drums of six.
+
+**Three iterations are too early to pick a winner.** The leader at that point ended
+best on two drums of six, which is what drawing one of three blindly gives. On
+`random-13` the search that ended at 2.584 stood at 11.548, behind one at 10.783
+that never got below 8.922. That the stuck searches show early (Result 20b) was a
+property of _drawn_.
+
+**Other settings are not evidence either way.** With the same 738 candidates, heats
+of 2 and 4 iterations score 6.383 and 6.576 on these drums, against 7.780 for the 3
+that was tested and 7.221 for one long search. Neighbouring settings that differ by
+1.4 show how much six drums leave to chance. Adopting one of them now would repeat
+the choice that failed here.
+
+**Splitting evenly changes little as well.** One search of 20 scores 7.221, two of 9
+score 6.982 and three of 6 score 7.011.
+
+**The batter tension separates the searches here too.** Twelve of eighteen came
+within 0.1 of the true value and six did not. On all four drums with a miss, every
+search that missed ended behind every one that found it. The reverse does not hold:
+two searches on `random-2` ended above 8.2 with the right tension.
+
+**What did help is keeping the best of several full searches.** The best of three
+averages 5.575 against 7.221 for one, at three times the candidates. On every drum
+the search with the lowest total was also the lowest on the four withheld takes,
+6.710 on average against 8.330. `fit-physical` already works this way: by default it
+runs one restart per available core and keeps the best.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -1947,6 +1990,8 @@ evidence and not proof.
     points above the right answer on average, and three seeds agree on the true
     value of one to two parameters in fourteen. Do not read a drum's tension,
     hardness or nonlinearity off a single fit, however low its total.
-12. **A fit that ends high has probably settled on a wrong batter tension** (Result
-    20b), and fourteen more iterations took off at most 1.4 points. Splitting the budget evenly into
-    short searches is no general cure: it helped one known drum and hurt the other.
+12. **A search that ends well behind the others has often settled on a wrong batter
+    tension** (Results 20b and 21b). In the ten searches that did, the last fourteen
+    iterations took off at most 1.8 points. Neither splitting the budget into short searches nor racing them
+    cures it. Running several full searches and keeping the lowest total does help,
+    and on six known drums that was also the best one on withheld takes.
