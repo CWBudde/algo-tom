@@ -1306,6 +1306,13 @@ measurement to re-scope it.
       No configuration field, RNG or render change lands before a real capture
       passes those gates; if it fails them, N10 closes with no model change.
 
+      **First evidence 2026-12-31, against it (objective-validation Result 25).**
+      Thirty machine hits on a 12" tom: each mode varies by a median of 0.20 cents
+      on its own, against the 1 cent asked for, and all of them together by 2.1.
+      One strength and one microphone, so the gates above are not met either way.
+      Recommended: do not build it. If repeated hits should differ, vary the
+      strike's strength and place.
+
       **Do not record against a build older than 2026-12-29.** Until then the
       tool's bootstrap interval had zero width at 4, 8 and 16 modes, its SD read
       11–16 % low, a spaced pair was accepted, and one channel misreading its base
