@@ -113,6 +113,10 @@ is worth stating plainly: the committed digests and
 `testdata/physical-reference-v2.json` are amd64 facts, and the audio the browser
 makes is not bit-identical to them.**
 
+**The fixture is generated under `-tags purego`, and that is not optional.**
+algo-fft picks its kernels by CPU, so without the tag two amd64 machines disagree
+in the last digits and CI passes or fails by which runner it lands on.
+
 ## The knob mapping (`tomparams/`)
 
 `tomparams.Config` is **the only correct spelling** of the normalized-knob → SI

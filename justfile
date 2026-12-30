@@ -103,8 +103,12 @@ check-tomparams: gen-tomparams
     git diff --exit-code web/src/model/tomParams.generated.ts
 
 # Regenerate the deterministic physical-model calibration metrics
+#
+# `purego` because algo-fft otherwise picks its kernels by CPU, and two amd64
+# machines then disagree in the last digits. amd64 only: an arm64 host fuses
+# multiply-adds, so take the values from the diff CI prints.
 gen-physical-reference:
-    go run ./cmd/analyze-physical -suite -o testdata/physical-reference-v2.json
+    go run -tags purego ./cmd/analyze-physical -suite -o testdata/physical-reference-v2.json
 
 # Fail if the physical-model calibration metrics are stale.
 #
