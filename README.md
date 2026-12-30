@@ -42,7 +42,6 @@ The demo needs [bun](https://bun.sh); the offline tools need only Go 1.25.
 | `physical/analysis/` | Offline report and suite generation; backs the committed calibration fixture                                                                                    |
 | `physical/series/`   | Rank correlation over take series                                                                                                                               |
 | `tomparams/`         | The normalized-knob → SI mapping. The **only** correct spelling of it — algo-drum imports this rather than keeping its own                                      |
-| `wavio/`             | Mono 16-bit PCM WAV export                                                                                                                                      |
 
 | Command                 |                                                                                                 |
 | ----------------------- | ----------------------------------------------------------------------------------------------- |

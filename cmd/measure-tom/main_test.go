@@ -12,8 +12,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/cwbudde/algo-dsp/dsp/signal"
 	"github.com/cwbudde/algo-tom/physical/match"
-	"github.com/cwbudde/algo-tom/wavio"
+	"github.com/cwbudde/wav"
 )
 
 // matchDefaults is the option set every run starts from, named here so the
@@ -75,6 +76,30 @@ func dither(samples []float64, noiseDB float64) {
 	}
 }
 
+// writeNormalizedWAV writes a mono 16-bit file scaled to a peak of 0.9, as the
+// recordings it stands in for are normalized.
+func writeNormalizedWAV(t *testing.T, path string, samples []float64, sampleRate int) {
+	t.Helper()
+
+	normalized, err := signal.Normalize(samples, 0.9)
+	if err != nil {
+		t.Fatalf("normalize %s: %v", path, err)
+	}
+
+	file, err := os.Create(path)
+	if err != nil {
+		t.Fatalf("create %s: %v", path, err)
+	}
+
+	if err := wav.EncodeSamples(file, normalized, sampleRate, 16, 1, 1); err != nil {
+		t.Fatalf("write %s: %v", path, err)
+	}
+
+	if err := file.Close(); err != nil {
+		t.Fatalf("close %s: %v", path, err)
+	}
+}
+
 func syntheticHit(t *testing.T, dir, name string, frequencies, t60s, amplitudes []float64) string {
 	t.Helper()
 
@@ -100,18 +125,7 @@ func syntheticHit(t *testing.T, dir, name string, frequencies, t60s, amplitudes 
 
 	path := filepath.Join(dir, name)
 
-	file, err := os.Create(path)
-	if err != nil {
-		t.Fatalf("create %s: %v", path, err)
-	}
-
-	if _, err := wavio.WriteMonoPCM16(file, samples, sampleRate); err != nil {
-		t.Fatalf("write %s: %v", path, err)
-	}
-
-	if err := file.Close(); err != nil {
-		t.Fatalf("close %s: %v", path, err)
-	}
+	writeNormalizedWAV(t, path, samples, sampleRate)
 
 	return path
 }
@@ -292,8 +306,7 @@ func TestRunReportsRepeatabilityAcrossTakes(t *testing.T) {
 	}
 }
 
-// Clipping cannot be produced through wavio, which peak-normalizes every
-// export, so the guard is checked on the function that raises it. It matters
+// Clipping cannot be produced through writeNormalizedWAV, so the guard is checked on the function that raises it. It matters
 // because a clipped attack puts energy at every frequency and the partial table
 // above it would be fiction.
 func TestHealthWarningsFlagClippingAndANoisyFloor(t *testing.T) {
@@ -336,18 +349,7 @@ func TestTruncatedTakeWarns(t *testing.T) {
 		samples[index] = math.Copysign(1, math.Sin(2*math.Pi*150*float64(index)/sampleRate))
 	}
 
-	file, err := os.Create(path)
-	if err != nil {
-		t.Fatalf("create: %v", err)
-	}
-
-	if _, err := wavio.WriteMonoPCM16(file, samples, sampleRate); err != nil {
-		t.Fatalf("write: %v", err)
-	}
-
-	if err := file.Close(); err != nil {
-		t.Fatalf("close: %v", err)
-	}
+	writeNormalizedWAV(t, path, samples, sampleRate)
 
 	var stdout, stderr bytes.Buffer
 
@@ -505,7 +507,7 @@ func TestCrestFactorIsMeasuredAndGainInvariant(t *testing.T) {
 		t.Fatalf("crest factor = %.3f, want a reading", first)
 	}
 
-	// wavio peak-normalizes on export, so the two files differ only in
+	// The files are written peak-normalized, so the two differ only in
 	// quantization noise; a gain-dependent statistic would still have to agree
 	// here, but one that failed to would be broken beyond doubt.
 	if math.Abs(first-second) > 0.05*first {

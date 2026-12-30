@@ -36,8 +36,6 @@ func TestRenderProducesFiniteAudio(t *testing.T) {
 	}
 }
 
-// The WAV encoder itself moved to internal/wavio, which owns its round-trip and
-// rejection tests. What is still this command's own is the render.
 func TestRenderRejectsInvalidOptions(t *testing.T) {
 	t.Parallel()
 
