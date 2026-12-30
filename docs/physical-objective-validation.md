@@ -1992,6 +1992,7 @@ runs one restart per available core and keeps the best.
     hardness or nonlinearity off a single fit, however low its total.
 12. **A search that ends well behind the others has often settled on a wrong batter
     tension** (Results 20b and 21b). In the ten searches that did, the last fourteen
-    iterations took off at most 1.8 points. Neither splitting the budget into short searches nor racing them
-    cures it. Running several full searches and keeping the lowest total does help,
-    and on six known drums that was also the best one on withheld takes.
+    iterations took off at most 1.8 points. Neither splitting the budget into short
+    searches nor racing them cures it. Running several full searches and keeping the
+    lowest total does help, and on six known drums that was also the best one on
+    withheld takes.
