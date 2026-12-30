@@ -12,11 +12,17 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/cwbudde/algo-dsp/dsp/signal"
+	stats "github.com/cwbudde/algo-dsp/stats/time"
 	"github.com/cwbudde/algo-tom/physical"
-	"github.com/cwbudde/algo-tom/wavio"
+	"github.com/cwbudde/wav"
 )
 
 const maxRenderDuration = 30 * time.Second
+
+// exportPeak is the peak the file is scaled to, because it exists to be listened
+// to. The level it had is printed instead.
+const exportPeak = 0.9
 
 var errInvalidRenderOption = errors.New("invalid physical render option")
 
@@ -48,6 +54,12 @@ func main() {
 		os.Exit(1)
 	}
 
+	normalized, err := signal.Normalize(samples, exportPeak)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "render-physical: %v\n", err)
+		os.Exit(1)
+	}
+
 	// renders/ is gitignored, so a fresh clone has no such directory; create it
 	// rather than failing on a path the default flag chose.
 	if directory := filepath.Dir(*outputPath); directory != "" && directory != "." {
@@ -63,7 +75,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	peak, encodeErr := wavio.WriteMonoPCM16(output, samples, int(config.SampleRateHz))
+	encodeErr := wav.EncodeSamples(output, normalized, int(config.SampleRateHz), 16, 1, 1)
 	closeErr := output.Close()
 
 	if encodeErr != nil {
@@ -82,7 +94,7 @@ func main() {
 		duration.Seconds(),
 		int(config.SampleRateHz),
 		config.Quality.ModeLimit(),
-		peak,
+		stats.Peak(samples),
 	)
 }
 

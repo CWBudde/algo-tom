@@ -7,14 +7,22 @@ import (
 	"os"
 	"time"
 
+	"github.com/cwbudde/algo-dsp/dsp/signal"
+	stats "github.com/cwbudde/algo-dsp/stats/time"
 	"github.com/cwbudde/algo-tom/physical"
-	"github.com/cwbudde/algo-tom/wavio"
+	"github.com/cwbudde/wav"
 )
 
 // maxExportDuration bounds -wav-duration. The fit itself renders 1.2 s, which is
 // enough to measure and too short to judge a tail by ear, so the export is
 // deliberately allowed to be much longer than the thing it exports.
 const maxExportDuration = 30 * time.Second
+
+// exportPeak is the peak every export is scaled to. A fitted bank at a fitted
+// velocity is nowhere near full scale, and it is compared by ear with a
+// reference that is itself normalized. The file is therefore useless for
+// measuring level, which is why exportCandidate returns the source peak.
+const exportPeak = 0.9
 
 var errInvalidExport = errors.New("invalid WAV export option")
 
@@ -48,6 +56,11 @@ func exportCandidate(
 		return 0, err
 	}
 
+	normalized, err := signal.Normalize(samples, exportPeak)
+	if err != nil {
+		return 0, err
+	}
+
 	if err := ensureDir(path); err != nil {
 		return 0, fmt.Errorf("create %s: %w", path, err)
 	}
@@ -57,8 +70,7 @@ func exportCandidate(
 		return 0, fmt.Errorf("create %s: %w", path, err)
 	}
 
-	peak, encodeErr := wavio.WriteMonoPCM16(output, samples, int(candidate.Config.SampleRateHz))
-
+	encodeErr := wav.EncodeSamples(output, normalized, int(candidate.Config.SampleRateHz), 16, 1, 1)
 	closeErr := output.Close()
 
 	if encodeErr != nil {
@@ -69,7 +81,7 @@ func exportCandidate(
 		return 0, fmt.Errorf("close %s: %w", path, closeErr)
 	}
 
-	return peak, nil
+	return stats.Peak(samples), nil
 }
 
 func renderConfig(

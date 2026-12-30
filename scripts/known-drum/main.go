@@ -17,9 +17,10 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/cwbudde/algo-dsp/dsp/signal"
 	"github.com/cwbudde/algo-tom/physical"
 	"github.com/cwbudde/algo-tom/tomparams"
-	"github.com/cwbudde/algo-tom/wavio"
+	"github.com/cwbudde/wav"
 )
 
 const (
@@ -32,6 +33,8 @@ const (
 	// tt08x08/lp/hd end between -84 and -99 dB. A noiseless target would be
 	// scored on how the model falls into silence, which no recording does.
 	noiseDB = -90
+
+	peakLevel = 0.9
 )
 
 var errUsage = errors.New("usage: known-drum <fitted|drawn> <output directory>")
@@ -133,12 +136,19 @@ func write(path string, config physical.PhysicalDrum, take int) error {
 		samples[index] += level * noise.NormFloat64()
 	}
 
+	normalized, err := signal.Normalize(samples, peakLevel)
+	if err != nil {
+		return err
+	}
+
 	output, err := os.Create(path)
 	if err != nil {
 		return err
 	}
 
-	_, writeErr := wavio.WriteMonoPCM24(output, samples, sampleRateHz)
+	// 24 bits, because these files are measured: 16-bit rounding removes most of
+	// a decaying tail.
+	writeErr := wav.EncodeSamples(output, normalized, sampleRateHz, 24, 1, 1)
 
 	return errors.Join(writeErr, output.Close())
 }
