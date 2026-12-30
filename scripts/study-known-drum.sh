@@ -7,6 +7,9 @@
 # <fitter> is the binary scripts/study-withheld.sh left behind, so that both
 # studies are searched and scored by the same objective. One single-threaded
 # search per drum and seed runs at low priority; finished ones are skipped.
+#
+# DRUMS names the drums, "fitted drawn" unless set; Result 21 uses random-1 to
+# random-6. All of one call's searches run at once.
 set -euo pipefail
 
 usage="usage: study-known-drum.sh <fitter> <seed>..."
@@ -16,6 +19,7 @@ shift
 
 cd "$(dirname "$0")/.."
 out="fits/study-known-drum"
+read -ra drums <<<"${DRUMS:-fitted drawn}"
 
 takes() {
 	for take in 02 04 06 07 08 09 10 12; do printf -- '-reference\n%s/v%s.wav\n' "$1" "$take"; done
@@ -40,7 +44,7 @@ fit() {
 }
 
 jobs=()
-for drum in fitted drawn; do
+for drum in "${drums[@]}"; do
 	go run ./scripts/known-drum "$drum" "$out/$drum"
 
 	# What the right answer scores, which noise keeps from being zero.

@@ -1,6 +1,7 @@
 // Command split-budget reads finished fit-physical checkpoints and compares one
 // search run to its end with several shorter ones of the same total cost, best
-// kept. It is the evaluation of docs/physical-objective-validation.md, Result 20.
+// kept, and with a race between three. It is the evaluation of Results 20 and 21
+// in docs/physical-objective-validation.md.
 //
 //	go run ./scripts/split-budget <checkpoint>...
 //
@@ -10,6 +11,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -29,6 +31,14 @@ var errInput = errors.New("invalid input")
 // splits are the ways of spending the budget. Each costs at most the 764
 // candidates of the first.
 var splits = []struct{ searches, iterations int }{{1, 20}, {2, 9}, {3, 6}, {4, 4}, {5, 3}}
+
+// The race of Result 21: three searches, of which only the one leading after
+// raceHeat iterations goes on, to raceEnd. That is 738 candidates.
+const (
+	raceSearches = 3
+	raceHeat     = 3
+	raceEnd      = 12
+)
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -53,7 +63,7 @@ func run(paths []string) error {
 
 	for _, split := range splits {
 		if len(curves) < split.searches {
-			return fmt.Errorf("%w: %d checkpoints, need %d", errInput, len(curves), split.searches)
+			continue // not enough searches to pick from
 		}
 
 		totals := make([]float64, 0, len(curves))
@@ -66,7 +76,33 @@ func run(paths []string) error {
 			expectedBest(totals, split.searches))
 	}
 
+	if len(curves) >= raceSearches {
+		fmt.Printf("%8s %10s %10d %8.3f\n", "race", fmt.Sprintf("%d to %d", raceHeat, raceEnd),
+			raceSearches*(startCost+iterationCost*raceHeat)+iterationCost*(raceEnd-raceHeat),
+			expectedRace(curves))
+	}
+
 	return nil
+}
+
+// expectedRace is the mean total of the race over every way of picking its
+// entrants.
+func expectedRace(curves [][]float64) float64 {
+	ranked := slices.Clone(curves)
+	slices.SortStableFunc(ranked, func(left, right []float64) int {
+		return cmp.Compare(left[raceHeat-1], right[raceHeat-1])
+	})
+
+	sum, ways := 0.0, 0.0
+
+	for index, curve := range ranked {
+		// The races this one leads are those whose other entrants rank below it.
+		races := binomial(len(ranked)-index-1, raceSearches-1)
+		sum += races * curve[raceEnd-1]
+		ways += races
+	}
+
+	return sum / ways
 }
 
 // convergence is the best total after each iteration of a one-restart search.

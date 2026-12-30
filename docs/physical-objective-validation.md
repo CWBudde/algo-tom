@@ -1795,6 +1795,83 @@ What will be concluded, decided in advance, from the six new seeds:
 3. **Anything else:** the split makes no difference this study can show.
 4. The splits into 2, 4 and 5 searches are reported but decide nothing.
 
+### 20b — what came out
+
+_Run 2026-12-30. Totals of the search's own curve on the fitted takes, seeds 14 to 19._
+
+| Searches × iterations | Candidates | _fitted_ | _drawn_ |
+| --------------------- | ---------: | -------: | ------: |
+| 1 × 20                |        764 |    9.002 |   5.897 |
+| 2 × 9                 |        714 |    9.082 |   4.609 |
+| 3 × 6                 |        738 |    9.859 |   3.909 |
+| 4 × 4                 |        688 |   11.724 |   5.690 |
+| 5 × 3                 |        675 |   13.557 |   5.841 |
+
+**Rule 3 applies: no difference this study can show.** Three short searches are
+1.988 lower on _drawn_ and 0.857 higher on _fitted_. The guess of Result 19b, that
+more seeds use the renders better, does not hold in general.
+
+**What separates the seeds is the batter tension.** The ends are 2.034, 3.043 and
+2.444 on _drawn_ where the tension came out at 0.81 to 0.87 against a true 0.865,
+and 9.173, 9.356 and 9.329 where it came out at 0.50 or 0.51. On _fitted_ five seeds
+found it (0.30 to 0.33 against 0.299) and ended between 7.275 and 9.235; the sixth
+settled at 0.61 and ended at 12.848. The four searches with a wrong tension are the
+three worst on one drum and the worst on the other. Their last fourteen iterations took off 1.0 to 1.4 points.
+
+**It shows early.** After six iterations the three good searches on _drawn_ stood
+at 3.3 to 4.2 and the three stuck ones at 10.2 to 10.8.
+
+### 20c — starting from the partial frequencies does not help
+
+`-seeded-restarts` starts a search where the modal frequencies fit the recording's
+partials, which should settle the tension. An exploratory check on random drums,
+without any search, says it does not. The code was not kept.
+
+- **The frequencies it compares with are not the drum's.** They are those of each
+  head alone. The air between the heads moves the lowest axisymmetric modes. With
+  the coupled frequencies the error at the true parameters fell from 23 and 10 cents
+  to 0.7 and 1.8 on two of 24 drums.
+- **On the others, many partials are not modes.** On four drums looked at closely,
+  up to about half were peaks of the attack noise, 100 cents and more from any mode.
+  With the attack layer off, all lay within 8 cents of a coupled mode.
+- **Repairing both was not enough.** On 40 drums the shipped measure put the batter
+  tension within 0.1 on 16. Coupled frequencies, a cap on what one partial may cost,
+  three strike strengths and leaving out up to the first 0.4 s gave 5 to 19. A set of
+  partials is matched about as well by a wrong tension as by the right one.
+
+## Result 21 — a race between searches
+
+Stuck searches are behind after a few iterations (Result 20b). So start three, stop
+the two that trail, and spend the rest of the budget on the leader.
+
+### 21a — the race protocol
+
+_Written 2026-12-30, before any of the searches was started._
+
+- **The race.** Three searches run 3 iterations; the one with the lowest total goes
+  on to 12. That is 738 candidates, against 764 for one search of 20.
+- **Where it comes from.** It was picked by looking at the curves of Results 19 and 20. Over seeds 11 to 19 it scores 8.55 against 8.77 on _fitted_ and 3.65 against
+  5.65 on _drawn_. Heats of 2 and 4 iterations come out within 0.6 of it. Those
+  curves chose the rule, so they do not count as evidence for it.
+- **Targets.** Six new drums, `random-1` to `random-6` of `scripts/known-drum`, drawn
+  like _drawn_. New drums rather than new seeds, because the two old ones disagree.
+- **Fits.** `scripts/study-known-drum.sh`, seeds 1, 2 and 3 on each drum, with the
+  budget, binary and 3.5 dB gate of Result 20. The race is read off the same curves,
+  which Result 20a explains.
+- **Comparison.** For each drum, the mean end of the three long searches minus the
+  end of the race between them. `scripts/split-budget` prints both.
+
+What will be concluded, decided in advance, from the mean gain over the six drums:
+
+1. **At least 0.5, and a gain on at least four drums:** build the race into
+   `fit-physical`.
+2. **Zero or less:** drop the idea.
+3. **Anything else:** no verdict.
+
+Drawing six drums at a time from the old curves, rule 1 fires 77 times in 100. With
+their mean gain subtracted it still fires 18 times in 100, so a pass is good
+evidence and not proof.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -1860,3 +1937,6 @@ What will be concluded, decided in advance, from the six new seeds:
     points above the right answer on average, and three seeds agree on the true
     value of one to two parameters in fourteen. Do not read a drum's tension,
     hardness or nonlinearity off a single fit, however low its total.
+12. **A fit that ends high has probably settled on a wrong batter tension** (Result
+    20b), and fourteen more iterations took off at most 1.4 points. Splitting the budget evenly into
+    short searches is no general cure: it helped one known drum and hurt the other.
