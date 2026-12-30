@@ -76,7 +76,7 @@ func readWindow(samples []float64, sampleRateHz float64, onset int, span window)
 	last := onset + int(span.to*sampleRateHz)
 	reach := int(4 * smoothingSeconds * sampleRateHz)
 
-	if last+reach > len(samples) {
+	if last+reach >= len(samples) {
 		return 0, 0, errTooShort
 	}
 

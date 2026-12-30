@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"testing"
@@ -117,5 +118,27 @@ func TestClosestSettingFindsItsOwn(t *testing.T) {
 		if got, ok := closestSetting(drum, glides, crests); !ok || got != nonlinearity {
 			t.Errorf("closest setting = %v, %v, want %v", got, ok, nonlinearity)
 		}
+	}
+}
+
+// TestReadGlideRefusesATakeOneSampleShort covers both sides of the shortest take
+// the late window and its smoothing fit into.
+func TestReadGlideRefusesATakeOneSampleShort(t *testing.T) {
+	const (
+		rate     = 48_000.0
+		shortest = 31_105 // 0.6 s, four smoothing widths, and the sample at zero
+	)
+
+	samples := make([]float64, shortest)
+	for index := range samples {
+		samples[index] = math.Cos(2 * math.Pi * carrierHz * float64(index) / rate)
+	}
+
+	if _, err := readGlide(samples, rate); err != nil {
+		t.Errorf("%d samples: %v", shortest, err)
+	}
+
+	if _, err := readGlide(samples[:shortest-1], rate); !errors.Is(err, errTooShort) {
+		t.Errorf("%d samples: error = %v, want %v", shortest-1, err, errTooShort)
 	}
 }
