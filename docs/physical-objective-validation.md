@@ -1925,6 +1925,60 @@ the search with the lowest total was also the lowest on the four withheld takes,
 6.710 on average against 8.330. `fit-physical` already works this way: by default it
 runs one restart per available core and keeps the best.
 
+## Result 23 — what the glide says about the tension nonlinearity
+
+Result 17 says the Berger coefficient can be calibrated against its glide curve.
+This checks that claim before anyone uses it. (Result 22 is the known-tension
+study, which was still running when this was written.)
+
+### 23a — the glide protocol
+
+_Written 2026-12-30, before any render was scored._
+
+**The problem.** The curve is sixteen glides. The model answers it with one `NLIN`
+and sixteen strike velocities, and nobody measured the velocities. A soft strike
+on a strongly nonlinear head and a hard strike on a weakly nonlinear one may bend
+alike, in which case the recordings fix the product and not `NLIN`.
+
+**The reading.** `scripts/glide-curve` repeats Result 17's measurement, whose code
+was never committed. A test holds it to that table within 1 ¢ per take.
+
+**The drums.** Thirty drums drawn as Result 19's `random-N`, seeds 101 to 130, at
+8" × 8" and the draft tier. Each then gets the two things the recordings do fix,
+at `NLIN` 0: `B.TUNE` so that its fundamental reads the takes' mean late
+frequency, searched between 1000 and 2000 N/m so that it is the (0,1) mode that
+lands there, and `DAMP` so that the fundamental falls between the two windows by
+the takes' mean amount. A drum counts as matched within 0.5 Hz and 1 dB. The
+others are dropped and counted.
+
+**The renders.** Every matched drum at `NLIN` 0.25, 0.5, 1 and 2, each at twelve
+velocities up to a full strike, which is 3 m/s in this model.
+
+1. **Product or value.** For a 30 ¢ glide, compare `NLIN` × velocity² across the
+   four settings. A median largest-to-smallest ratio below 1.2 means the glide
+   fixes the product only.
+2. **Can the attack supply the velocity?** Crest factor over the first 50 ms
+   follows the take order (ρ = +0.91) and ignores gain. With velocities chosen to
+   give the right glides, each setting predicts sixteen crest factors, and the one
+   closest to the measured ones is the estimate. _Control:_ let every matched drum
+   play the recording at `NLIN` 0.5 and at 1, and estimate it from the other drums,
+   as the real drum would have to be.
+3. **The bound.** The smallest `NLIN` at which a full strike still bends by the
+   44.5 ¢ of the hardest take.
+
+**Rules.**
+
+1. Fewer than ten matched drums: no answer.
+2. The control lands within a factor of 1.5 of the truth in at least 80 % of its
+   cases, and the recorded crest factors lie inside the range the drums produce:
+   `NLIN` is reported as a value with its spread over the drums.
+3. Otherwise `NLIN` **cannot be determined** from these recordings. What is
+   reported is the bound, and whether the shipped setting of 1 respects it. The
+   bound assumes that nobody struck harder than the model's full strike.
+
+No rule changes a default. A new one changes the shipped sound and is a decision
+for a person.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
