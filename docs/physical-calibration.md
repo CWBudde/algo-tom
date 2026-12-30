@@ -354,7 +354,9 @@ This set catches deterministic changes and anchors analytic targets. It is not
 an acoustic validation recording and must not be described as one.
 
 `just check-physical-reference` regenerates and diffs the fixture; it is part of
-`just ci`.
+`just ci`. It builds with `-tags purego`, because the default FFT kernels are
+chosen by CPU and round differently from one amd64 machine to the next. An arm64
+host cannot reproduce the file either way.
 
 ## The recorded reference set
 
