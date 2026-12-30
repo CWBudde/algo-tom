@@ -652,8 +652,13 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			// nonlinear.go.
 			BatterTensionCoefficientNPerM3:   9.6e6,
 			ResonantTensionCoefficientNPerM3: 6.4e6,
-			MaximumTensionRatio:              0.2,
-			Coupling:                         DefaultNonlinearCoupling(),
+			// 0.15, not the 0.2 it was fitted beside: a full strike reaches the cap
+			// now, so the cap sets how far a hard hit bends. At 0.2 the isolated drum
+			// bends by 192 cents and at 0.15 by 149, where published toms reach 130
+			// to 165. The multiplier table above is for a 3 m/s strike and the old
+			// cap. See docs/physical-objective-validation.md, Result 24.
+			MaximumTensionRatio: 0.15,
+			Coupling:            DefaultNonlinearCoupling(),
 		},
 		Attack: Attack{
 			Enabled: true,
@@ -718,7 +723,7 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			// in the voice, with the attack layer included. Small because the
 			// radiated sum is now a volume acceleration in m³/s² rather than a
 			// bare modal velocity.
-			OutputGain: 0.00096,
+			OutputGain: 0.00128,
 		},
 	}
 }

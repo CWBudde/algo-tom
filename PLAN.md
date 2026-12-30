@@ -1893,8 +1893,9 @@ than the item described. The number is kept because things point at it.
       coupling is unbounded. Bound it first.
 
       **Bounded 2026-12-31 (Result 24d):** 192 cents with the tension limit at 0.20,
-      149 at 0.15. Open: the choice of that limit, four failing tests, and the
-      digests and fixture, which need an amd64 runner.
+      149 at 0.15. **Decided for 0.15**, and the failing tests are settled (Result
+      24e). Open: the render digests and the fixture, which need an amd64 runner,
+      and a check of algo-drum against the new defaults.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one

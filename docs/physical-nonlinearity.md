@@ -373,7 +373,7 @@ about 1.4e8, where the render is quietly wrong before it is loudly wrong.
 Two things changed. `maxCouplingCoefficientNPerM` is now \(10^8\) — a seventh of
 the worst measured row, below the quiet band as well as the loud one, and a factor
 of 143 above the shipped 7.0e5. That margin is wider than `MaximumTensionRatio`'s
-0.2 against 0.2346 on purpose: that bound is derived and exact, this one is a
+0.2 (0.15 since 2026-12-31) against 0.2346 on purpose: that bound is derived and exact, this one is a
 bisection over a finite sweep of a quantity that is not a function of the
 configuration.
 

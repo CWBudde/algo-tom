@@ -500,7 +500,9 @@ func TestCouplingExcitesModesTheStrikeCannotReach(t *testing.T) {
 	for _, band := range bands {
 		best := -1
 		for index := range modes {
-			if pumps[index] {
+			// The enclosed air drives the axisymmetric modes with or without the
+			// coupling, so they are not modes that only the coupling can reach.
+			if pumps[index] || modes[index].AzimuthalOrder == 0 {
 				continue
 			}
 
@@ -631,7 +633,9 @@ func TestCouplingBrightensTheAttackWithStrikingForce(t *testing.T) {
 				centroids[index],
 			)
 
-			if index > 0 && centroids[index] <= centroids[index-1] {
+			// Only with the coupling, which is what this test is about. Without it
+			// the capped detune is all that is left, and that levels off.
+			if coupled && index > 0 && centroids[index] <= centroids[index-1] {
 				t.Fatalf(
 					"coupling %v: centroid fell from %.2f to %.2f Hz between "+
 						"velocity %.1f and %.1f",

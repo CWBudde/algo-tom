@@ -53,7 +53,7 @@ const (
 // render 52754 non-finite samples.
 //
 // 1e8 is a seventh of the worst row. That is a wider margin than
-// MaximumTensionRatio's 0.2 against 0.2346, deliberately: that bound is derived
+// MaximumTensionRatio's 0.15 against 0.2346, deliberately: that bound is derived
 // and exact, this one is a bisection over a finite sweep, and the quantity it
 // bounds is the one thing here that is not a function of the configuration. It
 // leaves the shipped 7.0e5 a factor of 143.
