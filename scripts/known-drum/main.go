@@ -2,7 +2,9 @@
 // here, so that a fit to them can be compared with the right answer. It is the
 // target generator of docs/physical-objective-validation.md, Result 19.
 //
-//	go run ./scripts/known-drum <fitted|drawn> <output directory>
+//	go run ./scripts/known-drum <fitted|drawn|random-N> <output directory>
+//
+// random-N is a drum drawn from seed N, for studies that need more than two.
 //
 // Beside the takes it writes the drum as fit-physical -fix arguments.
 package main
@@ -15,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/cwbudde/algo-dsp/dsp/signal"
@@ -37,7 +40,7 @@ const (
 	peakLevel = 0.9
 )
 
-var errUsage = errors.New("usage: known-drum <fitted|drawn> <output directory>")
+var errUsage = errors.New("usage: known-drum <fitted|drawn|random-N> <output directory>")
 
 // drums are normalized bank positions. QUAL is the draft tier the fits search
 // at, and ASYM stays at the default they hold.
@@ -65,11 +68,25 @@ func main() {
 }
 
 func run(args []string) error {
-	if len(args) != 2 || drums[args[0]] == nil {
+	if len(args) != 2 {
 		return errUsage
 	}
 
-	bank, arguments := position(drums[args[0]])
+	drum := drums[args[0]]
+	if number, isRandom := strings.CutPrefix(args[0], "random-"); isRandom {
+		seed, err := strconv.ParseInt(number, 10, 64)
+		if err != nil {
+			return errUsage
+		}
+
+		drum = randomDrum(seed)
+	}
+
+	if drum == nil {
+		return errUsage
+	}
+
+	bank, arguments := position(drum)
 
 	config, err := tomparams.Config(bank, tomparams.NeutralDecayAmount, sampleRateHz)
 	if err != nil {
@@ -89,6 +106,22 @@ func run(args []string) error {
 
 	return os.WriteFile(filepath.Join(args[1], "bank.args"),
 		[]byte(strings.Join(arguments, "\n")+"\n"), 0o600)
+}
+
+// randomDrum draws every parameter a fit searches uniformly from [0.1, 0.9], as
+// the drum above called drawn was.
+func randomDrum(seed int64) map[string]float64 {
+	random := rand.New(rand.NewSource(seed))
+	drum := make(map[string]float64, len(drums["drawn"]))
+
+	// In table order, because a map's order would draw a different drum each run.
+	for _, spec := range tomparams.Specs() {
+		if _, searched := drums["drawn"][spec.Label]; searched {
+			drum[spec.Label] = 0.1 + 0.8*random.Float64()
+		}
+	}
+
+	return drum
 }
 
 func position(drum map[string]float64) ([]float64, []string) {

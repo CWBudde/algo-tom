@@ -1762,6 +1762,169 @@ One detail of the tool: under _drawn_ seed 13 the search returned a point scorin
 4.814 after it had evaluated one at 4.576. The report holds the better one, which
 the checkpoint had kept.
 
+## Result 20 — one long search or several short ones
+
+Result 19b saw the last third of a search gain little while seeds ended far apart,
+and guessed that more seeds would use the renders better. This tests the guess.
+
+### 20a — the split-budget protocol
+
+_Written 2026-12-30, before any of the new searches was started._
+
+- **Targets.** The two known drums of Result 19, unchanged.
+- **Fits.** `scripts/study-known-drum.sh` with six new seeds per drum, 14 to 19:
+  same budget (764 candidates), same binary, same 3.5 dB gate.
+- **No short searches are run.** mayfly's `ma` variant never looks at its iteration
+  budget, so a short search is the first part of a long one under the same seed.
+  Checked on a toy objective in 14 dimensions: 200 seeds, stopped after 3, 4, 6
+  and 9 of 20 iterations, gave identical curves.
+- **Comparison.** One search of 20 iterations (764 candidates) against the best of
+  three stopped after 6 (738 candidates). `scripts/split-budget` averages the
+  second over all twenty ways of picking three of the six seeds. Both sides read
+  the search's own convergence curve, on the fitted takes.
+- **Already seen.** Seeds 11, 12 and 13 point both ways: three short searches would
+  have been better on _drawn_ (3.659 against 5.163) and worse on _fitted_ (8.669
+  against 8.313). They prompted the question, so they do not count towards the
+  answer.
+
+What will be concluded, decided in advance, from the six new seeds:
+
+1. **Three short searches at least 1.0 lower on both drums:** split the budget. 1.0
+   is one term moving by its whole gate.
+2. **One long search at least 1.0 lower on both drums:** keep it.
+3. **Anything else:** the split makes no difference this study can show.
+4. The splits into 2, 4 and 5 searches are reported but decide nothing.
+
+### 20b — what came out
+
+_Run 2026-12-30. Totals of the search's own curve on the fitted takes, seeds 14 to 19._
+
+| Searches × iterations | Candidates | _fitted_ | _drawn_ |
+| --------------------- | ---------: | -------: | ------: |
+| 1 × 20                |        764 |    9.002 |   5.897 |
+| 2 × 9                 |        714 |    9.082 |   4.609 |
+| 3 × 6                 |        738 |    9.859 |   3.909 |
+| 4 × 4                 |        688 |   11.724 |   5.690 |
+| 5 × 3                 |        675 |   13.557 |   5.841 |
+
+**Rule 3 applies: no difference this study can show.** Three short searches are
+1.988 lower on _drawn_ and 0.857 higher on _fitted_. The guess of Result 19b, that
+more seeds use the renders better, does not hold in general.
+
+**What separates the seeds is the batter tension.** The ends are 2.034, 3.043 and
+2.444 on _drawn_ where the tension came out at 0.81 to 0.87 against a true 0.865,
+and 9.173, 9.356 and 9.329 where it came out at 0.50 or 0.51. On _fitted_ five seeds
+found it (0.30 to 0.33 against 0.299) and ended between 7.275 and 9.235; the sixth
+settled at 0.61 and ended at 12.848. The four searches with a wrong tension are the
+three worst on one drum and the worst on the other. Their last fourteen iterations took off 1.0 to 1.4 points.
+
+**It shows early.** After six iterations the three good searches on _drawn_ stood
+at 3.3 to 4.2 and the three stuck ones at 10.2 to 10.8.
+
+### 20c — starting from the partial frequencies does not help
+
+`-seeded-restarts` starts a search where the modal frequencies fit the recording's
+partials, which should settle the tension. An exploratory check on random drums,
+without any search, says it does not. The code was not kept.
+
+- **The frequencies it compares with are not the drum's.** They are those of each
+  head alone. The air between the heads moves the lowest axisymmetric modes. With
+  the coupled frequencies the error at the true parameters fell from 23 and 10 cents
+  to 0.7 and 1.8 on two of 24 drums.
+- **On the others, many partials are not modes.** On four drums looked at closely,
+  up to about half were peaks of the attack noise, 100 cents and more from any mode.
+  With the attack layer off, all lay within 8 cents of a coupled mode.
+- **Repairing both was not enough.** On 40 drums the shipped measure put the batter
+  tension within 0.1 on 16. Coupled frequencies, a cap on what one partial may cost,
+  three strike strengths and leaving out up to the first 0.4 s gave 5 to 19. A set of
+  partials is matched about as well by a wrong tension as by the right one.
+
+## Result 21 — a race between searches
+
+Stuck searches are behind after a few iterations (Result 20b). So start three, stop
+the two that trail, and spend the rest of the budget on the leader.
+
+### 21a — the race protocol
+
+_Written 2026-12-30, before any of the searches counted here was started._
+
+- **The race.** Three searches run 3 iterations; the one with the lowest total goes
+  on to 12. That is 738 candidates, against 764 for one search of 20.
+- **Where it comes from.** It was picked by looking at the curves of Results 19 and 20. Over seeds 11 to 19 it scores 8.55 against 8.77 on _fitted_ and 3.65 against
+  5.65 on _drawn_. Heats of 2 and 4 iterations come out within 0.6 of it. Those
+  curves chose the rule, so they do not count as evidence for it.
+- **Targets.** Six new drums of `scripts/known-drum`, drawn like _drawn_: `random-2`,
+  `-6`, `-12`, `-13`, `-14` and `-15`. New drums rather than new seeds, because the
+  two old ones disagree.
+- **How they were chosen.** They are the first six whose right answer scores at most
+  6.126, the objective's median floor under this gate: 4.936, 5.310, 2.217, 1.656,
+  4.004 and 5.709. Of the first 24 drums 16 score higher, up to 16.828, mostly the
+  strongly damped ones. They fade into the noise, and a total made of noise cannot
+  tell a good search from a bad one.
+- **Changed after a first start.** The protocol first named `random-1` to `random-6`.
+  Its searches were stopped within three minutes, when the right answer for
+  `random-1` came out at 11.396. None had reported a total, and the rules below are
+  unchanged.
+- **Fits.** `scripts/study-known-drum.sh`, seeds 1, 2 and 3 on each drum, with the
+  budget, binary and 3.5 dB gate of Result 20. The race is read off the same curves,
+  which Result 20a explains.
+- **Comparison.** For each drum, the mean end of the three long searches minus the
+  end of the race between them. `scripts/split-budget` prints both.
+
+What will be concluded, decided in advance, from the mean gain over the six drums:
+
+1. **At least 0.5, and a gain on at least four drums:** build the race into
+   `fit-physical`.
+2. **Zero or less:** drop the idea.
+3. **Anything else:** no verdict.
+
+Drawing six drums at a time from the old curves, rule 1 fires 77 times in 100. With
+their mean gain subtracted it still fires 18 times in 100, so a pass is good
+evidence and not proof.
+
+### 21b — what came out
+
+_Run 2026-12-30. Totals on the fitted takes; the race column is the search that led
+after 3 iterations, read at 12._
+
+| Drum        | Right answer | Three searches of 20  |  Mean |  Race |   Gain |
+| ----------- | -----------: | --------------------- | ----: | ----: | -----: |
+| `random-2`  |        4.936 | 8.336 / 6.205 / 8.251 | 7.597 | 6.406 | +1.191 |
+| `random-6`  |        5.310 | 6.765 / 5.993 / 7.734 | 6.830 | 7.935 | −1.105 |
+| `random-12` |        2.217 | 6.090 / 6.987 / 8.286 | 7.121 | 7.199 | −0.078 |
+| `random-13` |        1.656 | 2.584 / 9.131 / 8.922 | 6.879 | 9.078 | −2.199 |
+| `random-14` |        4.004 | 6.084 / 9.050 / 8.287 | 7.807 | 9.211 | −1.403 |
+| `random-15` |        5.709 | 6.694 / 6.493 / 8.094 | 7.093 | 6.848 | +0.246 |
+
+**Rule 2 applies: the idea is dropped.** The mean gain is −0.558, with a gain on two
+drums of six.
+
+**Three iterations are too early to pick a winner.** The leader at that point ended
+best on two drums of six, which is what drawing one of three blindly gives. On
+`random-13` the search that ended at 2.584 stood at 11.548, behind one at 10.783
+that never got below 8.922. That the stuck searches show early (Result 20b) was a
+property of _drawn_.
+
+**Other settings are not evidence either way.** With the same 738 candidates, heats
+of 2 and 4 iterations score 6.383 and 6.576 on these drums, against 7.780 for the 3
+that was tested and 7.221 for one long search. Neighbouring settings that differ by
+1.4 show how much six drums leave to chance. Adopting one of them now would repeat
+the choice that failed here.
+
+**Splitting evenly changes little as well.** One search of 20 scores 7.221, two of 9
+score 6.982 and three of 6 score 7.011.
+
+**The batter tension separates the searches here too.** Twelve of eighteen came
+within 0.1 of the true value and six did not. On all four drums with a miss, every
+search that missed ended behind every one that found it. The reverse does not hold:
+two searches on `random-2` ended above 8.2 with the right tension.
+
+**What did help is keeping the best of several full searches.** The best of three
+averages 5.575 against 7.221 for one, at three times the candidates. On every drum
+the search with the lowest total was also the lowest on the four withheld takes,
+6.710 on average against 8.330. `fit-physical` already works this way: by default it
+runs one restart per available core and keeps the best.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -1827,3 +1990,9 @@ the checkpoint had kept.
     points above the right answer on average, and three seeds agree on the true
     value of one to two parameters in fourteen. Do not read a drum's tension,
     hardness or nonlinearity off a single fit, however low its total.
+12. **A search that ends well behind the others has often settled on a wrong batter
+    tension** (Results 20b and 21b). In the ten searches that did, the last fourteen
+    iterations took off at most 1.8 points. Neither splitting the budget into short
+    searches nor racing them cures it. Running several full searches and keeping the
+    lowest total does help, and on six known drums that was also the best one on
+    withheld takes.
