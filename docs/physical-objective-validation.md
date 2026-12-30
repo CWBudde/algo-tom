@@ -1846,7 +1846,7 @@ the two that trail, and spend the rest of the budget on the leader.
 
 ### 21a — the race protocol
 
-_Written 2026-12-30, before any of the searches was started._
+_Written 2026-12-30, before any of the searches counted here was started._
 
 - **The race.** Three searches run 3 iterations; the one with the lowest total goes
   on to 12. That is 738 candidates, against 764 for one search of 20.
@@ -1858,7 +1858,7 @@ _Written 2026-12-30, before any of the searches was started._
   two old ones disagree.
 - **How they were chosen.** They are the first six whose right answer scores at most
   6.126, the objective's median floor under this gate: 4.936, 5.310, 2.217, 1.656,
-  4.004 and 5.709. Of the first 24 drums 15 score higher, up to 16.828, mostly the
+  4.004 and 5.709. Of the first 24 drums 16 score higher, up to 16.828, mostly the
   strongly damped ones. They fade into the noise, and a total made of noise cannot
   tell a good search from a bad one.
 - **Changed after a first start.** The protocol first named `random-1` to `random-6`.
