@@ -151,3 +151,36 @@ func TestWriteMonoPCM16RejectsWhatItCannotEncode(t *testing.T) {
 		})
 	}
 }
+
+// Sixteen bits is enough to listen to and not enough to measure: the objective
+// resolves what the rounding does to a decaying tail.
+func TestWriteMonoPCM24KeepsWhatSixteenBitsRoundAway(t *testing.T) {
+	t.Parallel()
+
+	const quiet = 3e-6 // a tenth of one 16-bit step
+
+	output := tempWAV(t)
+
+	if _, err := wavio.WriteMonoPCM24(output, []float64{wavio.NormalizedPeak, quiet}, 48_000); err != nil {
+		t.Fatalf("WriteMonoPCM24() error = %v", err)
+	}
+
+	if _, err := output.Seek(0, 0); err != nil {
+		t.Fatal(err)
+	}
+
+	decoder := wav.NewDecoder(output)
+
+	buffer, err := decoder.FullPCMBuffer()
+	if err != nil {
+		t.Fatalf("decode exported WAV: %v", err)
+	}
+
+	if decoder.BitDepth != 24 {
+		t.Fatalf("bit depth = %d, want 24", decoder.BitDepth)
+	}
+
+	if got := float64(buffer.Data[1]); math.Abs(got-quiet) > 1.2e-7 {
+		t.Fatalf("quiet sample = %v, want %v", got, quiet)
+	}
+}
