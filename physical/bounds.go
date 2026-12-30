@@ -13,20 +13,16 @@ const (
 	// every setting is guaranteed to clip whatever the modal bank does, so the
 	// range carries no further information.
 	//
-	// Measured at 0.1460 on the shipped bank — the layer's peak is exactly
-	// linear in this field, so it is read off a level high enough that the
-	// modal peak is negligible: 6.8569, 6.8508 and 6.8488 per unit at
-	// LevelRelative 20, 50 and 100. Rounded up, that is 0.15, which is also
-	// precisely the ATK.L knob's own maximum. The two were arrived at
-	// independently and the tightening therefore costs the product nothing —
-	// but it does mean this ceiling and that knob now sit exactly on top of each
-	// other, and TestTheProductCannotBuildAConfigItsOwnValidatorRejects is what
-	// notices if either moves.
+	// Measured at 0.2191 on the shipped bank, where the layer contributes 4.5645
+	// per unit, and rounded up. It was 0.15, the ATK.L knob's own maximum, until a
+	// full strike went from 3 to 10 m/s: the layer follows the contact force, which
+	// rose 10.5 dB, and the output gain came down by 14. The knob now ends below
+	// this ceiling.
 	//
 	// It is a property of the shipped bank and gain. A recalibration must
 	// re-derive it; TestValidatedLevelCeilingsAreMeasuredBounds fails if it
 	// drifts.
-	attackLevelRelativeCeiling = 0.15
+	attackLevelRelativeCeiling = 0.22
 
 	// pickupOutputGainCeiling is 100x the calibrated gain.
 	//
@@ -37,7 +33,7 @@ const (
 	// rather than only describing today's. The multiplication is written out so
 	// that moving the calibrated gain moves the ceiling with it, and a test
 	// pins the two together.
-	pickupOutputGainCeiling = 100 * 0.0048
+	pickupOutputGainCeiling = 100 * 0.00096
 )
 
 // configBounds is the one place a validated *constant* range is written down.

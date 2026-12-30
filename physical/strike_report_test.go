@@ -102,3 +102,20 @@ func TestMeasureStrikeRejectsWhatTheEngineRejects(t *testing.T) {
 		t.Errorf("velocity 0 reported %#v", report.Contact)
 	}
 }
+
+// TestAFullStrikeCarriesAMeasuredImpulse holds the default to the seven strokes of
+// Dahl & Altenmueller 2008, Table 1 (objective-validation Result 24).
+func TestAFullStrikeCarriesAMeasuredImpulse(t *testing.T) {
+	t.Parallel()
+
+	const softestNS, hardestNS = 0.114, 0.172
+
+	report, err := MeasureStrike(DefaultPhysicalDrum(), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := report.Contact.ImpulseNS; got < softestNS || got > hardestNS {
+		t.Errorf("impulse = %.3f Ns, want %.3f to %.3f", got, softestNS, hardestNS)
+	}
+}

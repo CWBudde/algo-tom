@@ -2177,6 +2177,30 @@ second reading was made after seeing the result.
 tom does to a stick. And a full strike three times as fast is a full strike at every
 position of the velocity control, so quiet playing changes with it.
 
+### 24c — built, and what it breaks
+
+_Built 2026-12-30 on `feat/full-strike-10`, not merged:_ a full strike of 10 m/s,
+the coefficients scaled with the head's area, the output gain from 0.0048 to
+0.00096. The 24b recommendation looked at 8" drums. The 12" default objects:
+
+| Full strike | Bend of the isolated 12" fixture | Without mode coupling |
+| ----------: | -------------------------------: | --------------------: |
+|       3 m/s |                            105 ¢ |                  97 ¢ |
+|       5 m/s |                              163 |                   143 |
+|       6 m/s |                              177 |                   150 |
+|       8 m/s |                              312 |                   155 |
+|      10 m/s |                          **324** |                   156 |
+
+Published hard hits on toms bend by 130 to 165 ¢. **The mode coupling causes the
+excess**: the uniform tension has a cap and the coupling has none. So the coupling
+has to be bounded at loud strikes before a full strike can be this fast.
+
+Eight tests fail besides the two render digests, and none was loosened. They cover
+the bend, the decay slope of the bands (2), the coupling's stability at its validated
+ceiling (2), the attack's brightness against velocity, the attack layer's share of
+the top band, and the recorded contact table. At 5 or 6 m/s most of them fail as
+well, so a slower full strike does not avoid the work.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather

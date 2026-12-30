@@ -18,6 +18,9 @@ import (
 // head: Berger's coefficient goes with one over the area.
 const areaScale = 2.25
 
+// studyOutputGain is the gain that shipped when Result 24 was measured.
+const studyOutputGain = 0.0048
+
 var (
 	fullStrikes  = []float64{3, 8, 10, 12, 14}
 	coefficients = []float64{1, areaScale}
@@ -318,6 +321,7 @@ func reportSound(directory string) error {
 	for _, speed := range fullStrikes {
 		config := physical.DefaultPhysicalDrum()
 		config.Strike.VelocityMPerS = speed
+		config.Pickup.OutputGain = studyOutputGain
 
 		model, err := physical.NewDoubleHead(config)
 		if err != nil {

@@ -1,6 +1,7 @@
 package physical
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -80,5 +81,33 @@ func TestDecodeConfigLeavesTheAttackOffWhereThereWasNone(t *testing.T) {
 
 	if !decodeStoredConfig(t, radiatedAccelerationVersion).Attack.Enabled {
 		t.Error("v8 stored an enabled attack and lost it")
+	}
+}
+
+// TestOldDocumentsKeepTheGainOfTheirStrike pins the gain the migrations write. It
+// was fitted to a full strike of 3 m/s, which is what those documents carry, so it
+// must not follow the default when a harder strike moves that.
+func TestOldDocumentsKeepTheGainOfTheirStrike(t *testing.T) {
+	t.Parallel()
+
+	for version := legacyConfigVersion; version <= fittedCavityConfigVersion; version++ {
+		legacy := DefaultPhysicalDrum()
+		legacy.Version = version
+		legacy.Strike.VelocityMPerS = 3
+		legacy.Pickup.OutputGain = 0.6
+
+		data, err := json.Marshal(legacy)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		decoded, err := DecodeConfig(data)
+		if err != nil {
+			t.Fatalf("version %d: %v", version, err)
+		}
+
+		if decoded.Pickup.OutputGain != 0.0048 {
+			t.Errorf("version %d: output gain = %v, want 0.0048", version, decoded.Pickup.OutputGain)
+		}
 	}
 }
