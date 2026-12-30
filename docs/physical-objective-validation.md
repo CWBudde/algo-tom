@@ -1762,6 +1762,39 @@ One detail of the tool: under _drawn_ seed 13 the search returned a point scorin
 4.814 after it had evaluated one at 4.576. The report holds the better one, which
 the checkpoint had kept.
 
+## Result 20 — one long search or several short ones
+
+Result 19b saw the last third of a search gain little while seeds ended far apart,
+and guessed that more seeds would use the renders better. This tests the guess.
+
+### 20a — the split-budget protocol
+
+_Written 2026-12-30, before any of the new searches was started._
+
+- **Targets.** The two known drums of Result 19, unchanged.
+- **Fits.** `scripts/study-known-drum.sh` with six new seeds per drum, 14 to 19:
+  same budget (764 candidates), same binary, same 3.5 dB gate.
+- **No short searches are run.** mayfly's `ma` variant never looks at its iteration
+  budget, so a short search is the first part of a long one under the same seed.
+  Checked on a toy objective in 14 dimensions: 200 seeds, stopped after 3, 4, 6
+  and 9 of 20 iterations, gave identical curves.
+- **Comparison.** One search of 20 iterations (764 candidates) against the best of
+  three stopped after 6 (738 candidates). `scripts/split-budget` averages the
+  second over all twenty ways of picking three of the six seeds. Both sides read
+  the search's own convergence curve, on the fitted takes.
+- **Already seen.** Seeds 11, 12 and 13 point both ways: three short searches would
+  have been better on _drawn_ (3.659 against 5.163) and worse on _fitted_ (8.669
+  against 8.313). They prompted the question, so they do not count towards the
+  answer.
+
+What will be concluded, decided in advance, from the six new seeds:
+
+1. **Three short searches at least 1.0 lower on both drums:** split the budget. 1.0
+   is one term moving by its whole gate.
+2. **One long search at least 1.0 lower on both drums:** keep it.
+3. **Anything else:** the split makes no difference this study can show.
+4. The splits into 2, 4 and 5 searches are reported but decide nothing.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
