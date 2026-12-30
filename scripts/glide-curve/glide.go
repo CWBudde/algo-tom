@@ -72,11 +72,11 @@ func onsetSample(samples []float64) int {
 func readWindow(samples []float64, sampleRateHz float64, onset int, span window) (hz, levelDB float64, err error) {
 	const step = 48 // samples between phase readings, a millisecond at 48 kHz
 
-	from := onset + int(span.from*sampleRateHz)
-	to := onset + int(span.to*sampleRateHz)
+	first := onset + int(span.from*sampleRateHz)
+	last := onset + int(span.to*sampleRateHz)
 	reach := int(4 * smoothingSeconds * sampleRateHz)
 
-	if to+reach > len(samples) {
+	if last+reach > len(samples) {
 		return 0, 0, errTooShort
 	}
 
@@ -91,18 +91,18 @@ func readWindow(samples []float64, sampleRateHz float64, onset int, span window)
 		previous, unwrapped, sumDB      float64
 	)
 
-	for centre := from; centre <= to; centre += step {
+	for centre := first; centre <= last; centre += step {
 		var inPhase, quadrature float64
 
 		for index, weight := range weights {
-			at := centre + index - reach
-			if at < 0 {
+			sample := centre + index - reach
+			if sample < 0 {
 				continue
 			}
 
-			sin, cos := math.Sincos(2 * math.Pi * carrierHz * float64(at) / sampleRateHz)
-			inPhase += weight * samples[at] * cos
-			quadrature -= weight * samples[at] * sin
+			sin, cos := math.Sincos(2 * math.Pi * carrierHz * float64(sample) / sampleRateHz)
+			inPhase += weight * samples[sample] * cos
+			quadrature -= weight * samples[sample] * sin
 		}
 
 		phase := math.Atan2(quadrature, inPhase)
@@ -112,7 +112,7 @@ func readWindow(samples []float64, sampleRateHz float64, onset int, span window)
 
 		previous = phase
 		sumDB += 20 * math.Log10(math.Hypot(inPhase, quadrature))
-		seconds := float64(centre-from) / sampleRateHz
+		seconds := float64(centre-first) / sampleRateHz
 		count++
 		sumT += seconds
 		sumP += unwrapped

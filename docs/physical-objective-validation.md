@@ -1574,8 +1574,8 @@ The curve is close to monotone, from 13 ¢ on the softest take to 45 ¢ on the
 hardest. The late frequency stays within 238.7–240.1 Hz throughout, so it is the
 early frequency that moves, as tension modulation predicts.
 
-- The Berger coefficient **can** be calibrated from these recordings, against
-  this curve. No fit has done so.
+- ~~The Berger coefficient **can** be calibrated from these recordings, against
+  this curve.~~ Result 23 tried: the model cannot bend this far within its knobs.
 - It cannot be read off the archived joint fits, whose glide term saw the shipped
   column: three takes missing and one off by a factor of three.
 - The two windows here start later than the shipped 30 ms early probe, so the two
@@ -2004,6 +2004,41 @@ the one asked above.
   apply. What is reported is how far short it falls, and whether any larger
   coefficient closes the gap.
 
+### 23c — what came out
+
+_Run 2026-12-30_, `go run ./scripts/glide-curve -study reference/tt08x08/lp/hd/v*.wav`.
+Twenty-two of thirty drums matched. **Rule 4 applies: at `NLIN` 2, the end of the
+knob, none of them bends by the 44.8 ¢ of the hardest take at a full strike.** So
+these recordings give no value for `NLIN`, and rules 2 and 3 do not apply.
+
+Sixteen of the 22 are the ones to read. The other six bend by 4 to 63 ¢ with the
+nonlinearity off, which is beating between neighbouring modes. That split was made
+after seeing the result, and it does not change which rule applies.
+
+| Full strike                   | Median bend | Largest | Reach 44.8 ¢ |
+| ----------------------------- | ----------: | ------: | -----------: |
+| 3 m/s, `NLIN` 1 (as shipped)  |       6.4 ¢ |    18.0 |      0 of 16 |
+| 3 m/s, `NLIN` 2 (end of knob) |       9.1 ¢ |    21.7 |      0 of 16 |
+| 3 m/s, as if `NLIN` were 8    |      19.1 ¢ |    39.1 |      0 of 16 |
+| 3 m/s, as if `NLIN` were 32   |      55.9 ¢ |    92.9 |      9 of 16 |
+| 6 m/s, `NLIN` 1               |      20.9 ¢ |    83.9 |      1 of 16 |
+| 9 m/s, `NLIN` 1               |      35.2 ¢ |    48.9 |      1 of 16 |
+| 12 m/s, `NLIN` 1              |      50.7 ¢ |   100.4 |      8 of 16 |
+
+- **Coefficient and strike speed both close the gap, and the recordings cannot say
+  which is right.** The 3 m/s of a full strike is a constant of the model, not a
+  measurement of this drummer. A measured stick speed would decide it.
+- The bend is not hidden before the reading starts. Between 0.02 and 0.05 s the
+  same 16 drums bend by a median of 9.3 ¢ at `NLIN` 2.
+- The 16-take fit of N5 has the same gap. Rendered at its own velocities, it bends
+  by less than 1 ¢ on every take.
+- _Cross-check._ On four of the drums at `NLIN` 2 the shipped glide estimator, which
+  starts earlier, also stays below 21 ¢.
+
+The attack does not help with the velocity either. In the control, crest factors
+found the right setting in 4 of 11 cases, and the recorded ones run from 2.77 to
+5.96 where the drums give 3.15 to 3.71.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -2075,3 +2110,8 @@ the one asked above.
     searches nor racing them cures it. Running several full searches and keeping the
     lowest total does help, and on six known drums that was also the best one on
     withheld takes.
+13. **The model bends too little to be compared with the recorded glide** (Result
+    23). Matched to the drum's pitch and decay, it reaches a median of 9 ¢ at the
+    end of the `NLIN` knob where the hardest take bends by 45. Read no `NLIN` off a
+    fit to these takes. Whether the coefficient or the speed of a full strike is
+    too small needs a measured stick speed.

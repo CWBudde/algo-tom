@@ -53,7 +53,22 @@ type matched struct {
 	seed   int64
 	bank   []float64
 	curves [][]strike
+
+	still   float64   // bend of a full strike with the nonlinearity off
+	reaches []reach   // one per scale
+	speeds  []float64 // bend at NLIN 1, one per strikeSpeeds
+	bound   float64   // smallest NLIN that bends far enough, or infinity
 }
+
+// reach is the bend of a full strike in cents: from the early window, from the
+// attack window, and the part of the early one that the nonlinearity adds.
+type reach struct{ early, attack, added float64 }
+
+// scales multiply the coefficients at the end of the NLIN knob, which is 2.
+var scales = []float64{1, 2, 4, 8, 16, 32}
+
+// strikeSpeeds are full strikes in m/s. The model's own is the first.
+var strikeSpeeds = []float64{3, 6, 9, 12}
 
 func index(label string) int {
 	return slices.IndexFunc(tomparams.Specs(), func(spec tomparams.Spec) bool { return spec.Label == label })
@@ -70,21 +85,21 @@ func drawBank(seed int64) []float64 {
 
 	// In table order and past the parameters that are not kept, so that these are
 	// the drums known-drum calls random-N.
-	for at, spec := range tomparams.Specs() {
+	for position, spec := range tomparams.Specs() {
 		switch spec.Label {
 		case "SIZE", "DEPTH":
-			bank[at] = spec.Unmap(headMetres)
+			bank[position] = spec.Unmap(headMetres)
 		case "QUAL":
-			bank[at] = 0
+			bank[position] = 0
 		case "ASYM":
 		default:
 			value := 0.1 + 0.8*random.Float64()
 			if slices.Contains(drawnLabels, spec.Label) {
-				bank[at] = value
+				bank[position] = value
 			}
 
 			if spec.Label == "D.TILT" { // the amendment of Result 23b
-				bank[at] = spec.Unmap(highestTilt * (value - 0.1) / 0.8)
+				bank[position] = spec.Unmap(highestTilt * (value - 0.1) / 0.8)
 			}
 		}
 	}
@@ -93,12 +108,13 @@ func drawBank(seed int64) []float64 {
 }
 
 func render(bank []float64, velocity float64) ([]float64, error) {
-	return renderBeyond(bank, velocity, 1)
+	return renderBeyond(bank, velocity, 1, strikeSpeeds[0])
 }
 
 // renderBeyond multiplies the tension coefficients by scale after the bank has
-// set them, which reaches past the end of the NLIN knob.
-func renderBeyond(bank []float64, velocity, scale float64) ([]float64, error) {
+// set them, which reaches past the end of the NLIN knob, and sets how fast a
+// full strike is.
+func renderBeyond(bank []float64, velocity, scale, speed float64) ([]float64, error) {
 	config, err := tomparams.Config(bank, tomparams.NeutralDecayAmount, renderRateHz)
 	if err != nil {
 		return nil, err
@@ -106,6 +122,7 @@ func renderBeyond(bank []float64, velocity, scale float64) ([]float64, error) {
 
 	config.Nonlinearity.BatterTensionCoefficientNPerM3 *= scale
 	config.Nonlinearity.ResonantTensionCoefficientNPerM3 *= scale
+	config.Strike.VelocityMPerS = speed
 
 	model, err := physical.NewDoubleHead(config)
 	if err != nil {
@@ -287,7 +304,7 @@ func crestsAt(curve []strike, glides []float64) ([]float64, bool) {
 func closestSetting(drum matched, glides, crests []float64) (float64, bool) {
 	best, nearest := math.Inf(1), 0.0
 
-	for at, curve := range drum.curves {
+	for setting, curve := range drum.curves {
 		predicted, ok := crestsAt(curve, glides)
 		if !ok {
 			continue
@@ -299,14 +316,14 @@ func closestSetting(drum matched, glides, crests []float64) (float64, bool) {
 		}
 
 		if sum < best {
-			best, nearest = sum, settings[at]
+			best, nearest = sum, settings[setting]
 		}
 	}
 
 	return nearest, nearest > 0
 }
 
-func matchAll(lateHz, fallDB float64) ([]matched, []error) {
+func matchAll(lateHz, fallDB, cents float64) ([]matched, []error) {
 	var (
 		group   sync.WaitGroup
 		lock    sync.Mutex
@@ -330,7 +347,7 @@ func matchAll(lateHz, fallDB float64) ([]matched, []error) {
 			drum.curves = append(drum.curves, curve)
 		}
 
-		return drum, nil
+		return drum, measureReach(&drum, cents)
 	}
 
 	for range workers {
@@ -364,61 +381,73 @@ func matchAll(lateHz, fallDB float64) ([]matched, []error) {
 	return drums, dropped
 }
 
-// smallestSetting is the least NLIN at which a full strike bends by cents.
-func smallestSetting(bank []float64, cents float64) (float64, bool, error) {
-	bank = slices.Clone(bank)
-
-	bend := func(nonlinearity float64) (float64, error) {
-		set(bank, "NLIN", nonlinearity)
-
-		samples, err := render(bank, 1)
-		if err != nil {
-			return 0, err
-		}
-
-		read, err := readGlide(samples, renderRateHz)
-
-		return read.Cents, err
-	}
-
-	// Upwards in small steps rather than by bisection, because nothing promises
-	// that the bend keeps growing.
-	for step := 1; step <= 40; step++ {
-		nonlinearity := float64(step) / 20
-
-		got, err := bend(nonlinearity)
-		if err != nil {
-			return 0, false, err
-		}
-
-		if got >= cents {
-			return nonlinearity, true, nil
-		}
-	}
-
-	return 0, false, nil
-}
-
 // attackWindow ends where Result 17's early window begins.
 var attackWindow = window{0.02, 0.05}
 
-// reachOf is how far a full strike bends at NLIN 2 times scale, read from the
-// early window and from the attack window.
-func reachOf(bank []float64, scale float64) (early, attack float64, err error) {
-	bank = slices.Clone(bank)
-	set(bank, "NLIN", 2)
+func measureReach(drum *matched, cents float64) error {
+	bank := slices.Clone(drum.bank)
 
-	samples, err := renderBeyond(bank, 1, scale)
-	if err != nil {
-		return 0, 0, err
+	full := func(nonlinearity, scale, speed float64) (glide, float64, error) {
+		set(bank, "NLIN", nonlinearity)
+
+		samples, err := renderBeyond(bank, 1, scale, speed)
+		if err != nil {
+			return glide{}, 0, err
+		}
+
+		read, err := readGlide(samples, renderRateHz)
+		if err != nil {
+			return glide{}, 0, err
+		}
+
+		attackHz, _, err := readWindow(samples, renderRateHz, onsetSample(samples), attackWindow)
+
+		return read, 1200 * math.Log2(attackHz/read.LateHz), err
 	}
 
-	read, err := readGlide(samples, renderRateHz)
+	still, _, err := full(0, 1, strikeSpeeds[0])
 	if err != nil {
-		return 0, 0, err
+		return err
 	}
 
-	attackHz, _, err := readWindow(samples, renderRateHz, onsetSample(samples), attackWindow)
+	drum.still = still.Cents
 
-	return read.Cents, 1200 * math.Log2(attackHz/read.LateHz), err
+	for _, scale := range scales {
+		read, attack, err := full(2, scale, strikeSpeeds[0])
+		if err != nil {
+			return err
+		}
+
+		drum.reaches = append(drum.reaches, reach{
+			early: read.Cents, attack: attack,
+			added: 1200 * math.Log2(read.EarlyHz/still.EarlyHz),
+		})
+	}
+
+	for _, speed := range strikeSpeeds {
+		read, _, err := full(1, 1, speed)
+		if err != nil {
+			return err
+		}
+
+		drum.speeds = append(drum.speeds, read.Cents)
+	}
+
+	drum.bound = math.Inf(1)
+
+	// Upwards in small steps rather than by bisection, because nothing promises
+	// that the bend keeps growing.
+	for step := 1; step <= 20; step++ {
+		read, _, err := full(float64(step)/10, 1, strikeSpeeds[0])
+		if err != nil {
+			return err
+		}
+
+		if read.Cents >= cents {
+			drum.bound = float64(step) / 10
+			break
+		}
+	}
+
+	return nil
 }

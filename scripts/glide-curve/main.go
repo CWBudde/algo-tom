@@ -18,6 +18,7 @@ import (
 
 func main() {
 	study := flag.Bool("study", false, "run the study of Result 23 on the takes given")
+
 	flag.Parse()
 
 	if err := run(flag.Args(), *study); err != nil {
@@ -58,11 +59,13 @@ func run(paths []string, study bool) error {
 		return nil
 	}
 
-	return report(glides, crests, mean(lates), mean(falls))
+	report(glides, crests, mean(lates), mean(falls))
+
+	return nil
 }
 
-func report(glides, crests []float64, lateHz, fallDB float64) error {
-	drums, dropped := matchAll(lateHz, fallDB)
+func report(glides, crests []float64, lateHz, fallDB float64) {
+	drums, dropped := matchAll(lateHz, fallDB, slices.Max(glides))
 
 	fmt.Printf("\ntarget %.2f Hz, %.1f dB: %d drums matched, %d dropped\n", lateHz, fallDB, len(drums), len(dropped))
 
@@ -70,43 +73,86 @@ func report(glides, crests []float64, lateHz, fallDB float64) error {
 		fmt.Printf("  %v\n", reason)
 	}
 
-	if err := reportReach(drums, slices.Max(glides)); err != nil {
-		return err
-	}
+	reportReach(drums, slices.Max(glides))
 
 	reportProduct(drums)
 	reportControl(drums, glides)
 	reportRecording(drums, glides, crests)
 
-	return reportBound(drums, slices.Max(glides))
+	reportBound(drums, slices.Max(glides))
 }
 
-func reportReach(drums []matched, cents float64) error {
-	fmt.Printf("\n0. bend of a full strike in cents, early window / 0.02-0.05 s; the recordings reach %.1f\n", cents)
+// stillCents is how little a drum may bend without the nonlinearity to count as
+// free of beating between neighbouring modes, which reads like a bend.
+const stillCents = 3
 
-	for _, scale := range []float64{1, 2, 4, 8, 16, 32} {
-		var early, attack []float64
+func reportReach(drums []matched, cents float64) {
+	fmt.Printf("\n0. bend of a full strike in cents; the recordings reach %.1f\n", cents)
 
-		reached := 0
-
-		for _, drum := range drums {
-			first, second, err := reachOf(drum.bank, scale)
-			if err != nil {
-				return err
-			}
-
-			early, attack = append(early, first), append(attack, second)
-
-			if first >= cents {
-				reached++
-			}
+	pick := func(drums []matched, at int, of func(reach) float64) []float64 {
+		values := make([]float64, len(drums))
+		for index, drum := range drums {
+			values[index] = of(drum.reaches[at])
 		}
 
-		fmt.Printf("  NLIN %3.0f: median %5.1f / %5.1f, largest %5.1f / %5.1f, %d of %d reach it\n", 2*scale,
-			quantile(early, 0.5), quantile(attack, 0.5), slices.Max(early), slices.Max(attack), reached, len(drums))
+		return values
 	}
 
-	return nil
+	table := func(drums []matched) {
+		for at, scale := range scales {
+			early := pick(drums, at, func(r reach) float64 { return r.early })
+			attack := pick(drums, at, func(r reach) float64 { return r.attack })
+			added := pick(drums, at, func(r reach) float64 { return r.added })
+			reached := 0
+
+			for _, value := range early {
+				if value >= cents {
+					reached++
+				}
+			}
+
+			fmt.Printf("  NLIN %3.0f: median %5.1f, largest %5.1f, %2d of %d reach it; "+
+				"added median %5.1f, largest %5.1f; 0.02-0.05 s median %5.1f, largest %5.1f\n",
+				2*scale, quantile(early, 0.5), slices.Max(early), reached, len(drums),
+				quantile(added, 0.5), slices.Max(added), quantile(attack, 0.5), slices.Max(attack))
+		}
+	}
+
+	speeds := func(drums []matched) {
+		for position, speed := range strikeSpeeds {
+			var bends []float64
+
+			reached := 0
+
+			for _, drum := range drums {
+				bends = append(bends, drum.speeds[position])
+
+				if drum.speeds[position] >= cents {
+					reached++
+				}
+			}
+
+			fmt.Printf("  NLIN 1 struck at %2.0f m/s: median %5.1f, largest %5.1f, %2d of %d reach it\n",
+				speed, quantile(bends, 0.5), slices.Max(bends), reached, len(drums))
+		}
+	}
+
+	table(drums)
+	speeds(drums)
+
+	var clean []matched
+
+	for _, drum := range drums {
+		if math.Abs(drum.still) <= stillCents {
+			clean = append(clean, drum)
+		}
+	}
+
+	if len(clean) > 0 {
+		fmt.Printf("  the %d that bend by at most %d cents with NLIN at 0\n", len(clean), stillCents)
+		table(clean)
+		speeds(clean)
+	}
 }
 
 func reportProduct(drums []matched) {
@@ -119,14 +165,14 @@ func reportProduct(drums []matched) {
 
 		fmt.Printf("  random-%d", drum.seed)
 
-		for at, curve := range drum.curves {
+		for setting, curve := range drum.curves {
 			velocity, ok := velocityFor(curve, productCents)
 			if !ok {
 				fmt.Print("      -")
 				continue
 			}
 
-			products = append(products, settings[at]*velocity*velocity)
+			products = append(products, settings[setting]*velocity*velocity)
 			fmt.Printf("  %.3f", products[len(products)-1])
 		}
 
@@ -146,13 +192,13 @@ func reportControl(drums []matched, glides []float64) {
 
 	hits, cases, pairHits, pairs := 0, 0, 0, 0
 
-	for at, truth := range settings {
+	for setting, truth := range settings {
 		if truth != 0.5 && truth != 1 {
 			continue
 		}
 
 		for target, drum := range drums {
-			crests, ok := crestsAt(drum.curves[at], glides)
+			crests, ok := crestsAt(drum.curves[setting], glides)
 			if !ok {
 				continue // this drum cannot bend like the recording at this setting
 			}
@@ -212,29 +258,17 @@ func reportRecording(drums []matched, glides, crests []float64) {
 	fmt.Printf("  closest NLIN %v: %v drums\n", settings, counts)
 }
 
-func reportBound(drums []matched, cents float64) error {
+func reportBound(drums []matched, cents float64) {
 	fmt.Printf("\n3. smallest NLIN whose full strike bends by %.1f cents\n", cents)
 
-	var bounds []float64
-
-	for _, drum := range drums {
-		value, ok, err := smallestSetting(drum.bank, cents)
-		if err != nil {
-			return err
-		}
-
-		if !ok {
-			value = math.Inf(1)
-		}
-
-		bounds = append(bounds, value)
-		fmt.Printf("  random-%d  %.2f\n", drum.seed, value)
+	bounds := make([]float64, len(drums))
+	for at, drum := range drums {
+		bounds[at] = drum.bound
+		fmt.Printf("  random-%d  %.2f  (bends by %.1f with NLIN at 0)\n", drum.seed, drum.bound, drum.still)
 	}
 
 	fmt.Printf("  10 %%, 50 %%, 90 %% of drums: %.2f, %.2f, %.2f\n",
 		quantile(bounds, 0.1), quantile(bounds, 0.5), quantile(bounds, 0.9))
-
-	return nil
 }
 
 func within(estimate, truth float64) bool {
