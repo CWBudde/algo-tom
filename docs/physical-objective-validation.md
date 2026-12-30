@@ -1853,8 +1853,18 @@ _Written 2026-12-30, before any of the searches was started._
 - **Where it comes from.** It was picked by looking at the curves of Results 19 and 20. Over seeds 11 to 19 it scores 8.55 against 8.77 on _fitted_ and 3.65 against
   5.65 on _drawn_. Heats of 2 and 4 iterations come out within 0.6 of it. Those
   curves chose the rule, so they do not count as evidence for it.
-- **Targets.** Six new drums, `random-1` to `random-6` of `scripts/known-drum`, drawn
-  like _drawn_. New drums rather than new seeds, because the two old ones disagree.
+- **Targets.** Six new drums of `scripts/known-drum`, drawn like _drawn_: `random-2`,
+  `-6`, `-12`, `-13`, `-14` and `-15`. New drums rather than new seeds, because the
+  two old ones disagree.
+- **How they were chosen.** They are the first six whose right answer scores at most
+  6.126, the objective's median floor under this gate: 4.936, 5.310, 2.217, 1.656,
+  4.004 and 5.709. Of the first 24 drums 15 score higher, up to 16.828, mostly the
+  strongly damped ones. They fade into the noise, and a total made of noise cannot
+  tell a good search from a bad one.
+- **Changed after a first start.** The protocol first named `random-1` to `random-6`.
+  Its searches were stopped within three minutes, when the right answer for
+  `random-1` came out at 11.396. None had reported a total, and the rules below are
+  unchanged.
 - **Fits.** `scripts/study-known-drum.sh`, seeds 1, 2 and 3 on each drum, with the
   budget, binary and 3.5 dB gate of Result 20. The race is read off the same curves,
   which Result 20a explains.

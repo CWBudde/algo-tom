@@ -8,8 +8,8 @@
 # studies are searched and scored by the same objective. One single-threaded
 # search per drum and seed runs at low priority; finished ones are skipped.
 #
-# DRUMS names the drums, "fitted drawn" unless set; Result 21 uses random-1 to
-# random-6. All of one call's searches run at once.
+# DRUMS names the drums, "fitted drawn" unless set; Result 21 names its
+# random ones. All of one call's searches run at once.
 set -euo pipefail
 
 usage="usage: study-known-drum.sh <fitter> <seed>..."
