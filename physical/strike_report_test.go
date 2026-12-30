@@ -66,7 +66,9 @@ func TestMeasureStrikeReportsTheHertzianContact(t *testing.T) {
 	}
 }
 
-func TestMeasureStrikeSeesTheGuardFire(t *testing.T) {
+// TestMeasureStrikeSeesNoGuardFiring runs the drum that tripped the guard before
+// the coupling channels had a cap.
+func TestMeasureStrikeSeesNoGuardFiring(t *testing.T) {
 	t.Parallel()
 
 	report, err := MeasureStrike(hardHitSmallDrumConfig(), 1)
@@ -74,8 +76,8 @@ func TestMeasureStrikeSeesTheGuardFire(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if report.CouplingDivergedSteps == 0 {
-		t.Error("the guard fires on this drum and the report does not say so")
+	if report.CouplingDivergedSteps != 0 {
+		t.Errorf("the guard fired %d times on a capped coupling", report.CouplingDivergedSteps)
 	}
 }
 

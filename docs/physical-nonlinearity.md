@@ -172,6 +172,17 @@ The section above is the statement of the defect. This one is what was done abou
 it, and the first thing to say is that the fix does not replace the Berger law —
 it **adds to** it.
 
+> **Changed 2026-12-31.** The channels now share one `tanh` cap: \(U\) is the Berger
+> potential of \(G=\sqrt{\sum_{c\ge1}\hat g_c^2}\) with
+> \(T_{\max}=rT_0\sqrt A\), which is the uniform channel's own cap in the units of an
+> orthonormal channel. Where this section calls the channels uncapped it describes
+> the model before that. The claim below that a cap would break the discrete gradient
+> was wrong: \(U\) is a function of the one scalar \(Q=G^2\), and
+> \(\Delta Q=\sum_c(\hat g_c'+\hat g_c)(\hat g_c'-\hat g_c)\) exactly, so the scalar
+> secant in \(Q\) is still exact. Measured, the identity holds to 2.0e-15 and the
+> lossless system drifts by 2.4e-11 in a second. See
+> [objective validation](physical-objective-validation.md), Result 24d.
+
 ### The channel form
 
 Write \(g=|\nabla w|^2\) and choose an orthonormal set of channels \(\psi_c\) on

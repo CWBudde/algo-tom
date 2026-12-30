@@ -146,9 +146,69 @@ func (d *DoubleHead) beginCouplingStep() {
 	copy(d.channelTrial, d.channelValue)
 	copy(d.couplingBar, d.displacement[:len(d.couplingBar)])
 
+	law := d.channelLaw()
+	d.channelNorm = channelNorm(d.channelValue)
+	d.channelEnd = law.capped.tensionReferenceAt(d.channelNorm)
+	slope := law.slopeAt(d.channelNorm)
+
 	for index, value := range d.channelValue {
-		d.channelTension[index] = d.coupling.coefficientNPerM * value
+		d.channelTension[index] = slope * value
 	}
+}
+
+// channelLaw is the potential of the coupling channels taken together: the uniform
+// tension's own tanh-capped law, with the norm G of the channel values in the place
+// of the strain measure.
+//
+// For small G it is the sum of quartics the table was derived for. Without the cap
+// those take over at a hard strike: at 10 m/s one channel reached six times the
+// tension the uniform one may, and the default drum bent by 324 cents where real
+// toms reach 130 to 165. A cap per channel is not enough, because ten of them add up.
+//
+// The cap costs no energy accounting. The potential is a function of the one scalar
+// Q = G^2, and Q changes over a step by exactly sum_c (g_c' + g_c)(g_c' - g_c), so
+// the scalar secant 2 dU/dQ times (g_c' + g_c) is still the vector discrete gradient.
+func (d *DoubleHead) channelLaw() channelLaw {
+	return channelLaw{nonlinearHead{
+		coefficientNPerM3: d.coupling.coefficientNPerM,
+		maxTensionNPerM:   d.channelTensionCap,
+	}}
+}
+
+type channelLaw struct{ capped nonlinearHead }
+
+// channelNorm is the root of the sum of squares.
+func channelNorm(values []float64) float64 {
+	sum := 0.0
+	for _, value := range values {
+		sum += value * value
+	}
+
+	return math.Sqrt(sum)
+}
+
+func (law channelLaw) potentialAt(norm float64) float64 {
+	return law.capped.potentialEnergy(norm)
+}
+
+// slopeAt is the tension per unit of channel value at one state.
+func (law channelLaw) slopeAt(norm float64) float64 {
+	if norm == 0 {
+		return law.capped.coefficientNPerM3
+	}
+
+	return law.capped.tensionAt(norm) / norm
+}
+
+// secant is twice the change of the potential over the change of the squared norm.
+// Times the sum of a channel's two values it is that channel's discrete tension.
+func (law channelLaw) secant(from *tensionReference, fromNorm, toNorm float64) float64 {
+	sum := fromNorm + toNorm
+	if sum == 0 {
+		return law.capped.coefficientNPerM3 / 2
+	}
+
+	return law.capped.discreteTension(from, toNorm) / sum
 }
 
 // accumulateCouplingForces forms the modal acceleration
@@ -212,10 +272,10 @@ func (d *DoubleHead) accumulateCouplingForces() {
 // the caller tell those two apart.
 func (d *DoubleHead) advanceChannelTensions() float64 {
 	residual := 0.0
+	secant := d.channelLaw().secant(&d.channelEnd, d.channelNorm, channelNorm(d.channelTrial))
 
 	for channel, trial := range d.channelTrial {
-		tension := d.coupling.coefficientNPerM *
-			0.5 * (d.channelValue[channel] + trial)
+		tension := secant * (d.channelValue[channel] + trial)
 		residual = max(residual, math.Abs(tension-d.channelTension[channel]))
 
 		d.channelTension[channel] = tension

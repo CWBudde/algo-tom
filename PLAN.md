@@ -1892,6 +1892,10 @@ than the item described. The number is kept because things point at it.
       default bends by 324 cents against 130 to 165 published, because the mode
       coupling is unbounded. Bound it first.
 
+      **Bounded 2026-12-31 (Result 24d):** 192 cents with the tension limit at 0.20,
+      149 at 0.15. Open: the choice of that limit, four failing tests, and the
+      digests and fixture, which need an amd64 runner.
+
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one
 test depending on a measured number; the long-ringing spurious mode is either

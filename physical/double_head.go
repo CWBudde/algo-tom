@@ -178,6 +178,11 @@ type DoubleHead struct {
 	channelTrial        []float64
 	channelTension      []float64
 	channelTensionScale float64
+	// channelTensionCap bounds the channels together as the uniform tension is
+	// bounded. See channelLaw.
+	channelTensionCap float64
+	channelNorm       float64
+	channelEnd        tensionReference
 	// couplingDivergedSteps counts samples whose coupled fixed point was
 	// abandoned and re-solved without the coupling. See tickCoupled.
 	couplingDivergedSteps uint64
@@ -401,6 +406,11 @@ func (d *DoubleHead) installCoupling(config PhysicalDrum, batterModes []Mode) {
 	// units as the Berger tension, against the same absolute floor the head
 	// tensions use.
 	d.channelTensionScale = max(1, d.batterNonlinear.maxTensionNPerM)
+	// The channels are orthonormal over the head, so the uniform channel would read
+	// a tension rise of r*T as r*T*sqrt(A), and the root of the sum of their squares
+	// is the RMS of the local tension over the head, times that same sqrt(A).
+	d.channelTensionCap = config.Nonlinearity.MaximumTensionRatio *
+		config.Batter.TensionNPerM * math.Sqrt(math.Pi) * config.Batter.RadiusM
 }
 
 // CouplingCoefficientCount reports the retained quartic coefficients. Zero means
@@ -1024,11 +1034,7 @@ func (d *DoubleHead) observe(channelTrialCurrent bool) DoubleHeadOutput {
 			d.channelValuesAt(d.displacement, d.channelValue)
 		}
 
-		quarter := 0.25 * d.coupling.coefficientNPerM
-		for _, value := range d.channelValue {
-			output.CouplingPotentialEnergyJ += quarter * value * value
-		}
-
+		output.CouplingPotentialEnergyJ = d.channelLaw().potentialAt(channelNorm(d.channelValue))
 		d.couplingPotentialJ = output.CouplingPotentialEnergyJ
 		output.NonlinearPotentialEnergyJ += output.CouplingPotentialEnergyJ
 	}

@@ -314,9 +314,12 @@ func TestCouplingDiscreteGradientIsExact(t *testing.T) {
 	}
 
 	force := make([]float64, batterCount)
+	law := model.channelLaw()
+	end := law.capped.tensionReferenceAt(channelNorm(oldChannel))
+	secant := law.secant(&end, channelNorm(oldChannel), channelNorm(newChannel))
+
 	for channel := range model.coupling.channelCount {
-		tension := model.coupling.coefficientNPerM *
-			0.5 * (oldChannel[channel] + newChannel[channel])
+		tension := secant * (oldChannel[channel] + newChannel[channel])
 
 		first := model.coupling.channelFirst[channel]
 		for slot := first; slot < model.coupling.channelFirst[channel+1]; slot++ {
@@ -337,12 +340,8 @@ func TestCouplingDiscreteGradientIsExact(t *testing.T) {
 		work += force[index] * step[index]
 	}
 
-	potentialChange := 0.0
-	for channel := range model.coupling.channelCount {
-		potentialChange += 0.25 * model.coupling.coefficientNPerM *
-			(newChannel[channel]*newChannel[channel] -
-				oldChannel[channel]*oldChannel[channel])
-	}
+	potentialChange := law.potentialAt(channelNorm(newChannel)) -
+		law.potentialAt(channelNorm(oldChannel))
 
 	if potentialChange == 0 {
 		t.Fatal("the channel potential did not move; the step is degenerate")
@@ -1252,6 +1251,76 @@ func TestSingleHeadModeArraysMirrorTheBank(t *testing.T) {
 		want := mode.AngularFrequency * mode.AngularFrequency
 		if got := model.modeOmegaSquared[index]; got != want {
 			t.Fatalf("mode %d omega-squared mirror %g, bank %g", index, got, want)
+		}
+	}
+}
+
+// TestChannelTensionsStayBelowTheirCap holds the coupling to the same bound as the
+// uniform tension. Without it the coupling takes over at a hard strike, and the
+// default drum bends by 324 cents where real toms reach 130 to 165
+// (objective-validation Result 24c).
+func TestChannelTensionsStayBelowTheirCap(t *testing.T) {
+	t.Parallel()
+
+	config := isolatedNonlinearConfig()
+	config.Strike.VelocityMPerS = 14
+
+	model, err := NewDoubleHead(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := model.Trigger(1); err != nil {
+		t.Fatal(err)
+	}
+
+	// A channel is orthonormal over the head, so a uniform change of the static
+	// tension's fraction r reads as r*T*sqrt(A) on the uniform channel.
+	limit := config.Nonlinearity.MaximumTensionRatio * config.Batter.TensionNPerM *
+		math.Sqrt(math.Pi) * config.Batter.RadiusM
+	largest := 0.0
+
+	for range int(0.1 * config.SampleRateHz) {
+		model.Tick()
+
+		largest = max(largest, channelNorm(model.channelTension))
+	}
+
+	t.Logf("largest joint channel tension %.1f, cap %.1f", largest, limit)
+
+	if largest > limit {
+		t.Errorf("the channel tensions together reached %.1f, above its cap of %.1f", largest, limit)
+	}
+
+	if largest < limit/2 {
+		t.Errorf("the hardest strike only reached %.1f of a cap of %.1f, so this tests nothing", largest, limit)
+	}
+}
+
+// TestAQuietChannelIsStillTheQuartic checks that the cap leaves small
+// displacements the potential the table was derived for.
+func TestAQuietChannelIsStillTheQuartic(t *testing.T) {
+	t.Parallel()
+
+	model, err := NewDoubleHead(DefaultPhysicalDrum())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := model.Trigger(0.02); err != nil {
+		t.Fatal(err)
+	}
+
+	for range 200 {
+		output := model.Tick()
+
+		quartic := 0.0
+		for _, value := range model.channelValue {
+			quartic += 0.25 * model.coupling.coefficientNPerM * value * value
+		}
+
+		if quartic > 1e-12 && math.Abs(output.CouplingPotentialEnergyJ-quartic) > 1e-3*quartic {
+			t.Fatalf("coupling potential = %.6g J, want the quartic's %.6g", output.CouplingPotentialEnergyJ, quartic)
 		}
 	}
 }

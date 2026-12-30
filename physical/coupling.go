@@ -80,7 +80,10 @@ const maxCouplingCoefficientNPerM = 1e8
 //
 //	beta_tilde h^2 rho(G) < 2,   G_cb = sum_i (D^c q)_i (D^b q)_i / M_i,
 //
-// and G is quadratic in the modal state. That is the whole difficulty: unlike the
+// and G is quadratic in the modal state. That was the whole difficulty until the
+// channels got a joint cap (channelLaw): with it the guard has not fired at any
+// strike or coefficient tried, up to 7e12 N/m. It stays as the last line of defence.
+// The rest of this comment describes the coupling without that cap. Unlike the
 // Berger law, whose tanh cap makes its stability independent of displacement
 // magnitude (docs/physical-nonlinearity.md, "Bounds and alias control"), the
 // channel tensions are uncapped and the bound moves with the strike. There is

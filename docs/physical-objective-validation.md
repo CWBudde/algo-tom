@@ -2201,6 +2201,30 @@ ceiling (2), the attack's brightness against velocity, the attack layer's share 
 the top band, and the recorded contact table. At 5 or 6 m/s most of them fail as
 well, so a slower full strike does not avoid the work.
 
+### 24d — the coupling gets the cap the tension has
+
+_Built 2026-12-31 on the same branch, not merged._ The coupling channels now share
+one cap, the tension cap in their own units. It adds no parameter. A first version
+with one cap per channel still bent by 212 ¢, because ten channels add up. The joint
+one was the second and last form tried.
+
+| Full strike of 10 m/s                                 | Uncapped | Capped, limit 0.20 | Capped, limit 0.15 |
+| ----------------------------------------------------- | -------: | -----------------: | -----------------: |
+| Bend of the isolated 12" fixture (published: 130–165) |    324 ¢ |              192 ¢ |              149 ¢ |
+| Median bend of the 8" drums, area in the coefficient  |   51.5 ¢ |             57.8 ¢ |             63.6 ¢ |
+| 8" drums that reach 44.8 ¢                            |  9 of 16 |            8 of 16 |            8 of 16 |
+| Failing tests besides the two digests                 |        8 |                  4 |                  6 |
+
+- **The strike no longer decides stability.** The guard never fires, at coefficients
+  up to 7e12 N/m and with a 1 kg stick at 20 m/s. Without the cap it fires 14 to 16
+  times on the three drums its test uses. The capped solve also needs fewer
+  iterations and runs about 5 % faster.
+- **At 0.20 the 12" drum still bends too far; at 0.15 it does not.** 0.15 is
+  `MaximumTensionRatio`, chosen here after seeing the numbers. The branch keeps 0.20.
+- **Four tests still fail at 0.20:** the bend; the attack's centroid, which falls from
+  325 to 321 Hz between velocity 0.4 and 0.6 without coupling; the decay slope of the
+  modal bank without the attack layer; and the recorded contact table.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
