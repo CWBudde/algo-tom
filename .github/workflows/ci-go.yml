@@ -38,8 +38,16 @@ jobs:
         #
         # In algo-drum this check lived only in `just ci` and never in CI. That
         # was a real gap; it is closed here.
+        #
+        # `purego` because the hosted runners are not all the same CPU and
+        # algo-fft picks its kernels by CPU: without the tag the same commit
+        # passes on one runner and fails on the next. The AVX2 midpoint kernel
+        # loses no coverage, `go test ./...` above pins it bit for bit. The CPU
+        # is printed so that a failure can be read against the machine.
         run: |
-          go run ./cmd/analyze-physical -suite -o testdata/physical-reference-v2.json
+          grep -m1 'model name' /proc/cpuinfo
+          grep -om1 -w avx512f /proc/cpuinfo || echo 'no avx512f'
+          go run -tags purego ./cmd/analyze-physical -suite -o testdata/physical-reference-v2.json
           git diff --exit-code testdata/physical-reference-v2.json
 
       - uses: oven-sh/setup-bun@v2

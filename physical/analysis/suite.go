@@ -63,7 +63,7 @@ func GenerateReferenceSuite() (ReferenceSuite, error) {
 		License:       "MIT; see repository LICENSE",
 		SourceType:    "deterministic synthetic calibration",
 		Provenance: "Generated from DefaultPhysicalDrum by " +
-			"go run ./cmd/analyze-physical -suite -o testdata/physical-reference-v2.json",
+			"go run -tags purego ./cmd/analyze-physical -suite -o testdata/physical-reference-v2.json",
 		Conditions: "48 kHz mono; no room, noise, normalization, cavity coupling, " +
 			"or nonlinear pitch modulation; ideal circular P2 single-head modes; " +
 			"measured-range velocity-dependent stick contact",

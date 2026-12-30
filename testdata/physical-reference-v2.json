@@ -3,7 +3,7 @@
   "name": "algo-tom physical calibration v2",
   "license": "MIT; see repository LICENSE",
   "sourceType": "deterministic synthetic calibration",
-  "provenance": "Generated from DefaultPhysicalDrum by go run ./cmd/analyze-physical -suite -o testdata/physical-reference-v2.json",
+  "provenance": "Generated from DefaultPhysicalDrum by go run -tags purego ./cmd/analyze-physical -suite -o testdata/physical-reference-v2.json",
   "conditions": "48 kHz mono; no room, noise, normalization, cavity coupling, or nonlinear pitch modulation; ideal circular P2 single-head modes; measured-range velocity-dependent stick contact",
   "modeTargets": [
     {
