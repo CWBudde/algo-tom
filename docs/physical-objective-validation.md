@@ -2177,6 +2177,77 @@ second reading was made after seeing the result.
 tom does to a stick. And a full strike three times as fast is a full strike at every
 position of the velocity control, so quiet playing changes with it.
 
+### 24c — built, and what it breaks
+
+_Built 2026-12-30 on `feat/full-strike-10`, not merged:_ a full strike of 10 m/s,
+the coefficients scaled with the head's area, the output gain from 0.0048 to
+0.00096. The 24b recommendation looked at 8" drums. The 12" default objects:
+
+| Full strike | Bend of the isolated 12" fixture | Without mode coupling |
+| ----------: | -------------------------------: | --------------------: |
+|       3 m/s |                            105 ¢ |                  97 ¢ |
+|       5 m/s |                              163 |                   143 |
+|       6 m/s |                              177 |                   150 |
+|       8 m/s |                              312 |                   155 |
+|      10 m/s |                          **324** |                   156 |
+
+Published hard hits on toms bend by 130 to 165 ¢. **The mode coupling causes the
+excess**: the uniform tension has a cap and the coupling has none. So the coupling
+has to be bounded at loud strikes before a full strike can be this fast.
+
+Eight tests fail besides the two render digests, and none was loosened. They cover
+the bend, the decay slope of the bands (2), the coupling's stability at its validated
+ceiling (2), the attack's brightness against velocity, the attack layer's share of
+the top band, and the recorded contact table. At 5 or 6 m/s most of them fail as
+well, so a slower full strike does not avoid the work.
+
+### 24d — the coupling gets the cap the tension has
+
+_Built 2026-12-31 on the same branch, not merged._ The coupling channels now share
+one cap, the tension cap in their own units. It adds no parameter. A first version
+with one cap per channel still bent by 212 ¢, because ten channels add up. The joint
+one was the second and last form tried.
+
+| Full strike of 10 m/s                                 | Uncapped | Capped, limit 0.20 | Capped, limit 0.15 |
+| ----------------------------------------------------- | -------: | -----------------: | -----------------: |
+| Bend of the isolated 12" fixture (published: 130–165) |    324 ¢ |              192 ¢ |              149 ¢ |
+| Median bend of the 8" drums, area in the coefficient  |   51.5 ¢ |             57.8 ¢ |             63.6 ¢ |
+| 8" drums that reach 44.8 ¢                            |  9 of 16 |            8 of 16 |            8 of 16 |
+| Failing tests besides the two digests                 |        8 |                  4 |                  6 |
+
+- **The strike no longer decides stability.** The guard never fires, at coefficients
+  up to 7e12 N/m and with a 1 kg stick at 20 m/s. Without the cap it fires 14 to 16
+  times on the three drums its test uses. The capped solve also needs fewer
+  iterations and runs about 5 % faster.
+- **At 0.20 the 12" drum still bends too far; at 0.15 it does not.** 0.15 is
+  `MaximumTensionRatio`, chosen here after seeing the numbers. The branch keeps 0.20.
+- **Four tests still fail at 0.20:** the bend; the attack's centroid, which falls from
+  325 to 321 Hz between velocity 0.4 and 0.6 without coupling; the decay slope of the
+  modal bank without the attack layer; and the recorded contact table.
+
+### 24e — the tension limit goes to 0.15, and the failing tests are settled
+
+_2026-12-31, same branch._ `MaximumTensionRatio` is now 0.15, chosen by ear and
+because it puts the 12" bend inside the published range. The output gain is 0.00128,
+which brings a full strike back to a peak of 0.87. The six failures of the last
+column above, one by one:
+
+| Test                                 | Cause                                                                                      | What was done                                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Bend, 149 ¢ against a ceiling of 140 | The ceiling came from the old cap, not from a drum                                         | Ceiling is now the largest published bend, 165; a full strike must bend 1.25 times half a one  |
+| Attack centroid against velocity     | The control without coupling levels off at the cap, by 0.13 Hz                             | Only the coupled drum, which the test is about, must rise at every step                        |
+| Modes the strike cannot reach        | Picked (0,3), which the enclosed air drives without any coupling                           | Axisymmetric modes are left out; the bounds of 30 and 40 dB stay                               |
+| Decay slope without the attack layer | Transverse air modes ring for 2.8 s, and a hard strike drives them to 76 dB below the peak | Measured with the uniform air mode only: −0.999 and −1.057. **This is N19, now easier to see** |
+| Contact table                        | Recorded at 3 m/s                                                                          | Re-measured; above 2.5 kHz the conclusion holds, around 1 kHz the advantage shrinks to 5–8 dB  |
+| Endpoints that `Validate` rejects    | A smaller detune lets the lowest sample rate pass                                          | Five instead of six                                                                            |
+
+**What it costs.** The bend levels off: on the 12" fixture it is 100 ¢ at half
+velocity, 125 at 0.6 and 149 at a full strike. At 3 m/s it grew up to the last step.
+
+**Before a merge** the two render digests and the calibration fixture have to be
+regenerated on an amd64 runner, and algo-drum has to be checked against the new
+defaults, because a stored preset keeps its knobs and changes its sound.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather

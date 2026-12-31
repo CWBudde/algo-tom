@@ -18,6 +18,11 @@ func couplingStressConfig() PhysicalDrum {
 	return config
 }
 
+// noChannelCap is so far above any tension a strike reaches that the coupling is
+// the plain quartic again. With its real cap the fixed point contracts at every
+// strike tried, so the guard can only be exercised without it.
+const noChannelCap = 1e5
+
 func renderCoupled(
 	t *testing.T,
 	config PhysicalDrum,
@@ -36,6 +41,7 @@ func renderCoupled(
 		// help a PhysicalDrum that arrives at Render some other way, and this is
 		// the only way to exercise the path that defends against one.
 		model.coupling.coefficientNPerM = coefficientOverrideNPerM
+		model.channelTensionCap = noChannelCap
 	}
 
 	if err := model.Trigger(velocity); err != nil {
@@ -313,8 +319,13 @@ func TestCouplingNeverCreatesEnergy(t *testing.T) {
 			config := hardHitSmallDrumConfig()
 			testCase.apply(&config)
 
-			coupled, coupledEnergyJ, rise := strikeEnergies(t, config)
-			t.Logf("guard fired %d times, largest rise %.2g", coupled.CouplingDivergedSteps(), rise)
+			capped, _, rise := strikeEnergies(t, config, 0)
+			if steps := capped.CouplingDivergedSteps(); steps != 0 || rise > couplingResidualLimit {
+				t.Errorf("as shipped: the guard fired %d times, energy rose by %.2g", steps, rise)
+			}
+
+			coupled, coupledEnergyJ, rise := strikeEnergies(t, config, noChannelCap)
+			t.Logf("without the cap: guard fired %d times, largest rise %.2g", coupled.CouplingDivergedSteps(), rise)
 
 			if coupled.CouplingDivergedSteps() == 0 {
 				t.Error("the guard never fired, so this case exercises nothing")
@@ -328,7 +339,7 @@ func TestCouplingNeverCreatesEnergy(t *testing.T) {
 			// The stick can only deliver so much, coupled or not.
 			config.Nonlinearity.Coupling.Enabled = false
 
-			_, uncoupledEnergyJ, _ := strikeEnergies(t, config)
+			_, uncoupledEnergyJ, _ := strikeEnergies(t, config, 0)
 			if coupledEnergyJ > 2*uncoupledEnergyJ {
 				t.Errorf(
 					"%.4g J at the end of contact, against %.4g J uncoupled",
@@ -357,12 +368,17 @@ func availableEnergyJ(model *DoubleHead, output DoubleHeadOutput) float64 {
 func strikeEnergies(
 	t *testing.T,
 	config PhysicalDrum,
+	channelCapOverride float64,
 ) (*DoubleHead, float64, float64) {
 	t.Helper()
 
 	model, err := NewDoubleHead(config)
 	if err != nil {
 		t.Fatal(err)
+	}
+
+	if channelCapOverride != 0 {
+		model.channelTensionCap = channelCapOverride
 	}
 
 	if err := model.Trigger(1); err != nil {

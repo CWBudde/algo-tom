@@ -120,6 +120,9 @@ func renderBeyond(bank []float64, velocity, scale, speed float64) ([]float64, er
 		return nil, err
 	}
 
+	// Results 23 and 24 were measured before tomparams scaled the coefficients with
+	// the head's area, so that factor comes out again.
+	scale *= math.Pow(config.Batter.RadiusM/physical.DefaultPhysicalDrum().Batter.RadiusM, 2)
 	config.Nonlinearity.BatterTensionCoefficientNPerM3 *= scale
 	config.Nonlinearity.ResonantTensionCoefficientNPerM3 *= scale
 	config.Strike.VelocityMPerS = speed

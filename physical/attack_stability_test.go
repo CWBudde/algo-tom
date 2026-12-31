@@ -381,7 +381,10 @@ func TestValidatedEndpointsRenderFinite(t *testing.T) {
 	// the pair rather than the field. That is the validator doing its job — but
 	// it does mean these six single-field endpoints are *not* covered by the
 	// render check below, which nothing said until now.
-	const wantSkipped = 6
+	//
+	// Five since the tension cap came down to 0.15: the smaller detune lets the
+	// sample-rate floor pass the alias bound, so that endpoint is rendered now.
+	const wantSkipped = 5
 
 	skipped := make([]string, 0, len(endpoints))
 

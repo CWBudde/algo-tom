@@ -324,3 +324,42 @@ func spreadBank() []float64 {
 
 	return out
 }
+
+// TestTensionCoefficientFollowsTheHeadArea holds Berger's 1/A: a head of two
+// thirds the diameter stretches 2.25 times as much for the same deflection.
+func TestTensionCoefficientFollowsTheHeadArea(t *testing.T) {
+	t.Parallel()
+
+	shipped := physical.DefaultPhysicalDrum()
+	values := Defaults()
+	values[ParamDiameter] = specs[ParamDiameter].Unmap(shipped.Batter.RadiusM * 2 * 2 / 3)
+
+	config, err := Config(values, NeutralDecayAmount, 48_000)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	sizeRatio := shipped.Batter.RadiusM / config.Batter.RadiusM
+	ratio := sizeRatio * sizeRatio
+	if math.Abs(ratio-2.25) > 0.01 {
+		t.Fatalf("the test drum's area ratio is %.3f, want 2.25", ratio)
+	}
+
+	for _, head := range []struct {
+		name      string
+		got, want float64
+	}{
+		{
+			"batter", config.Nonlinearity.BatterTensionCoefficientNPerM3,
+			ratio * shipped.Nonlinearity.BatterTensionCoefficientNPerM3,
+		},
+		{
+			"resonant", config.Nonlinearity.ResonantTensionCoefficientNPerM3,
+			ratio * shipped.Nonlinearity.ResonantTensionCoefficientNPerM3,
+		},
+	} {
+		if math.Abs(head.got-head.want) > 1e-9*head.want {
+			t.Errorf("%s coefficient = %.4g N/m3, want %.4g", head.name, head.got, head.want)
+		}
+	}
+}

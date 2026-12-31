@@ -440,9 +440,8 @@ func TestHertzianContactReachesPastTheModalCeiling(t *testing.T) {
 	// mode coupling deposits energy at 2f_a +/- f_b regardless of what |F(f)|
 	// does there, so it fills part of the very band the half-sine's zero comb
 	// had deleted, and it does that on the *prescribed* side. That is why the
-	// 800 Hz advantage falls from 17.5 dB to 13.3 dB while 1500 and 2500 Hz
-	// barely move — the coupling doing what P9/M1 predicted, not the contact
-	// model losing ground.
+	// Hertzian advantage up to 1500 Hz is mostly smaller with it. Measured at a full
+	// strike of 10 m/s; the table for 3 m/s is in docs/physical-contact.md.
 	cases := []struct {
 		frequencyHz           float64
 		prescribedDB          float64
@@ -450,13 +449,13 @@ func TestHertzianContactReachesPastTheModalCeiling(t *testing.T) {
 		uncoupledPrescribedDB float64
 		uncoupledHertzianDB   float64
 	}{
-		{400, -28.7, -14.6, -35.8, -27.5},
-		{504, -27.7, -22.2, -39.7, -34.2},
-		{635, -31.7, -26.4, -38.7, -26.1},
-		{800, -40.8, -27.6, -50.2, -32.7},
-		{1500, -61.8, -40.9, -62.0, -41.2},
-		{2500, -70.8, -42.5, -71.2, -42.6},
-		{4000, -76.8, -51.2, -77.2, -51.0},
+		{400, -12.6, -5.7, -22.9, -18.4},
+		{504, -16.4, -7.5, -35.7, -28.0},
+		{635, -31.8, -31.7, -44.0, -31.5},
+		{800, -24.0, -19.1, -37.8, -30.6},
+		{1500, -45.2, -37.4, -51.1, -39.8},
+		{2500, -61.6, -34.6, -65.9, -36.5},
+		{4000, -69.6, -38.6, -71.6, -40.4},
 	}
 
 	frequencies := make([]float64, len(cases))

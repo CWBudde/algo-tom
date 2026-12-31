@@ -22,15 +22,26 @@ func TestNonlinearTensionProducesVelocityDependentPitchGlide(t *testing.T) {
 
 	// In cents, because that is the unit the property is stated in: a glide has
 	// to be heard as a bend, and the ratio test below passes at 38 cents, which
-	// is not. 60 is a floor with the shipped 102.8 well clear of it; the ceiling
-	// is there because the tension cap is at 157 cents and a glide pressed
-	// against it stops being velocity-dependent.
+	// is not. 60 is that floor. The ceiling is the largest published bend of a
+	// tom struck hard; they run from 130 to 165 cents (docs/physical-cavity.md).
+	// It was 140 while a full strike stayed below the tension cap.
 	glideCents := 1200 * math.Log2(loudEarly/loudLate)
 	t.Logf("loud glide %.1f cents", glideCents)
 
-	if glideCents < 60 || glideCents > 140 {
-		t.Fatalf("loud glide %.1f cents outside [60, 140]", glideCents)
+	if glideCents < 60 || glideCents > 165 {
+		t.Fatalf("loud glide %.1f cents outside [60, 165]", glideCents)
 	}
+
+	// A full strike reaches the cap, which flattens the bend. It must not stop
+	// growing on the way there, or the upper half of the velocity range bends alike.
+	halfEarly, halfLate := nonlinearFirstModeFrequencies(t, 0.5)
+	halfCents := 1200 * math.Log2(halfEarly/halfLate)
+	t.Logf("half-velocity glide %.1f cents", halfCents)
+
+	if glideCents < 1.25*halfCents {
+		t.Fatalf("a full strike bends by %.1f cents and half of one by %.1f", glideCents, halfCents)
+	}
+
 	if loudEarly <= loudLate*1.015 {
 		t.Fatalf(
 			"loud frequency did not glide down enough: %.3f -> %.3f Hz",

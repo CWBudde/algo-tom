@@ -1888,6 +1888,15 @@ than the item described. The number is kept because things point at it.
       render digests and a new calibration fixture, and changes quiet playing too,
       because the velocity control scales with the full strike.
 
+      **Tried the same day on `feat/full-strike-10` (Result 24c):** at 10 m/s the 12"
+      default bends by 324 cents against 130 to 165 published, because the mode
+      coupling is unbounded. Bound it first.
+
+      **Bounded 2026-12-31 (Result 24d):** 192 cents with the tension limit at 0.20,
+      149 at 0.15. **Decided for 0.15**, and the failing tests are settled (Result
+      24e). Open: the render digests and the fixture, which need an amd64 runner,
+      and a check of algo-drum against the new defaults.
+
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one
 test depending on a measured number; the long-ringing spurious mode is either

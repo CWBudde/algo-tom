@@ -356,11 +356,13 @@ func TestHessianReportsSoftRadiusPairWithoutClaimingFlatness(t *testing.T) {
 
 	// Read against the floor an exact symmetry reaches in the same run, at the
 	// same steps — which is the only calibrated zero this measurement has.
-	low, _, steps := contrastRange(report.Predictions.AngleRotation.Samples, swap.Samples)
-	if steps < 2 || low < symmetryContrast {
+	floor := report.Predictions.AngleRotation.Samples
+
+	low, _, steps := contrastRange(floor, swap.Samples)
+	if steps < 2 || 2*stepsAbove(floor, swap.Samples) < steps {
 		t.Errorf("the exchange direction comes within %.3g of the floor an exact symmetry "+
-			"reaches over %d steps; the exchange is discrete and has no flat direction to sit on",
-			low, steps)
+			"reaches, and near it at most of %d steps; the exchange is discrete and has no "+
+			"flat direction to sit on", low, steps)
 	}
 
 	if !strings.HasPrefix(swap.Verdict, "borne out") {
@@ -673,5 +675,29 @@ func TestIdentifiabilityRefusesAFingerprintMismatch(t *testing.T) {
 	})
 	if !errors.Is(err, errCheckpointMismatch) {
 		t.Errorf("runIdentifiability across a moved baseline: %v", err)
+	}
+}
+
+// TestAgainstFloorIsNotDecidedByOneRoundedStep feeds the verdict a floor that is
+// pure rounding, which grows as one over the step squared. A direction with real
+// curvature may drown in it at the smallest step; a flat one does at all of them.
+func TestAgainstFloorIsNotDecidedByOneRoundedStep(t *testing.T) {
+	t.Parallel()
+
+	var floor, curved, flat []StepSample
+
+	for _, step := range []float64{1e-4, 3e-4, 1e-3, 3e-3} {
+		rounding, real, noise := 7e-10/(step*step), 5.0, -9e-10/(step*step)
+		floor = append(floor, StepSample{Step: step, Curvature: &rounding})
+		curved = append(curved, StepSample{Step: step, Curvature: &real})
+		flat = append(flat, StepSample{Step: step, Curvature: &noise})
+	}
+
+	if verdict := againstFloor(curved, floor, "it", "", ""); !strings.HasPrefix(verdict, "borne out") {
+		t.Errorf("a curvature of 5 at every step: %s", verdict)
+	}
+
+	if verdict := againstFloor(flat, floor, "it", "", ""); !strings.HasPrefix(verdict, "REFUTED") {
+		t.Errorf("a direction at the floor at every step: %s", verdict)
 	}
 }

@@ -588,9 +588,14 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			AngleRad:       0.2,
 			ContactRadiusM: 0.01,
 			MalletMassKg:   0.015,
-			VelocityMPerS:  3,
-			Hardness01:     0.7,
-			Contact:        DefaultContact(),
+			// How fast the stick lands at velocity 1. With the mallet mass it is
+			// 0.150 Ns, inside the 0.114-0.172 Ns measured on seven real strokes;
+			// the 3 m/s this shipped with was 0.045 and could not bend the pitch as
+			// far as a hard hit does. See docs/physical-objective-validation.md,
+			// Result 24.
+			VelocityMPerS: 10,
+			Hardness01:    0.7,
+			Contact:       DefaultContact(),
 		},
 		Cavity: Cavity{
 			Enabled:    true,
@@ -647,8 +652,13 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			// nonlinear.go.
 			BatterTensionCoefficientNPerM3:   9.6e6,
 			ResonantTensionCoefficientNPerM3: 6.4e6,
-			MaximumTensionRatio:              0.2,
-			Coupling:                         DefaultNonlinearCoupling(),
+			// 0.15, not the 0.2 it was fitted beside: a full strike reaches the cap
+			// now, so the cap sets how far a hard hit bends. At 0.2 the isolated drum
+			// bends by 192 cents and at 0.15 by 149, where published toms reach 130
+			// to 165. The multiplier table above is for a 3 m/s strike and the old
+			// cap. See docs/physical-objective-validation.md, Result 24.
+			MaximumTensionRatio: 0.15,
+			Coupling:            DefaultNonlinearCoupling(),
 		},
 		Attack: Attack{
 			Enabled: true,
@@ -713,7 +723,7 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			// in the voice, with the attack layer included. Small because the
 			// radiated sum is now a volume acceleration in m³/s² rather than a
 			// bare modal velocity.
-			OutputGain: 0.0048,
+			OutputGain: 0.00128,
 		},
 	}
 }
@@ -799,6 +809,11 @@ func DecodeConfig(data []byte) (PhysicalDrum, error) {
 	return config, nil
 }
 
+// softStrikeOutputGain is the gain fitted when a full strike was 3 m/s. Documents
+// old enough to need a gain from here carry that strike, so it stays what it was
+// when the default moved to a harder one.
+const softStrikeOutputGain = 0.0048
+
 func migrateV1Config(config *PhysicalDrum) {
 	defaults := DefaultPhysicalDrum()
 
@@ -811,7 +826,7 @@ func migrateV1Config(config *PhysicalDrum) {
 
 	// P1's scalar gain preceded distance attenuation and radiation filtering.
 	// Move legacy configs onto the P2 output level.
-	config.Pickup.OutputGain = defaults.Pickup.OutputGain
+	config.Pickup.OutputGain = softStrikeOutputGain
 }
 
 func migrateV2Config(config *PhysicalDrum) {
@@ -874,11 +889,11 @@ func migrateV7Config(config *PhysicalDrum) {
 	//
 	// Its output gain, however, was fitted against the old sum and would be
 	// roughly two orders of magnitude hot against this one, so it moves to the
-	// calibrated default. Note this migration has no production caller —
+	// one calibrated for the strike those documents carry. Note this migration has no production caller —
 	// EncodeConfig/DecodeConfig are used by tests, and the voice rebuilds from
 	// DefaultPhysicalDrum on every edit — so it is for internal consistency, not
 	// for user state.
-	config.Pickup.OutputGain = DefaultPhysicalDrum().Pickup.OutputGain
+	config.Pickup.OutputGain = softStrikeOutputGain
 
 	// Version 8 is also where the attack layer arrived, so a genuine document
 	// from here or earlier has no attack block at all and it decodes to zeros,

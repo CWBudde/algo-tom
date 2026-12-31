@@ -407,10 +407,10 @@ func TestAUniformlyDampedBankIsRejectedByTheBandMeasurement(t *testing.T) {
 // The attack layer is three bands of shaped noise decaying at rates read off the
 // head's own loss law, so it could in principle be producing the 1/f the modal
 // bank is being credited with. It is not: removing it moves the slope from
-// -0.917 to -0.828.
+// -0.999 to -1.057.
 //
-// That difference is worth naming rather than waving through. It is 0.089, which
-// is 180x the estimator's floor — so the layer is *not* neutral to this
+// That difference is worth naming rather than waving through. It is 0.058, which
+// is over 100x the estimator's floor — so the layer is *not* neutral to this
 // measurement, it simply is not the source of the trend. The agreement asserted
 // is therefore against the shape budget, which is what a mechanism inside the
 // instrument is allowed to move, and not against the estimator floor, which is
@@ -420,6 +420,11 @@ func TestTheAttackLayerDoesNotSetTheRenderedDampingSlope(t *testing.T) {
 
 	config := DefaultPhysicalDrum()
 	config.SampleRateHz = 48_000
+	// The uniform air mode only. The transverse ones ring for 2.8 s at a loss nobody
+	// has measured (PLAN.md N19), and at a full strike the coupling drives them far
+	// enough that without the noise the 1260 Hz band reads their tail, 76 dB below
+	// the peak, and not the heads: 2.13 s, against 0.09 s with ordinary air damping.
+	config.Cavity.ModeCount = 1
 
 	centres, _, withAttack := bandSlope(t, config)
 

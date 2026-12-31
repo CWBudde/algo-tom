@@ -161,6 +161,14 @@ func Config(values01 []float64, decayAmount, sampleRateHz float64) (physical.Phy
 	config.SampleRateHz = sampleRateHz
 
 	diameterM := value(ParamDiameter)
+
+	// The tension coefficients are quoted at the default size and Berger's law
+	// divides by the head's area, so a smaller head stiffens more for the same
+	// deflection. The coupling coefficient already carries the area and is left
+	// alone.
+	sizeRatio := 2 * config.Batter.RadiusM / diameterM
+	areaScale := sizeRatio * sizeRatio
+
 	config.Batter.RadiusM = diameterM / 2
 	config.Resonant.RadiusM = diameterM / 2
 	// RetuneTension, not a bare assignment: the loss coefficients in the default
@@ -189,8 +197,8 @@ func Config(values01 []float64, decayAmount, sampleRateHz float64) (physical.Phy
 
 	nonlinearScale := value(ParamNonlinearity)
 	config.Nonlinearity.Enabled = nonlinearScale > 0
-	config.Nonlinearity.BatterTensionCoefficientNPerM3 *= nonlinearScale
-	config.Nonlinearity.ResonantTensionCoefficientNPerM3 *= nonlinearScale
+	config.Nonlinearity.BatterTensionCoefficientNPerM3 *= nonlinearScale * areaScale
+	config.Nonlinearity.ResonantTensionCoefficientNPerM3 *= nonlinearScale * areaScale
 
 	config.Attack.LevelRelative = value(ParamAttackLevel)
 	config.Attack.CentreHz = value(ParamAttackTone)

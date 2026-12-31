@@ -1171,398 +1171,398 @@
         "pickupAngleRad": 0,
         "pickupDistanceM": 0.1,
         "waveform": {
-          "peak": 0.11930833981304656,
-          "rms": 0.00961556899069457,
-          "energy": 6.657060025066103,
-          "crestFactor": 12.407829420027744
+          "peak": 0.10605185761160611,
+          "rms": 0.008547172436172843,
+          "energy": 5.259899279064442,
+          "crestFactor": 12.407829420028973
         },
         "decay": {
-          "RT60": 0.21344218112545088,
-          "EDT": 0.21306271188789425,
-          "T20": 0.2133333416652442,
-          "T30": 0.21344218112545088,
-          "C50": 13.857305416758454,
-          "C80": 22.484555610729657,
-          "D50": 0.9604851696371894,
-          "D80": 0.9943882229194558,
-          "CenterTime": 0.015195512417001763,
+          "RT60": 0.21344218112545268,
+          "EDT": 0.21306271188789133,
+          "T20": 0.2133333416652469,
+          "T30": 0.21344218112545268,
+          "C50": 13.85730541675833,
+          "C80": 22.484555610729235,
+          "D50": 0.9604851696372181,
+          "D80": 0.994388222919488,
+          "CenterTime": 0.015195512417001983,
           "PeakIndex": 382
         },
         "spectrum": {
-          "centroidHz": 194.73182483518875,
+          "centroidHz": 194.7318248351935,
           "rolloffHz": 152.34375,
-          "bandwidthHz": 6.714010582347271,
-          "flatness": 0.00009107380988009207
+          "bandwidthHz": 6.714010582347214,
+          "flatness": 0.00009107693624369877
         },
         "spectralPeaks": [
           {
-            "frequencyHz": 149.98504783351464,
-            "magnitude": 14.103499281367288
+            "frequencyHz": 149.98504783351467,
+            "magnitude": 12.536443805659738
           },
           {
-            "frequencyHz": 540.7847864082011,
-            "magnitude": 1.017876968755908
+            "frequencyHz": 540.784786408201,
+            "magnitude": 0.9047795277830267
           },
           {
-            "frequencyHz": 344.66316051631946,
-            "magnitude": 0.2061419513271815
+            "frequencyHz": 344.6631605163197,
+            "magnitude": 0.1832372900686208
           },
           {
             "frequencyHz": 737.6488959672588,
-            "magnitude": 0.20490356475578986
+            "magnitude": 0.18213650200514783
           },
           {
             "frequencyHz": 935.4309117534424,
-            "magnitude": 0.05919049362789913
+            "magnitude": 0.05261377211368854
           },
           {
             "frequencyHz": 1134.0435160008303,
-            "magnitude": 0.04959467777835971
+            "magnitude": 0.04408415802520935
           },
           {
-            "frequencyHz": 42.24158029398671,
-            "magnitude": 0.021484143173654692
+            "frequencyHz": 42.241580295363214,
+            "magnitude": 0.019097016154354617
           },
           {
-            "frequencyHz": 375.5257538985496,
-            "magnitude": 0.0016486309068256511
+            "frequencyHz": 375.52575389663417,
+            "magnitude": 0.00146544969496238
           }
         ],
         "pitchTrack": [
           {
             "timeSeconds": 0.042666666666666665,
             "frequencyHz": 149.86371289440677,
-            "magnitude": 44.624183265517026
+            "magnitude": 39.66594068045929
           },
           {
             "timeSeconds": 0.064,
-            "frequencyHz": 149.92225260016264,
-            "magnitude": 22.486815815686896
+            "frequencyHz": 149.92225260016272,
+            "magnitude": 19.988280725054683
           },
           {
             "timeSeconds": 0.08533333333333333,
             "frequencyHz": 149.92290644689055,
-            "magnitude": 11.261440104056554
+            "magnitude": 10.010168981383508
           },
           {
             "timeSeconds": 0.10666666666666667,
-            "frequencyHz": 149.92264823931998,
-            "magnitude": 5.639106186491922
+            "frequencyHz": 149.92264823932,
+            "magnitude": 5.012538832437299
           },
           {
             "timeSeconds": 0.128,
-            "frequencyHz": 149.9224342637591,
-            "magnitude": 2.824016443641877
+            "frequencyHz": 149.92243426375904,
+            "magnitude": 2.510236838792807
           },
           {
             "timeSeconds": 0.14933333333333335,
-            "frequencyHz": 149.92308856133639,
-            "magnitude": 1.4141967979915278
+            "frequencyHz": 149.92308856133644,
+            "magnitude": 1.2570638204369218
           },
           {
             "timeSeconds": 0.17066666666666666,
-            "frequencyHz": 149.92229753001956,
-            "magnitude": 0.7081697952731272
+            "frequencyHz": 149.92229753001953,
+            "magnitude": 0.6294842624650092
           },
           {
             "timeSeconds": 0.192,
-            "frequencyHz": 149.9229039380839,
-            "magnitude": 0.3546538809373589
+            "frequencyHz": 149.92290393808386,
+            "magnitude": 0.31524789416654686
           },
           {
             "timeSeconds": 0.21333333333333335,
-            "frequencyHz": 149.922565173595,
-            "magnitude": 0.17758982635992177
+            "frequencyHz": 149.92256517359502,
+            "magnitude": 0.15785762343104554
           },
           {
             "timeSeconds": 0.23466666666666666,
-            "frequencyHz": 149.92236464318765,
-            "magnitude": 0.08893509246803104
+            "frequencyHz": 149.92236464318773,
+            "magnitude": 0.07905341552714062
           },
           {
             "timeSeconds": 0.256,
-            "frequencyHz": 149.9230152957295,
-            "magnitude": 0.044536067517781545
+            "frequencyHz": 149.92301529572933,
+            "magnitude": 0.039587615571362166
           },
           {
             "timeSeconds": 0.2773333333333333,
-            "frequencyHz": 149.9224255849962,
-            "magnitude": 0.022301787762236583
+            "frequencyHz": 149.92242558499618,
+            "magnitude": 0.019823811344210632
           },
           {
             "timeSeconds": 0.2986666666666667,
-            "frequencyHz": 149.92327523368283,
-            "magnitude": 0.011169180325636312
+            "frequencyHz": 149.92327523368297,
+            "magnitude": 0.00992816028945461
           },
           {
             "timeSeconds": 0.32,
-            "frequencyHz": 149.92269719664725,
-            "magnitude": 0.00559297794296207
+            "frequencyHz": 149.92269719664705,
+            "magnitude": 0.004971535949299653
           },
           {
             "timeSeconds": 0.3413333333333333,
-            "frequencyHz": 149.9221349909613,
-            "magnitude": 0.0028008867586727985
+            "frequencyHz": 149.92213499096133,
+            "magnitude": 0.002489677118820267
           },
           {
             "timeSeconds": 0.3626666666666667,
-            "frequencyHz": 149.9222384615491,
-            "magnitude": 0.0014025311530265754
+            "frequencyHz": 149.92223846154914,
+            "magnitude": 0.001246694358245836
           },
           {
             "timeSeconds": 0.384,
             "frequencyHz": 149.92165970176697,
-            "magnitude": 0.0007022738494878187
+            "magnitude": 0.0006242434217669466
           },
           {
             "timeSeconds": 0.4053333333333333,
-            "frequencyHz": 149.92346220874055,
-            "magnitude": 0.0003517012177498415
+            "frequencyHz": 149.9234622087404,
+            "magnitude": 0.0003126233046665251
           },
           {
             "timeSeconds": 0.4266666666666667,
-            "frequencyHz": 149.92479745465985,
-            "magnitude": 0.00017613700046743657
+            "frequencyHz": 149.9247974546599,
+            "magnitude": 0.0001565662226377221
           },
           {
             "timeSeconds": 0.448,
-            "frequencyHz": 149.92460481158957,
-            "magnitude": 0.00008822875639586127
+            "frequencyHz": 149.92460481158986,
+            "magnitude": 0.00007842556124076572
           },
           {
             "timeSeconds": 0.4693333333333333,
-            "frequencyHz": 149.92245975430512,
-            "magnitude": 0.00004418427995124733
+            "frequencyHz": 149.92245975430524,
+            "magnitude": 0.00003927491551222014
           },
           {
             "timeSeconds": 0.49066666666666664,
-            "frequencyHz": 149.91754575595442,
-            "magnitude": 0.00002212048648654951
+            "frequencyHz": 149.91754575595405,
+            "magnitude": 0.00001966265465471041
           },
           {
             "timeSeconds": 0.512,
-            "frequencyHz": 149.9153008322507,
-            "magnitude": 0.000011070178910142985
+            "frequencyHz": 149.9153008322501,
+            "magnitude": 0.0000098401590312373
           },
           {
             "timeSeconds": 0.5333333333333333,
-            "frequencyHz": 149.92190999919336,
-            "magnitude": 0.0000055414484029504735
+            "frequencyHz": 149.92190999919347,
+            "magnitude": 0.000004925731913733515
           },
           {
             "timeSeconds": 0.5546666666666666,
-            "frequencyHz": 149.93273353908674,
-            "magnitude": 0.0000027764519655604073
+            "frequencyHz": 149.93273353908816,
+            "magnitude": 0.000002467957302720552
           },
           {
             "timeSeconds": 0.576,
-            "frequencyHz": 149.9445736716973,
-            "magnitude": 0.000001392699483041998
+            "frequencyHz": 149.9445736716961,
+            "magnitude": 0.000001237955096037606
           },
           {
             "timeSeconds": 0.5973333333333334,
-            "frequencyHz": 149.93213283948845,
-            "magnitude": 6.985155943150767e-7
+            "frequencyHz": 149.93213283948882,
+            "magnitude": 6.20902750502569e-7
           },
           {
             "timeSeconds": 0.6186666666666667,
-            "frequencyHz": 149.9025677762956,
-            "magnitude": 3.4956134353684807e-7
+            "frequencyHz": 149.9025677762976,
+            "magnitude": 3.107211942551325e-7
           },
           {
             "timeSeconds": 0.64,
-            "frequencyHz": 149.86656470130492,
-            "magnitude": 1.7438882125698837e-7
+            "frequencyHz": 149.8665647012933,
+            "magnitude": 1.5501228556178064e-7
           },
           {
             "timeSeconds": 0.6613333333333333,
-            "frequencyHz": 149.87256013201736,
-            "magnitude": 8.6817655989628e-8
+            "frequencyHz": 149.87256013202034,
+            "magnitude": 7.717124976853913e-8
           },
           {
             "timeSeconds": 0.6826666666666666,
-            "frequencyHz": 149.95966093244087,
-            "magnitude": 4.350033720155294e-8
+            "frequencyHz": 149.9596609324492,
+            "magnitude": 3.866696640133946e-8
           },
           {
             "timeSeconds": 0.704,
-            "frequencyHz": 150.05761587152168,
-            "magnitude": 2.195647791797833e-8
+            "frequencyHz": 150.05761587151792,
+            "magnitude": 1.9516869260365616e-8
           },
           {
             "timeSeconds": 0.7253333333333334,
-            "frequencyHz": 150.0942910049341,
-            "magnitude": 1.1185359816973428e-8
+            "frequencyHz": 150.0942910049674,
+            "magnitude": 9.942542059506286e-9
           },
           {
             "timeSeconds": 0.7466666666666667,
-            "frequencyHz": 149.88339758337355,
-            "magnitude": 5.630762635505431e-9
+            "frequencyHz": 149.8833975833973,
+            "magnitude": 5.005122342673653e-9
           },
           {
             "timeSeconds": 0.768,
-            "frequencyHz": 149.62657928756406,
-            "magnitude": 2.773284717488069e-9
+            "frequencyHz": 149.6265792875507,
+            "magnitude": 2.465141971104538e-9
           },
           {
             "timeSeconds": 0.7893333333333333,
-            "frequencyHz": 149.36495406055485,
-            "magnitude": 1.3287775270358167e-9
+            "frequencyHz": 149.36495406052703,
+            "magnitude": 1.1811355795858754e-9
           },
           {
             "timeSeconds": 0.8106666666666666,
-            "frequencyHz": 149.65337936490474,
-            "magnitude": 6.410025986357584e-10
+            "frequencyHz": 149.6533793649658,
+            "magnitude": 5.697800876776609e-10
           },
           {
             "timeSeconds": 0.832,
-            "frequencyHz": 150.71314206652946,
-            "magnitude": 3.3501878483021747e-10
+            "frequencyHz": 150.71314206659775,
+            "magnitude": 2.9779447540641166e-10
           },
           {
             "timeSeconds": 0.8533333333333334,
-            "frequencyHz": 151.40476045655527,
-            "magnitude": 1.8584065843076462e-10
+            "frequencyHz": 151.40476045646443,
+            "magnitude": 1.6519169638476337e-10
           },
           {
             "timeSeconds": 0.8746666666666667,
-            "frequencyHz": 150.60414355164755,
-            "magnitude": 1.0436360053169606e-10
+            "frequencyHz": 150.60414355147935,
+            "magnitude": 9.276764491849625e-11
           },
           {
             "timeSeconds": 0.896,
-            "frequencyHz": 148.57599894059857,
-            "magnitude": 5.077683319273604e-11
+            "frequencyHz": 148.57599894056386,
+            "magnitude": 4.513496283791376e-11
           },
           {
             "timeSeconds": 0.9173333333333333,
-            "frequencyHz": 147.18545282308932,
-            "magnitude": 2.1175258103719312e-11
+            "frequencyHz": 147.18545282381353,
+            "magnitude": 1.882245164773665e-11
           },
           {
             "timeSeconds": 0.9386666666666666,
-            "frequencyHz": 108.19335403531804,
-            "magnitude": 1.3190437091398392e-11
+            "frequencyHz": 108.19335470958171,
+            "magnitude": 1.1724832969439574e-11
           },
           {
             "timeSeconds": 0.96,
-            "frequencyHz": 78.19826306722916,
-            "magnitude": 9.007142510144318e-12
+            "frequencyHz": 78.19826377582022,
+            "magnitude": 8.006348897492899e-12
           },
           {
             "timeSeconds": 0.9813333333333333,
-            "frequencyHz": 15.489684984575627,
-            "magnitude": 6.079279030873936e-12
+            "frequencyHz": 15.48968413227117,
+            "magnitude": 5.403803583109596e-12
           },
           {
             "timeSeconds": 1.0026666666666666,
-            "frequencyHz": 28.96935475039611,
-            "magnitude": 4.322704847732349e-12
+            "frequencyHz": 28.96935380287434,
+            "magnitude": 3.842404309192803e-12
           },
           {
             "timeSeconds": 1.024,
-            "frequencyHz": 54.43642306200091,
-            "magnitude": 3.0356042676145366e-12
+            "frequencyHz": 54.43642336671731,
+            "magnitude": 2.698314904529464e-12
           },
           {
             "timeSeconds": 1.0453333333333332,
-            "frequencyHz": 48.02868443439285,
-            "magnitude": 2.0466226815126256e-12
+            "frequencyHz": 48.028684632227474,
+            "magnitude": 1.8192201613437902e-12
           },
           {
             "timeSeconds": 1.0666666666666667,
-            "frequencyHz": 58.090149760571684,
-            "magnitude": 1.4288715337138148e-12
+            "frequencyHz": 58.09014869577085,
+            "magnitude": 1.2701080300133117e-12
           },
           {
             "timeSeconds": 1.088,
-            "frequencyHz": 72.47159208562202,
-            "magnitude": 1.0180358389131246e-12
+            "frequencyHz": 72.4715917938199,
+            "magnitude": 9.049207457259496e-13
           },
           {
             "timeSeconds": 1.1093333333333333,
-            "frequencyHz": 54.73143569982453,
-            "magnitude": 6.919924058283073e-13
+            "frequencyHz": 54.73143567343229,
+            "magnitude": 6.151043607375158e-13
           },
           {
             "timeSeconds": 1.1306666666666667,
-            "frequencyHz": 36.61345179449764,
-            "magnitude": 4.72192111295143e-13
+            "frequencyHz": 36.613450914779385,
+            "magnitude": 4.1972632116348085e-13
           },
           {
             "timeSeconds": 1.152,
-            "frequencyHz": 60.62476629730583,
-            "magnitude": 3.373981817943874e-13
+            "frequencyHz": 60.62476609948376,
+            "magnitude": 2.9990949493125733e-13
           },
           {
             "timeSeconds": 1.1733333333333333,
-            "frequencyHz": 63.17230842572799,
-            "magnitude": 2.3423779390184137e-13
+            "frequencyHz": 63.1723086110404,
+            "magnitude": 2.0821137235608506e-13
           },
           {
             "timeSeconds": 1.1946666666666668,
-            "frequencyHz": 41.83654926318751,
-            "magnitude": 1.578323950645044e-13
+            "frequencyHz": 41.83654881850572,
+            "magnitude": 1.4029546228094676e-13
           },
           {
             "timeSeconds": 1.216,
-            "frequencyHz": 54.7574381929226,
-            "magnitude": 1.112611369742585e-13
+            "frequencyHz": 54.7574379797461,
+            "magnitude": 9.889878842288244e-14
           },
           {
             "timeSeconds": 1.2373333333333334,
-            "frequencyHz": 67.97672438146654,
-            "magnitude": 7.879534549241143e-14
+            "frequencyHz": 67.97672422606333,
+            "magnitude": 7.004030710520424e-14
           },
           {
             "timeSeconds": 1.2586666666666666,
-            "frequencyHz": 49.35839990444961,
-            "magnitude": 5.323740712545211e-14
+            "frequencyHz": 49.35839964261416,
+            "magnitude": 4.73221396677242e-14
           },
           {
             "timeSeconds": 1.28,
-            "frequencyHz": 43.026304937102154,
-            "magnitude": 3.670031894725887e-14
+            "frequencyHz": 43.026303361768434,
+            "magnitude": 3.2622505732477004e-14
           },
           {
             "timeSeconds": 1.3013333333333332,
-            "frequencyHz": 65.64119687440683,
-            "magnitude": 2.6246978081234555e-14
+            "frequencyHz": 65.64119681121856,
+            "magnitude": 2.3330647183598456e-14
           },
           {
             "timeSeconds": 1.3226666666666667,
-            "frequencyHz": 59.974549156250035,
-            "magnitude": 1.803380756230303e-14
+            "frequencyHz": 59.97454992634119,
+            "magnitude": 1.603005116591575e-14
           },
           {
             "timeSeconds": 1.344,
-            "frequencyHz": 39.42075040825655,
-            "magnitude": 1.2202398325156219e-14
+            "frequencyHz": 39.42075066929476,
+            "magnitude": 1.0846576288931603e-14
           },
           {
             "timeSeconds": 1.3653333333333333,
-            "frequencyHz": 58.59802762768588,
-            "magnitude": 8.671079089816038e-15
+            "frequencyHz": 58.598027349870776,
+            "magnitude": 7.707625857669212e-15
           },
           {
             "timeSeconds": 1.3866666666666667,
-            "frequencyHz": 66.4954584844944,
-            "magnitude": 6.087992131088519e-15
+            "frequencyHz": 66.49545905622021,
+            "magnitude": 5.411548560827598e-15
           },
           {
             "timeSeconds": 1.408,
-            "frequencyHz": 44.76745327708302,
-            "magnitude": 4.0995368021030465e-15
+            "frequencyHz": 44.767453514167315,
+            "magnitude": 3.644032712950919e-15
           },
           {
             "timeSeconds": 1.4293333333333333,
-            "frequencyHz": 47.93329771919503,
-            "magnitude": 2.8568131298326154e-15
+            "frequencyHz": 47.93329671060836,
+            "magnitude": 2.5393894488122872e-15
           },
           {
             "timeSeconds": 1.4506666666666668,
-            "frequencyHz": 67.39604915849674,
-            "magnitude": 2.0375341902315865e-15
+            "frequencyHz": 67.39604910876785,
+            "magnitude": 1.8111415024489183e-15
           }
         ]
       }
@@ -1578,398 +1578,398 @@
         "pickupAngleRad": 0,
         "pickupDistanceM": 0.1,
         "waveform": {
-          "peak": 0.4351852213756548,
-          "rms": 0.033807975410604804,
-          "energy": 82.29450249821225,
-          "crestFactor": 12.872265082136417
+          "peak": 0.3868313078894525,
+          "rms": 0.03005153369831505,
+          "energy": 65.02281678870948,
+          "crestFactor": 12.872265082135947
         },
         "decay": {
-          "RT60": 0.21454831857784792,
+          "RT60": 0.2145483185778496,
           "EDT": 0.21379259746783133,
-          "T20": 0.2139260787973904,
-          "T30": 0.21454831857784792,
-          "C50": 13.898447797192762,
-          "C80": 22.481640934721877,
-          "D50": 0.9608431524949927,
-          "D80": 0.9943844765857577,
-          "CenterTime": 0.015380036761766866,
+          "T20": 0.21392607879739006,
+          "T30": 0.2145483185778496,
+          "C50": 13.898447797192969,
+          "C80": 22.481640934722144,
+          "D50": 0.9608431524949634,
+          "D80": 0.9943844765857237,
+          "CenterTime": 0.015380036761766502,
           "PeakIndex": 370
         },
         "spectrum": {
-          "centroidHz": 188.52162429300765,
+          "centroidHz": 188.52162429299477,
           "rolloffHz": 152.34375,
-          "bandwidthHz": 6.711154397730041,
-          "flatness": 0.000059877848724997
+          "bandwidthHz": 6.711154397730013,
+          "flatness": 0.00005987765458770215
         },
         "spectralPeaks": [
           {
             "frequencyHz": 149.98901777034175,
-            "magnitude": 48.99223284820264
+            "magnitude": 43.54865142062409
           },
           {
             "frequencyHz": 344.6816914694706,
-            "magnitude": 4.305303779100465
+            "magnitude": 3.8269366925337254
           },
           {
-            "frequencyHz": 540.777487799901,
-            "magnitude": 2.6133288049961765
+            "frequencyHz": 540.7774877999011,
+            "magnitude": 2.322958937774399
           },
           {
-            "frequencyHz": 737.6333282547968,
-            "magnitude": 0.23456952828637018
+            "frequencyHz": 737.6333282547969,
+            "magnitude": 0.20850624736568205
           },
           {
             "frequencyHz": 935.4266129332253,
-            "magnitude": 0.13325674043223001
+            "magnitude": 0.11845043593975714
           },
           {
             "frequencyHz": 1134.072827880978,
-            "magnitude": 0.13083795077849894
+            "magnitude": 0.11630040069200481
           },
           {
-            "frequencyHz": 40.39741937381154,
-            "magnitude": 0.046800795880052995
+            "frequencyHz": 40.397419396920874,
+            "magnitude": 0.0416007074542167
           },
           {
-            "frequencyHz": 1324.2602476684265,
-            "magnitude": 0.00029829369640051276
+            "frequencyHz": 1324.260247865354,
+            "magnitude": 0.00026514995235404844
           }
         ],
         "pitchTrack": [
           {
             "timeSeconds": 0.042666666666666665,
-            "frequencyHz": 149.90745909695372,
-            "magnitude": 155.43495659261174
+            "frequencyHz": 149.90745909695366,
+            "magnitude": 138.16440586009747
           },
           {
             "timeSeconds": 0.064,
-            "frequencyHz": 149.9223612874406,
-            "magnitude": 78.10008390198064
+            "frequencyHz": 149.92236128744057,
+            "magnitude": 69.4222968017595
           },
           {
             "timeSeconds": 0.08533333333333333,
             "frequencyHz": 149.92303005858116,
-            "magnitude": 39.1105781445437
+            "magnitude": 34.76495835070502
           },
           {
             "timeSeconds": 0.10666666666666667,
-            "frequencyHz": 149.92232623634413,
-            "magnitude": 19.58471849643617
+            "frequencyHz": 149.9223262363443,
+            "magnitude": 17.40863866349868
           },
           {
             "timeSeconds": 0.128,
-            "frequencyHz": 149.92303711142344,
-            "magnitude": 9.808239769096298
+            "frequencyHz": 149.9230371114234,
+            "magnitude": 8.718435350307795
           },
           {
             "timeSeconds": 0.14933333333333335,
-            "frequencyHz": 149.92278550954038,
-            "magnitude": 4.911480714245104
+            "frequencyHz": 149.92278550954035,
+            "magnitude": 4.365760634884539
           },
           {
             "timeSeconds": 0.17066666666666666,
-            "frequencyHz": 149.92234415944432,
-            "magnitude": 2.4596239365465253
+            "frequencyHz": 149.92234415944424,
+            "magnitude": 2.1863323880413708
           },
           {
             "timeSeconds": 0.192,
-            "frequencyHz": 149.92271569840875,
-            "magnitude": 1.231696341696624
+            "frequencyHz": 149.92271569840878,
+            "magnitude": 1.094841192619241
           },
           {
             "timeSeconds": 0.21333333333333335,
-            "frequencyHz": 149.9218913693652,
-            "magnitude": 0.6167528931681596
+            "frequencyHz": 149.92189136936534,
+            "magnitude": 0.5482247939272658
           },
           {
             "timeSeconds": 0.23466666666666666,
-            "frequencyHz": 149.9228716227485,
-            "magnitude": 0.3088660151945237
+            "frequencyHz": 149.92287162274837,
+            "magnitude": 0.2745475690618039
           },
           {
             "timeSeconds": 0.256,
-            "frequencyHz": 149.92353131376296,
-            "magnitude": 0.15467032740280456
+            "frequencyHz": 149.9235313137627,
+            "magnitude": 0.13748473546916173
           },
           {
             "timeSeconds": 0.2773333333333333,
-            "frequencyHz": 149.9235865165709,
-            "magnitude": 0.07746561306778883
+            "frequencyHz": 149.92358651657102,
+            "magnitude": 0.06885832272692446
           },
           {
             "timeSeconds": 0.2986666666666667,
-            "frequencyHz": 149.92351280490473,
-            "magnitude": 0.03879571851615866
+            "frequencyHz": 149.92351280490487,
+            "magnitude": 0.03448508312547485
           },
           {
             "timeSeconds": 0.32,
-            "frequencyHz": 149.92064754753306,
-            "magnitude": 0.01942617411434899
+            "frequencyHz": 149.92064754753312,
+            "magnitude": 0.017267710323865912
           },
           {
             "timeSeconds": 0.3413333333333333,
-            "frequencyHz": 149.91923138680616,
-            "magnitude": 0.009725733391342705
+            "frequencyHz": 149.91923138680605,
+            "magnitude": 0.008645096347860143
           },
           {
             "timeSeconds": 0.3626666666666667,
-            "frequencyHz": 149.92062887666526,
-            "magnitude": 0.004868900197175513
+            "frequencyHz": 149.92062887666464,
+            "magnitude": 0.00432791128637825
           },
           {
             "timeSeconds": 0.384,
-            "frequencyHz": 149.92503684325027,
-            "magnitude": 0.002438306503919108
+            "frequencyHz": 149.92503684325104,
+            "magnitude": 0.0021673835590391675
           },
           {
             "timeSeconds": 0.4053333333333333,
-            "frequencyHz": 149.93291440158302,
-            "magnitude": 0.001221903562274005
+            "frequencyHz": 149.93291440158217,
+            "magnitude": 0.0010861364997990814
           },
           {
             "timeSeconds": 0.4266666666666667,
-            "frequencyHz": 149.9303571917011,
-            "magnitude": 0.0006124066098424721
+            "frequencyHz": 149.9303571917009,
+            "magnitude": 0.0005443614309711202
           },
           {
             "timeSeconds": 0.448,
-            "frequencyHz": 149.92018296149305,
-            "magnitude": 0.000306773164401825
+            "frequencyHz": 149.9201829614944,
+            "magnitude": 0.0002726872572461132
           },
           {
             "timeSeconds": 0.4693333333333333,
-            "frequencyHz": 149.89890613570557,
-            "magnitude": 0.00015340542801834547
+            "frequencyHz": 149.89890613571063,
+            "magnitude": 0.00013636038046078078
           },
           {
             "timeSeconds": 0.49066666666666664,
-            "frequencyHz": 149.89338296354887,
-            "magnitude": 0.00007660367176232259
+            "frequencyHz": 149.89338296354688,
+            "magnitude": 0.00006809215267761659
           },
           {
             "timeSeconds": 0.512,
-            "frequencyHz": 149.9207418358534,
-            "magnitude": 0.00003831609997314154
+            "frequencyHz": 149.92074183584825,
+            "magnitude": 0.00003405875553166773
           },
           {
             "timeSeconds": 0.5333333333333333,
-            "frequencyHz": 149.9727072755668,
-            "magnitude": 0.00001922792100823445
+            "frequencyHz": 149.9727072755644,
+            "magnitude": 0.00001709148534064704
           },
           {
             "timeSeconds": 0.5546666666666666,
-            "frequencyHz": 150.0149462951649,
-            "magnitude": 0.000009707721962111852
+            "frequencyHz": 150.01494629517583,
+            "magnitude": 0.000008629086188544108
           },
           {
             "timeSeconds": 0.576,
-            "frequencyHz": 149.95188649241268,
-            "magnitude": 0.000004886245737254375
+            "frequencyHz": 149.9518864924021,
+            "magnitude": 0.000004343329544222274
           },
           {
             "timeSeconds": 0.5973333333333334,
-            "frequencyHz": 149.82876147431048,
-            "magnitude": 0.0000024408297743916776
+            "frequencyHz": 149.82876147429585,
+            "magnitude": 0.0000021696264661270025
           },
           {
             "timeSeconds": 0.6186666666666667,
-            "frequencyHz": 149.66517980262398,
-            "magnitude": 0.0000011988549865614724
+            "frequencyHz": 149.66517980262728,
+            "magnitude": 0.000001065648876942493
           },
           {
             "timeSeconds": 0.64,
-            "frequencyHz": 149.73438162584773,
-            "magnitude": 5.874849011608581e-7
+            "frequencyHz": 149.73438162583648,
+            "magnitude": 5.222088010290372e-7
           },
           {
             "timeSeconds": 0.6613333333333333,
-            "frequencyHz": 150.07704431558764,
-            "magnitude": 2.9476689086481183e-7
+            "frequencyHz": 150.07704431563485,
+            "magnitude": 2.62015014100601e-7
           },
           {
             "timeSeconds": 0.6826666666666666,
-            "frequencyHz": 150.60671439692808,
-            "magnitude": 1.5395056611652533e-7
+            "frequencyHz": 150.60671439686857,
+            "magnitude": 1.3684494765829055e-7
           },
           {
             "timeSeconds": 0.704,
-            "frequencyHz": 150.51243526866944,
-            "magnitude": 8.250037157857046e-8
+            "frequencyHz": 150.5124352686527,
+            "magnitude": 7.333366362491563e-8
           },
           {
             "timeSeconds": 0.7253333333333334,
-            "frequencyHz": 149.6343372501657,
-            "magnitude": 4.18368416118608e-8
+            "frequencyHz": 149.63433725020815,
+            "magnitude": 3.718830365441476e-8
           },
           {
             "timeSeconds": 0.7466666666666667,
-            "frequencyHz": 148.79909532987256,
-            "magnitude": 1.974099164134218e-8
+            "frequencyHz": 148.79909532978158,
+            "magnitude": 1.754754812525597e-8
           },
           {
             "timeSeconds": 0.768,
-            "frequencyHz": 145.92416885815518,
-            "magnitude": 8.542061229759976e-9
+            "frequencyHz": 145.9241688582216,
+            "magnitude": 7.592943315069875e-9
           },
           {
             "timeSeconds": 0.7893333333333333,
-            "frequencyHz": 144.740394613381,
-            "magnitude": 4.134130680223949e-9
+            "frequencyHz": 144.74039461287003,
+            "magnitude": 3.674782826778143e-9
           },
           {
             "timeSeconds": 0.8106666666666666,
-            "frequencyHz": 37.79772476735242,
-            "magnitude": 2.39643078593719e-9
+            "frequencyHz": 37.797724488158,
+            "magnitude": 2.130160698606436e-9
           },
           {
             "timeSeconds": 0.832,
-            "frequencyHz": 155.56271866828286,
-            "magnitude": 1.7578000347684166e-9
+            "frequencyHz": 155.56271866800313,
+            "magnitude": 1.562488919789089e-9
           },
           {
             "timeSeconds": 0.8533333333333334,
-            "frequencyHz": 9.726034222963948,
-            "magnitude": 1.1708933841363363e-9
+            "frequencyHz": 9.72603406184995,
+            "magnitude": 1.0407941192338037e-9
           },
           {
             "timeSeconds": 0.8746666666666667,
-            "frequencyHz": 33.90081423914006,
-            "magnitude": 7.972078247603509e-10
+            "frequencyHz": 33.90081487877558,
+            "magnitude": 7.086291775495804e-10
           },
           {
             "timeSeconds": 0.896,
-            "frequencyHz": 73.91110375867675,
-            "magnitude": 5.688830242325528e-10
+            "frequencyHz": 73.91110387970018,
+            "magnitude": 5.056737993157799e-10
           },
           {
             "timeSeconds": 0.9173333333333333,
-            "frequencyHz": 78.01476403502699,
-            "magnitude": 3.975678450312109e-10
+            "frequencyHz": 78.01476388419192,
+            "magnitude": 3.533936400303327e-10
           },
           {
             "timeSeconds": 0.9386666666666666,
-            "frequencyHz": 48.04904083257953,
-            "magnitude": 2.673006849863559e-10
+            "frequencyHz": 48.04904018630693,
+            "magnitude": 2.376006088820527e-10
           },
           {
             "timeSeconds": 0.96,
-            "frequencyHz": 45.40958614684571,
-            "magnitude": 1.869808363894463e-10
+            "frequencyHz": 45.40958630304189,
+            "magnitude": 1.6620518790208917e-10
           },
           {
             "timeSeconds": 0.9813333333333333,
-            "frequencyHz": 62.407230303968724,
-            "magnitude": 1.330605220025717e-10
+            "frequencyHz": 62.407230378549066,
+            "magnitude": 1.1827601955710233e-10
           },
           {
             "timeSeconds": 1.0026666666666666,
-            "frequencyHz": 50.468647916101,
-            "magnitude": 9.033095759358915e-11
+            "frequencyHz": 50.468648259474826,
+            "magnitude": 8.029418452633223e-11
           },
           {
             "timeSeconds": 1.024,
-            "frequencyHz": 42.15436291847779,
-            "magnitude": 6.184804622168673e-11
+            "frequencyHz": 42.15436396136654,
+            "magnitude": 5.497604108417342e-11
           },
           {
             "timeSeconds": 1.0453333333333332,
-            "frequencyHz": 65.8548858757302,
-            "magnitude": 4.4221646272176055e-11
+            "frequencyHz": 65.85488565134509,
+            "magnitude": 3.930813001972353e-11
           },
           {
             "timeSeconds": 1.0666666666666667,
-            "frequencyHz": 63.8153847414552,
-            "magnitude": 3.0596638594048126e-11
+            "frequencyHz": 63.81538478531755,
+            "magnitude": 2.719701208370977e-11
           },
           {
             "timeSeconds": 1.088,
-            "frequencyHz": 40.020726964558065,
-            "magnitude": 2.062953550595524e-11
+            "frequencyHz": 40.02072649284365,
+            "magnitude": 1.833736489441601e-11
           },
           {
             "timeSeconds": 1.1093333333333333,
-            "frequencyHz": 54.47272059967474,
-            "magnitude": 1.4580146714061257e-11
+            "frequencyHz": 54.472720527944325,
+            "magnitude": 1.2960130412557782e-11
           },
           {
             "timeSeconds": 1.1306666666666667,
-            "frequencyHz": 66.95806555343304,
-            "magnitude": 1.0302288999274828e-11
+            "frequencyHz": 66.95806583964645,
+            "magnitude": 9.157590221471535e-12
           },
           {
             "timeSeconds": 1.152,
-            "frequencyHz": 48.0225324071534,
-            "magnitude": 6.951966148152818e-12
+            "frequencyHz": 48.02253204145029,
+            "magnitude": 6.1795254650199535e-12
           },
           {
             "timeSeconds": 1.1733333333333333,
-            "frequencyHz": 44.94384149837557,
-            "magnitude": 4.807883751744168e-12
+            "frequencyHz": 44.9438420052315,
+            "magnitude": 4.2736744459598714e-12
           },
           {
             "timeSeconds": 1.1946666666666668,
-            "frequencyHz": 66.617272033753,
-            "magnitude": 3.4368500400888575e-12
+            "frequencyHz": 66.61727269217906,
+            "magnitude": 3.0549778133182843e-12
           },
           {
             "timeSeconds": 1.216,
-            "frequencyHz": 58.727802539389295,
-            "magnitude": 2.354555128228419e-12
+            "frequencyHz": 58.727801837914335,
+            "magnitude": 2.0929378918069757e-12
           },
           {
             "timeSeconds": 1.2373333333333334,
-            "frequencyHz": 39.18206313354616,
-            "magnitude": 1.5962195889364825e-12
+            "frequencyHz": 39.182062858679586,
+            "magnitude": 1.418861856854537e-12
           },
           {
             "timeSeconds": 1.2586666666666666,
-            "frequencyHz": 59.71697476306609,
-            "magnitude": 1.1363752622746692e-12
+            "frequencyHz": 59.716974623665244,
+            "magnitude": 1.0101113442497231e-12
           },
           {
             "timeSeconds": 1.28,
-            "frequencyHz": 65.86545847430243,
-            "magnitude": 7.955639418962645e-13
+            "frequencyHz": 65.86545840591309,
+            "magnitude": 7.07167948355246e-13
           },
           {
             "timeSeconds": 1.3013333333333332,
-            "frequencyHz": 43.58698794394039,
-            "magnitude": 5.355435920773052e-13
+            "frequencyHz": 43.5869884116323,
+            "magnitude": 4.760387485055038e-13
           },
           {
             "timeSeconds": 1.3226666666666667,
-            "frequencyHz": 49.484241762679595,
-            "magnitude": 3.7437723441823905e-13
+            "frequencyHz": 49.48424240609575,
+            "magnitude": 3.3277976391840436e-13
           },
           {
             "timeSeconds": 1.344,
-            "frequencyHz": 67.64657899374993,
-            "magnitude": 2.6662369941249597e-13
+            "frequencyHz": 67.6465794274564,
+            "magnitude": 2.3699884391679967e-13
           },
           {
             "timeSeconds": 1.3653333333333333,
-            "frequencyHz": 53.87204281749074,
-            "magnitude": 1.811123804448908e-13
+            "frequencyHz": 53.8720430696579,
+            "magnitude": 1.609887826162533e-13
           },
           {
             "timeSeconds": 1.3866666666666667,
-            "frequencyHz": 40.6936709965595,
-            "magnitude": 1.2380122020380437e-13
+            "frequencyHz": 40.69367084818879,
+            "magnitude": 1.1004552907023288e-13
           },
           {
             "timeSeconds": 1.408,
-            "frequencyHz": 63.52791260072654,
-            "magnitude": 8.848893614353454e-14
+            "frequencyHz": 63.52791258673614,
+            "magnitude": 7.865683212778333e-14
           },
           {
             "timeSeconds": 1.4293333333333333,
-            "frequencyHz": 63.12851839336547,
-            "magnitude": 6.131869655815576e-14
+            "frequencyHz": 63.1285177581535,
+            "magnitude": 5.4505508053140467e-14
           },
           {
             "timeSeconds": 1.4506666666666668,
-            "frequencyHz": 40.38786628209502,
-            "magnitude": 4.1330222301699793e-14
+            "frequencyHz": 40.38786637341478,
+            "magnitude": 3.673797537930926e-14
           }
         ]
       }
@@ -1985,398 +1985,398 @@
         "pickupAngleRad": 0,
         "pickupDistanceM": 0.1,
         "waveform": {
-          "peak": 0.6483333199972022,
-          "rms": 0.049422634975329297,
-          "energy": 175.86697304913426,
-          "crestFactor": 13.118145568742664
+          "peak": 0.5762962844419809,
+          "rms": 0.043931231089180726,
+          "energy": 138.95662068079193,
+          "crestFactor": 13.118145568743456
         },
         "decay": {
-          "RT60": 0.21470947573349256,
-          "EDT": 0.21399112786706256,
-          "T20": 0.21400124884430724,
-          "T30": 0.21470947573349256,
-          "C50": 13.886840499718282,
-          "C80": 22.46829167810358,
-          "D50": 0.9607424727729318,
-          "D80": 0.9943672865224878,
-          "CenterTime": 0.015580653187626086,
+          "RT60": 0.2147094757334921,
+          "EDT": 0.2139911278670659,
+          "T20": 0.2140012488443108,
+          "T30": 0.2147094757334921,
+          "C50": 13.886840499718039,
+          "C80": 22.46829167810331,
+          "D50": 0.9607424727729006,
+          "D80": 0.994367286522458,
+          "CenterTime": 0.015580653187626914,
           "PeakIndex": 368
         },
         "spectrum": {
-          "centroidHz": 204.56536111789546,
+          "centroidHz": 204.56536111790095,
           "rolloffHz": 152.34375,
-          "bandwidthHz": 6.710049292586291,
-          "flatness": 0.00005091489687248589
+          "bandwidthHz": 6.710049292586319,
+          "flatness": 0.00005091483560113695
         },
         "spectralPeaks": [
           {
-            "frequencyHz": 149.98989328596363,
-            "magnitude": 70.79075150277757
+            "frequencyHz": 149.98989328596366,
+            "magnitude": 62.925112446913474
           },
           {
             "frequencyHz": 344.68175152409566,
-            "magnitude": 6.248359464575828
+            "magnitude": 5.554097301845119
           },
           {
             "frequencyHz": 540.7801540083755,
-            "magnitude": 5.364772503891053
+            "magnitude": 4.768686670125368
           },
           {
             "frequencyHz": 737.6635188818798,
-            "magnitude": 1.3454634699921837
+            "magnitude": 1.1959675288819187
           },
           {
-            "frequencyHz": 935.3747319635106,
-            "magnitude": 0.4797113288061696
+            "frequencyHz": 935.3747319635107,
+            "magnitude": 0.4264100700499305
           },
           {
-            "frequencyHz": 1134.056258910896,
-            "magnitude": 0.17382093884127764
+            "frequencyHz": 1134.0562589108958,
+            "magnitude": 0.15450750119224602
           },
           {
-            "frequencyHz": 39.43508834196699,
-            "magnitude": 0.057153455068936314
+            "frequencyHz": 39.43508832912117,
+            "magnitude": 0.050803071174952724
           },
           {
-            "frequencyHz": 1272.9892385843298,
-            "magnitude": 0.00037098793434681154
+            "frequencyHz": 1272.9892386278784,
+            "magnitude": 0.00032976705274581695
           }
         ],
         "pitchTrack": [
           {
             "timeSeconds": 0.042666666666666665,
             "frequencyHz": 149.91672747933626,
-            "magnitude": 224.77094478802573
+            "magnitude": 199.7963953671332
           },
           {
             "timeSeconds": 0.064,
             "frequencyHz": 149.92255025752016,
-            "magnitude": 112.84053789592856
+            "magnitude": 100.30270035193644
           },
           {
             "timeSeconds": 0.08533333333333333,
-            "frequencyHz": 149.922952357954,
-            "magnitude": 56.50606644333823
+            "frequencyHz": 149.92295235795407,
+            "magnitude": 50.227614616300954
           },
           {
             "timeSeconds": 0.10666666666666667,
-            "frequencyHz": 149.92232558306625,
-            "magnitude": 28.296395376354717
+            "frequencyHz": 149.9223255830662,
+            "magnitude": 25.15235144564891
           },
           {
             "timeSeconds": 0.128,
-            "frequencyHz": 149.92317458774065,
-            "magnitude": 14.170968174793922
+            "frequencyHz": 149.92317458774068,
+            "magnitude": 12.59641615537237
           },
           {
             "timeSeconds": 0.14933333333333335,
-            "frequencyHz": 149.92252617722184,
-            "magnitude": 7.0960552685945375
+            "frequencyHz": 149.92252617722187,
+            "magnitude": 6.307604683195154
           },
           {
             "timeSeconds": 0.17066666666666666,
-            "frequencyHz": 149.92246740289755,
-            "magnitude": 3.553695292555503
+            "frequencyHz": 149.92246740289764,
+            "magnitude": 3.1588402600493546
           },
           {
             "timeSeconds": 0.192,
             "frequencyHz": 149.9225876516963,
-            "magnitude": 1.779510767940598
+            "magnitude": 1.5817873492805203
           },
           {
             "timeSeconds": 0.21333333333333335,
             "frequencyHz": 149.92196095135134,
-            "magnitude": 0.8910864212850212
+            "magnitude": 0.7920768189200142
           },
           {
             "timeSeconds": 0.23466666666666666,
-            "frequencyHz": 149.92327605507174,
-            "magnitude": 0.4462555920798285
+            "frequencyHz": 149.92327605507168,
+            "magnitude": 0.3966716374042942
           },
           {
             "timeSeconds": 0.256,
-            "frequencyHz": 149.92339823729378,
-            "magnitude": 0.22347187278647423
+            "frequencyHz": 149.9233982372937,
+            "magnitude": 0.19864166469908653
           },
           {
             "timeSeconds": 0.2773333333333333,
-            "frequencyHz": 149.92362502831347,
-            "magnitude": 0.11192675623397341
+            "frequencyHz": 149.92362502831344,
+            "magnitude": 0.09949044998575125
           },
           {
             "timeSeconds": 0.2986666666666667,
-            "frequencyHz": 149.92276207337756,
-            "magnitude": 0.056050092231795814
+            "frequencyHz": 149.92276207337767,
+            "magnitude": 0.049822304206041036
           },
           {
             "timeSeconds": 0.32,
-            "frequencyHz": 149.92020003610847,
-            "magnitude": 0.02806522863928942
+            "frequencyHz": 149.92020003610855,
+            "magnitude": 0.02494686990159232
           },
           {
             "timeSeconds": 0.3413333333333333,
-            "frequencyHz": 149.91953397890143,
-            "magnitude": 0.014050567927292812
+            "frequencyHz": 149.9195339789012,
+            "magnitude": 0.012489393713149976
           },
           {
             "timeSeconds": 0.3626666666666667,
-            "frequencyHz": 149.9219741204594,
-            "magnitude": 0.007034516335615929
+            "frequencyHz": 149.92197412045968,
+            "magnitude": 0.006252903409436546
           },
           {
             "timeSeconds": 0.384,
-            "frequencyHz": 149.9270215550293,
-            "magnitude": 0.0035236262189734767
+            "frequencyHz": 149.92702155503025,
+            "magnitude": 0.0031321121946433317
           },
           {
             "timeSeconds": 0.4053333333333333,
-            "frequencyHz": 149.93258301264194,
-            "magnitude": 0.0017657601824227302
+            "frequencyHz": 149.93258301264007,
+            "magnitude": 0.0015695646065981886
           },
           {
             "timeSeconds": 0.4266666666666667,
-            "frequencyHz": 149.9274729025019,
-            "magnitude": 0.0008849352360484957
+            "frequencyHz": 149.92747290250287,
+            "magnitude": 0.0007866090987098384
           },
           {
             "timeSeconds": 0.448,
-            "frequencyHz": 149.91405375316518,
-            "magnitude": 0.00044302652295154205
+            "frequencyHz": 149.914053753164,
+            "magnitude": 0.0003938013537347048
           },
           {
             "timeSeconds": 0.4693333333333333,
-            "frequencyHz": 149.89796334685926,
-            "magnitude": 0.00022148919905359019
+            "frequencyHz": 149.89796334686116,
+            "magnitude": 0.00019687928804763404
           },
           {
             "timeSeconds": 0.49066666666666664,
-            "frequencyHz": 149.89883579313576,
-            "magnitude": 0.00011062096119901213
+            "frequencyHz": 149.89883579313556,
+            "magnitude": 0.00009832974328799151
           },
           {
             "timeSeconds": 0.512,
-            "frequencyHz": 149.93810252447307,
-            "magnitude": 0.00005539872311749528
+            "frequencyHz": 149.93810252446855,
+            "magnitude": 0.00004924330943775964
           },
           {
             "timeSeconds": 0.5333333333333333,
-            "frequencyHz": 149.98096859533962,
-            "magnitude": 0.000027837903819335215
+            "frequencyHz": 149.98096859533948,
+            "magnitude": 0.000024744803394964493
           },
           {
             "timeSeconds": 0.5546666666666666,
-            "frequencyHz": 150.00376957750183,
-            "magnitude": 0.000014048077480230334
+            "frequencyHz": 150.00376957751553,
+            "magnitude": 0.00001248717998242507
           },
           {
             "timeSeconds": 0.576,
-            "frequencyHz": 149.91211799460288,
-            "magnitude": 0.000007056204094183353
+            "frequencyHz": 149.9121179945902,
+            "magnitude": 0.000006272181417044457
           },
           {
             "timeSeconds": 0.5973333333333334,
-            "frequencyHz": 149.78823497499164,
-            "magnitude": 0.000003506601588912716
+            "frequencyHz": 149.78823497499212,
+            "magnitude": 0.0000031169791901382863
           },
           {
             "timeSeconds": 0.6186666666666667,
-            "frequencyHz": 149.682146205536,
-            "magnitude": 0.0000017231140383246893
+            "frequencyHz": 149.68214620554113,
+            "magnitude": 0.0000015316569229522703
           },
           {
             "timeSeconds": 0.64,
-            "frequencyHz": 149.8164129789505,
-            "magnitude": 8.474858737982388e-7
+            "frequencyHz": 149.816412979013,
+            "magnitude": 7.533207767079059e-7
           },
           {
             "timeSeconds": 0.6613333333333333,
-            "frequencyHz": 150.2501679370798,
-            "magnitude": 4.3178701796870035e-7
+            "frequencyHz": 150.25016793701948,
+            "magnitude": 3.8381068263804586e-7
           },
           {
             "timeSeconds": 0.6826666666666666,
-            "frequencyHz": 150.56711149264228,
-            "magnitude": 2.2605439244020997e-7
+            "frequencyHz": 150.56711149265033,
+            "magnitude": 2.0093723772404666e-7
           },
           {
             "timeSeconds": 0.704,
-            "frequencyHz": 150.30459847263282,
-            "magnitude": 1.2005779049884167e-7
+            "frequencyHz": 150.30459847270748,
+            "magnitude": 1.0671803599779858e-7
           },
           {
             "timeSeconds": 0.7253333333333334,
-            "frequencyHz": 149.31364728832423,
-            "magnitude": 5.92902048890244e-8
+            "frequencyHz": 149.313647288217,
+            "magnitude": 5.2702404345248374e-8
           },
           {
             "timeSeconds": 0.7466666666666667,
-            "frequencyHz": 148.5785602766956,
-            "magnitude": 2.696451024169838e-8
+            "frequencyHz": 148.5785602766458,
+            "magnitude": 2.3968453547780967e-8
           },
           {
             "timeSeconds": 0.768,
-            "frequencyHz": 145.60237830329322,
-            "magnitude": 1.22703174459767e-8
+            "frequencyHz": 145.60237830356647,
+            "magnitude": 1.0906948840017413e-8
           },
           {
             "timeSeconds": 0.7893333333333333,
-            "frequencyHz": 145.6709414192658,
-            "magnitude": 5.658496954386831e-9
+            "frequencyHz": 145.6709414185878,
+            "magnitude": 5.0297750707128e-9
           },
           {
             "timeSeconds": 0.8106666666666666,
-            "frequencyHz": 154.77777052982626,
-            "magnitude": 3.769253413576468e-9
+            "frequencyHz": 154.7777705287402,
+            "magnitude": 3.3504474787887202e-9
           },
           {
             "timeSeconds": 0.832,
-            "frequencyHz": 155.30214622695644,
-            "magnitude": 2.646961422778276e-9
+            "frequencyHz": 155.302146227072,
+            "magnitude": 2.352854598067435e-9
           },
           {
             "timeSeconds": 0.8533333333333334,
-            "frequencyHz": 36.82836147542764,
-            "magnitude": 1.727568766720227e-9
+            "frequencyHz": 36.828362360120565,
+            "magnitude": 1.535616681480065e-9
           },
           {
             "timeSeconds": 0.8746666666666667,
-            "frequencyHz": 54.88398589943027,
-            "magnitude": 1.169456234876656e-9
+            "frequencyHz": 54.88398526260765,
+            "magnitude": 1.0395166532424764e-9
           },
           {
             "timeSeconds": 0.896,
-            "frequencyHz": 65.06397371218252,
-            "magnitude": 8.097634513727363e-10
+            "frequencyHz": 65.06397382527283,
+            "magnitude": 7.197897345575908e-10
           },
           {
             "timeSeconds": 0.9173333333333333,
-            "frequencyHz": 77.50166576978798,
-            "magnitude": 5.78278485369462e-10
+            "frequencyHz": 77.50166580743029,
+            "magnitude": 5.140253203250355e-10
           },
           {
             "timeSeconds": 0.9386666666666666,
-            "frequencyHz": 59.14992207128296,
-            "magnitude": 3.9557807066515664e-10
+            "frequencyHz": 59.14992212314689,
+            "magnitude": 3.516249517016043e-10
           },
           {
             "timeSeconds": 0.96,
-            "frequencyHz": 30.855502989558076,
-            "magnitude": 2.680623952786344e-10
+            "frequencyHz": 30.855502756807713,
+            "magnitude": 2.382776846941179e-10
           },
           {
             "timeSeconds": 0.9813333333333333,
-            "frequencyHz": 54.14721705522191,
-            "magnitude": 1.9090304210159845e-10
+            "frequencyHz": 54.14721727723598,
+            "magnitude": 1.696915929783219e-10
           },
           {
             "timeSeconds": 1.0026666666666666,
-            "frequencyHz": 64.64259333563157,
-            "magnitude": 1.3367928810262776e-10
+            "frequencyHz": 64.6425930874913,
+            "magnitude": 1.1882603386976795e-10
           },
           {
             "timeSeconds": 1.024,
-            "frequencyHz": 45.662531611320546,
-            "magnitude": 9.001266709994118e-11
+            "frequencyHz": 45.66253177470631,
+            "magnitude": 8.001125964452152e-11
           },
           {
             "timeSeconds": 1.0453333333333332,
-            "frequencyHz": 52.008121682050486,
-            "magnitude": 6.293960558583094e-11
+            "frequencyHz": 52.00812143596721,
+            "magnitude": 5.594631607670119e-11
           },
           {
             "timeSeconds": 1.0666666666666667,
-            "frequencyHz": 68.4222913180163,
-            "magnitude": 4.481101126503326e-11
+            "frequencyHz": 68.42229093679614,
+            "magnitude": 3.9832010014099904e-11
           },
           {
             "timeSeconds": 1.088,
-            "frequencyHz": 53.28315123479854,
-            "magnitude": 3.042986904727302e-11
+            "frequencyHz": 53.283150874051294,
+            "magnitude": 2.7048772487050454e-11
           },
           {
             "timeSeconds": 1.1093333333333333,
-            "frequencyHz": 39.75573223581996,
-            "magnitude": 2.0805110344855535e-11
+            "frequencyHz": 39.75573126797755,
+            "magnitude": 1.8493431418189746e-11
           },
           {
             "timeSeconds": 1.1306666666666667,
-            "frequencyHz": 63.18770500788435,
-            "magnitude": 1.4872377841394433e-11
+            "frequencyHz": 63.18770554679287,
+            "magnitude": 1.3219891414388517e-11
           },
           {
             "timeSeconds": 1.152,
-            "frequencyHz": 63.09844153648281,
-            "magnitude": 1.0303771525523254e-11
+            "frequencyHz": 63.098441813916445,
+            "magnitude": 9.158908022558807e-12
           },
           {
             "timeSeconds": 1.1733333333333333,
-            "frequencyHz": 40.67491544451001,
-            "magnitude": 6.9456133152031614e-12
+            "frequencyHz": 40.674914830185465,
+            "magnitude": 6.173878502482507e-12
           },
           {
             "timeSeconds": 1.1946666666666668,
-            "frequencyHz": 54.851120751365144,
-            "magnitude": 4.904253372307746e-12
+            "frequencyHz": 54.85112093795574,
+            "magnitude": 4.359336330950087e-12
           },
           {
             "timeSeconds": 1.216,
-            "frequencyHz": 67.55440636385411,
-            "magnitude": 3.468346089720928e-12
+            "frequencyHz": 67.5544062485521,
+            "magnitude": 3.082974301976138e-12
           },
           {
             "timeSeconds": 1.2373333333333334,
-            "frequencyHz": 48.57382517939043,
-            "magnitude": 2.341427641654775e-12
+            "frequencyHz": 48.573824811625265,
+            "magnitude": 2.0812690148360375e-12
           },
           {
             "timeSeconds": 1.2586666666666666,
-            "frequencyHz": 44.119620423319475,
-            "magnitude": 1.6173168279094202e-12
+            "frequencyHz": 44.119621409518615,
+            "magnitude": 1.4376149580953788e-12
           },
           {
             "timeSeconds": 1.28,
-            "frequencyHz": 66.18286140830986,
-            "magnitude": 1.156365317216646e-12
+            "frequencyHz": 66.18286152318684,
+            "magnitude": 1.0278802819615028e-12
           },
           {
             "timeSeconds": 1.3013333333333332,
-            "frequencyHz": 59.17595744108483,
-            "magnitude": 7.930765381442755e-13
+            "frequencyHz": 59.17595699378145,
+            "magnitude": 7.049569228065682e-13
           },
           {
             "timeSeconds": 1.3226666666666667,
-            "frequencyHz": 39.27168765887425,
-            "magnitude": 5.372471538453077e-13
+            "frequencyHz": 39.27168663266086,
+            "magnitude": 4.775530256560795e-13
           },
           {
             "timeSeconds": 1.344,
-            "frequencyHz": 59.334375565167875,
-            "magnitude": 3.822216317994585e-13
+            "frequencyHz": 59.33437562862979,
+            "magnitude": 3.3975256160373825e-13
           },
           {
             "timeSeconds": 1.3653333333333333,
-            "frequencyHz": 66.13196866022962,
-            "magnitude": 2.678830382884913e-13
+            "frequencyHz": 66.13196794863927,
+            "magnitude": 2.381182562626017e-13
           },
           {
             "timeSeconds": 1.3866666666666667,
-            "frequencyHz": 44.01654623123719,
-            "magnitude": 1.803437887067189e-13
+            "frequencyHz": 44.01654557334489,
+            "magnitude": 1.6030558996537895e-13
           },
           {
             "timeSeconds": 1.408,
-            "frequencyHz": 48.88151337968611,
-            "magnitude": 1.2592207393654532e-13
+            "frequencyHz": 48.88151390209839,
+            "magnitude": 1.1193073238608802e-13
           },
           {
             "timeSeconds": 1.4293333333333333,
-            "frequencyHz": 67.55813358402072,
-            "magnitude": 8.973146422885847e-14
+            "frequencyHz": 67.55813377653156,
+            "magnitude": 7.976130153596956e-14
           },
           {
             "timeSeconds": 1.4506666666666668,
-            "frequencyHz": 54.43730319376396,
-            "magnitude": 6.10048094433602e-14
+            "frequencyHz": 54.4373028701531,
+            "magnitude": 5.422649728350547e-14
           }
         ]
       }
@@ -2392,398 +2392,398 @@
         "pickupAngleRad": 0.6,
         "pickupDistanceM": 0.3,
         "waveform": {
-          "peak": 0.021838096090820755,
-          "rms": 0.0016713912283922027,
-          "energy": 0.20113550196094054,
-          "crestFactor": 13.065819492081422
+          "peak": 0.019411640969619837,
+          "rms": 0.0014856810919041908,
+          "energy": 0.15892187809259728,
+          "crestFactor": 13.065819492082262
         },
         "decay": {
-          "RT60": 0.21951418249232202,
-          "EDT": 0.2143791678596636,
-          "T20": 0.21589746220063236,
-          "T30": 0.21951418249232202,
-          "C50": 13.953730420908673,
-          "C80": 22.423950782902548,
-          "D50": 0.9613192747765187,
-          "D80": 0.9943098115910728,
-          "CenterTime": 0.015504100676502187,
+          "RT60": 0.21951418249232188,
+          "EDT": 0.21437916785966207,
+          "T20": 0.21589746220063108,
+          "T30": 0.21951418249232188,
+          "C50": 13.953730420908876,
+          "C80": 22.423950782902832,
+          "D50": 0.96131927477653,
+          "D80": 0.9943098115910803,
+          "CenterTime": 0.015504100676501613,
           "PeakIndex": 406
         },
         "spectrum": {
-          "centroidHz": 198.47291552601968,
+          "centroidHz": 198.47291552601914,
           "rolloffHz": 152.34375,
           "bandwidthHz": 6.714025638057905,
-          "flatness": 0.00007577271349653101
+          "flatness": 0.00007577289574594097
         },
         "spectralPeaks": [
           {
             "frequencyHz": 149.98486047217523,
-            "magnitude": 2.446298368644399
+            "magnitude": 2.1744874387950213
           },
           {
-            "frequencyHz": 239.2004386152335,
-            "magnitude": 0.3592106060355739
+            "frequencyHz": 239.20043861523342,
+            "magnitude": 0.31929831647606266
           },
           {
             "frequencyHz": 540.7730168500102,
-            "magnitude": 0.1903537783878234
+            "magnitude": 0.16920335856695376
           },
           {
             "frequencyHz": 438.17450005428077,
-            "magnitude": 0.05518969607550729
+            "magnitude": 0.04905750762267348
           },
           {
-            "frequencyHz": 344.7466637234333,
-            "magnitude": 0.01585537632944939
+            "frequencyHz": 344.74666372343364,
+            "magnitude": 0.014093667848400958
           },
           {
             "frequencyHz": 834.0963652127643,
-            "magnitude": 0.009551730103853111
+            "magnitude": 0.008490426758980823
           },
           {
-            "frequencyHz": 935.4937935101404,
-            "magnitude": 0.008942195566136353
+            "frequencyHz": 935.493793510141,
+            "magnitude": 0.007948618281010164
           },
           {
-            "frequencyHz": 737.660571727923,
-            "magnitude": 0.008497674383780913
+            "frequencyHz": 737.6605717279227,
+            "magnitude": 0.007553488341138658
           }
         ],
         "pitchTrack": [
           {
             "timeSeconds": 0.042666666666666665,
-            "frequencyHz": 149.86160935687536,
-            "magnitude": 7.73961955791484
+            "frequencyHz": 149.86160935687542,
+            "magnitude": 6.8796618292576674
           },
           {
             "timeSeconds": 0.064,
-            "frequencyHz": 149.92273092834537,
-            "magnitude": 3.900563328315462
+            "frequencyHz": 149.92273092834532,
+            "magnitude": 3.467167402947069
           },
           {
             "timeSeconds": 0.08533333333333333,
-            "frequencyHz": 149.92387641141056,
-            "magnitude": 1.9533711141084948
+            "frequencyHz": 149.9238764114105,
+            "magnitude": 1.7363298792075468
           },
           {
             "timeSeconds": 0.10666666666666667,
             "frequencyHz": 149.92391901797248,
-            "magnitude": 0.9780645726993121
+            "magnitude": 0.8693907312882716
           },
           {
             "timeSeconds": 0.128,
-            "frequencyHz": 149.92334448636063,
-            "magnitude": 0.4897428187114474
+            "frequencyHz": 149.92334448636066,
+            "magnitude": 0.43532694996572924
           },
           {
             "timeSeconds": 0.14933333333333335,
             "frequencyHz": 149.9223508815882,
-            "magnitude": 0.24521486185645752
+            "magnitude": 0.21796876609463012
           },
           {
             "timeSeconds": 0.17066666666666666,
-            "frequencyHz": 149.9183128580192,
-            "magnitude": 0.12278347886126165
+            "frequencyHz": 149.9183128580193,
+            "magnitude": 0.1091408700989004
           },
           {
             "timeSeconds": 0.192,
-            "frequencyHz": 149.9144294320044,
-            "magnitude": 0.061501230220599334
+            "frequencyHz": 149.9144294320045,
+            "magnitude": 0.05466776019608934
           },
           {
             "timeSeconds": 0.21333333333333335,
-            "frequencyHz": 149.91069615307455,
-            "magnitude": 0.03081656163570058
+            "frequencyHz": 149.9106961530744,
+            "magnitude": 0.027392499231734715
           },
           {
             "timeSeconds": 0.23466666666666666,
-            "frequencyHz": 149.9128946816304,
-            "magnitude": 0.015451188444235117
+            "frequencyHz": 149.91289468163035,
+            "magnitude": 0.013734389728209178
           },
           {
             "timeSeconds": 0.256,
-            "frequencyHz": 149.9268715616558,
-            "magnitude": 0.007748589150005485
+            "frequencyHz": 149.92687156165587,
+            "magnitude": 0.006887634800004747
           },
           {
             "timeSeconds": 0.2773333333333333,
-            "frequencyHz": 149.95489527781734,
-            "magnitude": 0.003883454228729643
+            "frequencyHz": 149.95489527781777,
+            "magnitude": 0.0034519593144263136
           },
           {
             "timeSeconds": 0.2986666666666667,
-            "frequencyHz": 149.9994502523893,
-            "magnitude": 0.0019424139141810048
+            "frequencyHz": 149.99945025238796,
+            "magnitude": 0.0017265901459387642
           },
           {
             "timeSeconds": 0.32,
-            "frequencyHz": 150.0371955983336,
-            "magnitude": 0.0009672486706055333
+            "frequencyHz": 150.0371955983349,
+            "magnitude": 0.0008597765960938888
           },
           {
             "timeSeconds": 0.3413333333333333,
-            "frequencyHz": 150.02208558473404,
-            "magnitude": 0.0004791092275781229
+            "frequencyHz": 150.0220855847362,
+            "magnitude": 0.0004258748689583449
           },
           {
             "timeSeconds": 0.3626666666666667,
-            "frequencyHz": 149.90307301202787,
-            "magnitude": 0.00023661651171047606
+            "frequencyHz": 149.90307301202714,
+            "magnitude": 0.00021032578818710963
           },
           {
             "timeSeconds": 0.384,
-            "frequencyHz": 149.64395812700207,
-            "magnitude": 0.00011734455485055006
+            "frequencyHz": 149.6439581269988,
+            "magnitude": 0.00010430627097830757
           },
           {
             "timeSeconds": 0.4053333333333333,
-            "frequencyHz": 149.313153532947,
-            "magnitude": 0.00005937877140947634
+            "frequencyHz": 149.3131535329617,
+            "magnitude": 0.00005278113014179685
           },
           {
             "timeSeconds": 0.4266666666666667,
-            "frequencyHz": 165.51913451112847,
-            "magnitude": 0.000034992473440738416
+            "frequencyHz": 165.51913451094427,
+            "magnitude": 0.00003110442083620887
           },
           {
             "timeSeconds": 0.448,
-            "frequencyHz": 163.88719227176216,
-            "magnitude": 0.00002709691897306543
+            "frequencyHz": 163.88719227173382,
+            "magnitude": 0.000024086150198290443
           },
           {
             "timeSeconds": 0.4693333333333333,
-            "frequencyHz": 163.33502279829955,
-            "magnitude": 0.000021033779123619032
+            "frequencyHz": 163.33502279839274,
+            "magnitude": 0.000018696692554331715
           },
           {
             "timeSeconds": 0.49066666666666664,
-            "frequencyHz": 163.58291219140406,
-            "magnitude": 0.000016373148488549873
+            "frequencyHz": 163.5829121914237,
+            "magnitude": 0.000014553909767603472
           },
           {
             "timeSeconds": 0.512,
-            "frequencyHz": 164.0922353672437,
-            "magnitude": 0.000012758625571034041
+            "frequencyHz": 164.09223536699838,
+            "magnitude": 0.000011341000507587316
           },
           {
             "timeSeconds": 0.5333333333333333,
-            "frequencyHz": 164.44088859546335,
-            "magnitude": 0.000009932543969358909
+            "frequencyHz": 164.4408885954027,
+            "magnitude": 0.000008828927972762096
           },
           {
             "timeSeconds": 0.5546666666666666,
-            "frequencyHz": 164.53775493992282,
-            "magnitude": 0.000007724226534732427
+            "frequencyHz": 164.537754940015,
+            "magnitude": 0.0000068659791419836674
           },
           {
             "timeSeconds": 0.576,
-            "frequencyHz": 164.5246585247309,
-            "magnitude": 0.000006006687572163217
+            "frequencyHz": 164.52465852497843,
+            "magnitude": 0.000005339277841917764
           },
           {
             "timeSeconds": 0.5973333333333334,
-            "frequencyHz": 164.54660607599692,
-            "magnitude": 0.000004673853710390353
+            "frequencyHz": 164.5466060763524,
+            "magnitude": 0.0000041545366314563155
           },
           {
             "timeSeconds": 0.6186666666666667,
-            "frequencyHz": 164.59558263793352,
-            "magnitude": 0.0000036378383088679692
+            "frequencyHz": 164.5955826381381,
+            "magnitude": 0.0000032336340523263462
           },
           {
             "timeSeconds": 0.64,
-            "frequencyHz": 164.57583411959277,
-            "magnitude": 0.000002830167504363161
+            "frequencyHz": 164.57583411940007,
+            "magnitude": 0.0000025157044483223845
           },
           {
             "timeSeconds": 0.6613333333333333,
-            "frequencyHz": 164.47472025752936,
-            "magnitude": 0.000002200213329982485
+            "frequencyHz": 164.47472025774425,
+            "magnitude": 0.000001955745182205602
           },
           {
             "timeSeconds": 0.6826666666666666,
-            "frequencyHz": 164.40268689309454,
-            "magnitude": 0.000001710452422977814
+            "frequencyHz": 164.40268689326683,
+            "magnitude": 0.0000015204021537577093
           },
           {
             "timeSeconds": 0.704,
-            "frequencyHz": 164.45094097626156,
-            "magnitude": 0.0000013309021975105833
+            "frequencyHz": 164.45094097607202,
+            "magnitude": 0.0000011830241755653651
           },
           {
             "timeSeconds": 0.7253333333333334,
-            "frequencyHz": 164.5479704676688,
-            "magnitude": 0.0000010361692243128407
+            "frequencyHz": 164.54797046750073,
+            "magnitude": 9.210393105005309e-7
           },
           {
             "timeSeconds": 0.7466666666666667,
-            "frequencyHz": 164.55552445317213,
-            "magnitude": 8.061674911819704e-7
+            "frequencyHz": 164.55552445311315,
+            "magnitude": 7.165933254950799e-7
           },
           {
             "timeSeconds": 0.768,
-            "frequencyHz": 164.4644517720138,
-            "magnitude": 6.266096183891871e-7
+            "frequencyHz": 164.4644517721601,
+            "magnitude": 5.569863274569234e-7
           },
           {
             "timeSeconds": 0.7893333333333333,
-            "frequencyHz": 164.41093258416447,
-            "magnitude": 4.87155309910081e-7
+            "frequencyHz": 164.41093258416043,
+            "magnitude": 4.3302694214223386e-7
           },
           {
             "timeSeconds": 0.8106666666666666,
-            "frequencyHz": 164.47671164778797,
-            "magnitude": 3.7915735756872657e-7
+            "frequencyHz": 164.47671164776636,
+            "magnitude": 3.370287622833993e-7
           },
           {
             "timeSeconds": 0.832,
-            "frequencyHz": 164.5651096815836,
-            "magnitude": 2.951909140395805e-7
+            "frequencyHz": 164.5651096814983,
+            "magnitude": 2.623919235907807e-7
           },
           {
             "timeSeconds": 0.8533333333333334,
-            "frequencyHz": 164.54726786065388,
-            "magnitude": 2.296021841700887e-7
+            "frequencyHz": 164.54726786032327,
+            "magnitude": 2.040908303734628e-7
           },
           {
             "timeSeconds": 0.8746666666666667,
-            "frequencyHz": 164.44927361327626,
-            "magnitude": 1.7845048887165223e-7
+            "frequencyHz": 164.4492736133576,
+            "magnitude": 1.5862265677483482e-7
           },
           {
             "timeSeconds": 0.896,
-            "frequencyHz": 164.41344447938928,
-            "magnitude": 1.3876684838453175e-7
+            "frequencyHz": 164.4134444797762,
+            "magnitude": 1.2334830967507508e-7
           },
           {
             "timeSeconds": 0.9173333333333333,
-            "frequencyHz": 164.49094839150635,
-            "magnitude": 1.080158149279029e-7
+            "frequencyHz": 164.49094839178565,
+            "magnitude": 9.601405771361578e-8
           },
           {
             "timeSeconds": 0.9386666666666666,
-            "frequencyHz": 164.5681981120926,
-            "magnitude": 8.40827026479597e-8
+            "frequencyHz": 164.5681981124081,
+            "magnitude": 7.474018013149399e-8
           },
           {
             "timeSeconds": 0.96,
-            "frequencyHz": 164.53483417969773,
-            "magnitude": 6.53912496424001e-8
+            "frequencyHz": 164.53483417987368,
+            "magnitude": 5.812555523768456e-8
           },
           {
             "timeSeconds": 0.9813333333333333,
-            "frequencyHz": 164.43919948489156,
-            "magnitude": 5.08259289258907e-8
+            "frequencyHz": 164.43919948489807,
+            "magnitude": 4.517860348966986e-8
           },
           {
             "timeSeconds": 1.0026666666666666,
-            "frequencyHz": 164.41908141852778,
-            "magnitude": 3.95281833396648e-8
+            "frequencyHz": 164.41908141848134,
+            "magnitude": 3.5136162968581576e-8
           },
           {
             "timeSeconds": 1.024,
-            "frequencyHz": 164.5038589817341,
-            "magnitude": 3.076975271245649e-8
+            "frequencyHz": 164.50385898138853,
+            "magnitude": 2.7350891299979795e-8
           },
           {
             "timeSeconds": 1.0453333333333332,
-            "frequencyHz": 164.57065034824467,
-            "magnitude": 2.395039222778637e-8
+            "frequencyHz": 164.57065034809958,
+            "magnitude": 2.1289237535809205e-8
           },
           {
             "timeSeconds": 1.0666666666666667,
-            "frequencyHz": 164.52367940374347,
-            "magnitude": 1.8624501518471556e-8
+            "frequencyHz": 164.52367940388075,
+            "magnitude": 1.6555112460859368e-8
           },
           {
             "timeSeconds": 1.088,
-            "frequencyHz": 164.42979095221332,
-            "magnitude": 1.4475952451951715e-8
+            "frequencyHz": 164.4297909523283,
+            "magnitude": 1.2867513290622422e-8
           },
           {
             "timeSeconds": 1.1093333333333333,
-            "frequencyHz": 164.42526597825838,
-            "magnitude": 1.1259448780925375e-8
+            "frequencyHz": 164.4252659784386,
+            "magnitude": 1.000839891637825e-8
           },
           {
             "timeSeconds": 1.1306666666666667,
-            "frequencyHz": 164.51716364011833,
-            "magnitude": 8.76539260829676e-9
+            "frequencyHz": 164.5171636405758,
+            "magnitude": 7.791460096261845e-9
           },
           {
             "timeSeconds": 1.152,
-            "frequencyHz": 164.57180852384408,
-            "magnitude": 6.822191819289022e-9
+            "frequencyHz": 164.57180852408962,
+            "magnitude": 6.064170506031426e-9
           },
           {
             "timeSeconds": 1.1733333333333333,
-            "frequencyHz": 164.51061578885367,
-            "magnitude": 5.304373660058984e-9
+            "frequencyHz": 164.5106157887252,
+            "magnitude": 4.714998808939916e-9
           },
           {
             "timeSeconds": 1.1946666666666668,
-            "frequencyHz": 164.4214507043756,
-            "magnitude": 4.122927063973051e-9
+            "frequencyHz": 164.42145070425516,
+            "magnitude": 3.6648240568647916e-9
           },
           {
             "timeSeconds": 1.216,
-            "frequencyHz": 164.43423977565752,
-            "magnitude": 3.207344361197082e-9
+            "frequencyHz": 164.43423977565038,
+            "magnitude": 2.850972765508536e-9
           },
           {
             "timeSeconds": 1.2373333333333334,
-            "frequencyHz": 164.53011102400853,
-            "magnitude": 2.4970230689997165e-9
+            "frequencyHz": 164.53011102387558,
+            "magnitude": 2.21957606133412e-9
           },
           {
             "timeSeconds": 1.2586666666666666,
-            "frequencyHz": 164.56987105740393,
-            "magnitude": 1.9431966235869714e-9
+            "frequencyHz": 164.56987105700168,
+            "magnitude": 1.7272858876348396e-9
           },
           {
             "timeSeconds": 1.28,
-            "frequencyHz": 164.49670352897274,
-            "magnitude": 1.5106962996882762e-9
+            "frequencyHz": 164.49670352882728,
+            "magnitude": 1.3428411552790516e-9
           },
           {
             "timeSeconds": 1.3013333333333332,
-            "frequencyHz": 164.41583053608198,
-            "magnitude": 1.174302188410125e-9
+            "frequencyHz": 164.4158305360497,
+            "magnitude": 1.0438241674757138e-9
           },
           {
             "timeSeconds": 1.3226666666666667,
-            "frequencyHz": 164.4449423679655,
-            "magnitude": 9.136549230005963e-10
+            "frequencyHz": 164.44494236784632,
+            "magnitude": 8.121377093338276e-10
           },
           {
             "timeSeconds": 1.344,
-            "frequencyHz": 164.54139066029398,
-            "magnitude": 7.113168436227679e-10
+            "frequencyHz": 164.5413906600373,
+            "magnitude": 6.322816387761095e-10
           },
           {
             "timeSeconds": 1.3653333333333333,
-            "frequencyHz": 164.56567720788672,
-            "magnitude": 5.534785588455472e-10
+            "frequencyHz": 164.56567720789658,
+            "magnitude": 4.919809411959805e-10
           },
           {
             "timeSeconds": 1.3866666666666667,
-            "frequencyHz": 164.48307290713333,
-            "magnitude": 4.302539275080711e-10
+            "frequencyHz": 164.48307290751862,
+            "magnitude": 3.8244793556248815e-10
           },
           {
             "timeSeconds": 1.408,
-            "frequencyHz": 164.4123428079024,
-            "magnitude": 3.3447307370853075e-10
+            "frequencyHz": 164.41234280820038,
+            "magnitude": 2.9730939885199697e-10
           },
           {
             "timeSeconds": 1.4293333333333333,
-            "frequencyHz": 164.4567053193015,
-            "magnitude": 2.6026753288369956e-10
+            "frequencyHz": 164.45670531925197,
+            "magnitude": 2.3134891811884475e-10
           },
           {
             "timeSeconds": 1.4506666666666668,
-            "frequencyHz": 164.55139058993416,
-            "magnitude": 2.0262850291623046e-10
+            "frequencyHz": 164.5513905899729,
+            "magnitude": 1.8011422481438136e-10
           }
         ]
       }
@@ -2799,398 +2799,398 @@
         "pickupAngleRad": 0.6,
         "pickupDistanceM": 0.3,
         "waveform": {
-          "peak": 0.07481750324908021,
-          "rms": 0.005861776186898209,
-          "energy": 2.4739502447006574,
-          "crestFactor": 12.76362332228012
+          "peak": 0.06650444733252506,
+          "rms": 0.00521046772168747,
+          "energy": 1.954726119269785,
+          "crestFactor": 12.763623322281482
         },
         "decay": {
-          "RT60": 0.21411746609301793,
-          "EDT": 0.21325273963268818,
-          "T20": 0.21362011039380902,
-          "T30": 0.21411746609301793,
-          "C50": 13.826682234530391,
-          "C80": 22.432744017322506,
-          "D50": 0.9602166800582482,
-          "D80": 0.9943212555983262,
-          "CenterTime": 0.015318387420232773,
+          "RT60": 0.21411746609302024,
+          "EDT": 0.21325273963268968,
+          "T20": 0.2136201103938071,
+          "T30": 0.21411746609302024,
+          "C50": 13.826682234530479,
+          "C80": 22.432744017322804,
+          "D50": 0.960216680058173,
+          "D80": 0.9943212555982477,
+          "CenterTime": 0.015318387420232707,
           "PeakIndex": 358
         },
         "spectrum": {
-          "centroidHz": 189.58138304712736,
+          "centroidHz": 189.58138304714277,
           "rolloffHz": 152.34375,
-          "bandwidthHz": 6.711295016123131,
-          "flatness": 0.00005383660335006182
+          "bandwidthHz": 6.711295016123103,
+          "flatness": 0.00005383667217475729
         },
         "spectralPeaks": [
           {
-            "frequencyHz": 149.9889305979428,
-            "magnitude": 8.49774226842658
+            "frequencyHz": 149.98893059794284,
+            "magnitude": 7.553548683045838
           },
           {
             "frequencyHz": 540.7698035448717,
-            "magnitude": 0.4896285334777483
+            "magnitude": 0.4352253630913405
           },
           {
-            "frequencyHz": 239.16591139802946,
-            "magnitude": 0.40356647600962814
+            "frequencyHz": 239.16591139802938,
+            "magnitude": 0.3587257564530229
           },
           {
-            "frequencyHz": 344.70518213068505,
-            "magnitude": 0.3425542088925349
+            "frequencyHz": 344.7051821306851,
+            "magnitude": 0.3044926301266982
           },
           {
-            "frequencyHz": 438.1717038288344,
-            "magnitude": 0.07555526291653647
+            "frequencyHz": 438.1717038288341,
+            "magnitude": 0.06716023370358729
           },
           {
-            "frequencyHz": 636.0295523643189,
-            "magnitude": 0.05459499462682207
+            "frequencyHz": 636.0295523643188,
+            "magnitude": 0.048528884112729515
           },
           {
-            "frequencyHz": 834.08712297914,
-            "magnitude": 0.03060552008572369
+            "frequencyHz": 834.0871229791403,
+            "magnitude": 0.027204906742865576
           },
           {
-            "frequencyHz": 321.34700049896543,
-            "magnitude": 0.021186605643894248
+            "frequencyHz": 321.347000498966,
+            "magnitude": 0.018832538350129595
           }
         ],
         "pitchTrack": [
           {
             "timeSeconds": 0.042666666666666665,
             "frequencyHz": 149.90664137797577,
-            "magnitude": 26.9577315809662
+            "magnitude": 23.96242807196999
           },
           {
             "timeSeconds": 0.064,
             "frequencyHz": 149.92227117702498,
-            "magnitude": 13.546532705034585
+            "magnitude": 12.041362404475201
           },
           {
             "timeSeconds": 0.08533333333333333,
-            "frequencyHz": 149.92278080825722,
-            "magnitude": 6.783865511417344
+            "frequencyHz": 149.9227808082572,
+            "magnitude": 6.030102676815379
           },
           {
             "timeSeconds": 0.10666666666666667,
-            "frequencyHz": 149.92183419534587,
-            "magnitude": 3.3971202161292093
+            "frequencyHz": 149.92183419534604,
+            "magnitude": 3.0196624143370543
           },
           {
             "timeSeconds": 0.128,
-            "frequencyHz": 149.9224885467731,
-            "magnitude": 1.7013546841685518
+            "frequencyHz": 149.92248854677305,
+            "magnitude": 1.5123152748165059
           },
           {
             "timeSeconds": 0.14933333333333335,
             "frequencyHz": 149.92281236488643,
-            "magnitude": 0.8519856869684068
+            "magnitude": 0.757320610638596
           },
           {
             "timeSeconds": 0.17066666666666666,
-            "frequencyHz": 149.92366888072456,
-            "magnitude": 0.4266766001081417
+            "frequencyHz": 149.9236688807246,
+            "magnitude": 0.3792680889850151
           },
           {
             "timeSeconds": 0.192,
             "frequencyHz": 149.92599244355253,
-            "magnitude": 0.21366049113111107
+            "magnitude": 0.18992043656098645
           },
           {
             "timeSeconds": 0.21333333333333335,
-            "frequencyHz": 149.9264381386887,
-            "magnitude": 0.10697052524285668
+            "frequencyHz": 149.9264381386886,
+            "magnitude": 0.09508491132698393
           },
           {
             "timeSeconds": 0.23466666666666666,
             "frequencyHz": 149.92632036338034,
-            "magnitude": 0.0535511015321869
+            "magnitude": 0.04760097913972171
           },
           {
             "timeSeconds": 0.256,
-            "frequencyHz": 149.9215918366536,
-            "magnitude": 0.026801993059676628
+            "frequencyHz": 149.92159183665373,
+            "magnitude": 0.0238239938308234
           },
           {
             "timeSeconds": 0.2773333333333333,
-            "frequencyHz": 149.91160106670063,
-            "magnitude": 0.01341696554126863
+            "frequencyHz": 149.91160106670048,
+            "magnitude": 0.011926191592238579
           },
           {
             "timeSeconds": 0.2986666666666667,
-            "frequencyHz": 149.89806675025955,
-            "magnitude": 0.0067212083791052014
+            "frequencyHz": 149.89806675025898,
+            "magnitude": 0.005974407448093309
           },
           {
             "timeSeconds": 0.32,
-            "frequencyHz": 149.88629670720945,
-            "magnitude": 0.0033718656340134367
+            "frequencyHz": 149.8862967072103,
+            "magnitude": 0.002997213896900667
           },
           {
             "timeSeconds": 0.3413333333333333,
-            "frequencyHz": 149.88993059020598,
-            "magnitude": 0.0016946939263905352
+            "frequencyHz": 149.8899305902063,
+            "magnitude": 0.0015063946012359528
           },
           {
             "timeSeconds": 0.3626666666666667,
-            "frequencyHz": 149.92119551921442,
-            "magnitude": 0.0008526052578403687
+            "frequencyHz": 149.92119551921527,
+            "magnitude": 0.0007578713403024935
           },
           {
             "timeSeconds": 0.384,
-            "frequencyHz": 150.00532220102548,
-            "magnitude": 0.0004285703427824778
+            "frequencyHz": 150.0053222010242,
+            "magnitude": 0.00038095141580661915
           },
           {
             "timeSeconds": 0.4053333333333333,
-            "frequencyHz": 150.14395576393147,
-            "magnitude": 0.0002140412276884839
+            "frequencyHz": 150.14395576393161,
+            "magnitude": 0.00019025886905645124
           },
           {
             "timeSeconds": 0.4266666666666667,
-            "frequencyHz": 150.28089454276005,
-            "magnitude": 0.0001055703679824934
+            "frequencyHz": 150.2808945427611,
+            "magnitude": 0.0000938403270955937
           },
           {
             "timeSeconds": 0.448,
-            "frequencyHz": 150.29782734772706,
-            "magnitude": 0.00005123666149494063
+            "frequencyHz": 150.2978273477286,
+            "magnitude": 0.00004554369910664476
           },
           {
             "timeSeconds": 0.4693333333333333,
-            "frequencyHz": 149.93505787430908,
-            "magnitude": 0.00002448414338012252
+            "frequencyHz": 149.93505787430595,
+            "magnitude": 0.00002176368300455851
           },
           {
             "timeSeconds": 0.49066666666666664,
-            "frequencyHz": 166.78844883224116,
-            "magnitude": 0.000018776711901536
+            "frequencyHz": 166.78844883217562,
+            "magnitude": 0.000016690410579142084
           },
           {
             "timeSeconds": 0.512,
-            "frequencyHz": 165.86990324938512,
-            "magnitude": 0.00001460302158566524
+            "frequencyHz": 165.8699032491388,
+            "magnitude": 0.000012980463631709751
           },
           {
             "timeSeconds": 0.5333333333333333,
-            "frequencyHz": 165.0008908900307,
-            "magnitude": 0.000011358682310780458
+            "frequencyHz": 165.00089088978478,
+            "magnitude": 0.000010096606498476078
           },
           {
             "timeSeconds": 0.5546666666666666,
-            "frequencyHz": 164.31623992775266,
-            "magnitude": 0.000008805886531254436
+            "frequencyHz": 164.31623992746006,
+            "magnitude": 0.000007827454694452993
           },
           {
             "timeSeconds": 0.576,
-            "frequencyHz": 164.05758771080014,
-            "magnitude": 0.0000068334693498399776
+            "frequencyHz": 164.05758771033712,
+            "magnitude": 0.0000060741949776399166
           },
           {
             "timeSeconds": 0.5973333333333334,
-            "frequencyHz": 164.23683946545455,
-            "magnitude": 0.000005326052074944109
+            "frequencyHz": 164.23683946544105,
+            "magnitude": 0.0000047342685110593435
           },
           {
             "timeSeconds": 0.6186666666666667,
-            "frequencyHz": 164.46364493429837,
-            "magnitude": 0.000004152631308395536
+            "frequencyHz": 164.46364493453663,
+            "magnitude": 0.000003691227829683896
           },
           {
             "timeSeconds": 0.64,
-            "frequencyHz": 164.44204405643106,
-            "magnitude": 0.000003225608444013412
+            "frequencyHz": 164.44204405645345,
+            "magnitude": 0.0000028672075057900186
           },
           {
             "timeSeconds": 0.6613333333333333,
-            "frequencyHz": 164.3751418003119,
-            "magnitude": 0.0000025044006825554447
+            "frequencyHz": 164.37514180037638,
+            "magnitude": 0.0000022261339400493253
           },
           {
             "timeSeconds": 0.6826666666666666,
-            "frequencyHz": 164.47519806560197,
-            "magnitude": 0.0000019504487230635476
+            "frequencyHz": 164.47519806560527,
+            "magnitude": 0.0000017337321982785586
           },
           {
             "timeSeconds": 0.704,
-            "frequencyHz": 164.62321030772736,
-            "magnitude": 0.0000015203377954028563
+            "frequencyHz": 164.62321030774913,
+            "magnitude": 0.0000013514113736912877
           },
           {
             "timeSeconds": 0.7253333333333334,
-            "frequencyHz": 164.58737148090802,
-            "magnitude": 0.000001181945378832874
+            "frequencyHz": 164.58737148100846,
+            "magnitude": 0.0000010506181145179213
           },
           {
             "timeSeconds": 0.7466666666666667,
-            "frequencyHz": 164.44198802600002,
-            "magnitude": 9.178141936445576e-7
+            "frequencyHz": 164.44198802604893,
+            "magnitude": 8.158348387951523e-7
           },
           {
             "timeSeconds": 0.768,
-            "frequencyHz": 164.40255265218124,
-            "magnitude": 7.139819297858221e-7
+            "frequencyHz": 164.40255265232318,
+            "magnitude": 6.346506042538044e-7
           },
           {
             "timeSeconds": 0.7893333333333333,
-            "frequencyHz": 164.4951681712449,
-            "magnitude": 5.560914893344088e-7
+            "frequencyHz": 164.49516817144902,
+            "magnitude": 4.943035460749764e-7
           },
           {
             "timeSeconds": 0.8106666666666666,
-            "frequencyHz": 164.56462535966145,
-            "magnitude": 4.327121874920436e-7
+            "frequencyHz": 164.5646253595513,
+            "magnitude": 3.846330555486395e-7
           },
           {
             "timeSeconds": 0.832,
-            "frequencyHz": 164.52496319797743,
-            "magnitude": 3.363759655371539e-7
+            "frequencyHz": 164.52496319805982,
+            "magnitude": 2.990008582551174e-7
           },
           {
             "timeSeconds": 0.8533333333333334,
-            "frequencyHz": 164.4495035604885,
-            "magnitude": 2.6156688532179794e-7
+            "frequencyHz": 164.4495035608966,
+            "magnitude": 2.3250389806367184e-7
           },
           {
             "timeSeconds": 0.8746666666666667,
-            "frequencyHz": 164.42987078996453,
-            "magnitude": 2.0348662602131034e-7
+            "frequencyHz": 164.42987079023868,
+            "magnitude": 1.8087700090772276e-7
           },
           {
             "timeSeconds": 0.896,
-            "frequencyHz": 164.48975341397497,
-            "magnitude": 1.5832737340317632e-7
+            "frequencyHz": 164.4897534139944,
+            "magnitude": 1.4073544302502084e-7
           },
           {
             "timeSeconds": 0.9173333333333333,
-            "frequencyHz": 164.55220044408415,
-            "magnitude": 1.2320235666237766e-7
+            "frequencyHz": 164.55220044440213,
+            "magnitude": 1.0951320592203882e-7
           },
           {
             "timeSeconds": 0.9386666666666666,
-            "frequencyHz": 164.5377141109388,
-            "magnitude": 9.585183998023249e-8
+            "frequencyHz": 164.537714111316,
+            "magnitude": 8.520163553792489e-8
           },
           {
             "timeSeconds": 0.96,
-            "frequencyHz": 164.45412009321188,
-            "magnitude": 7.452297996924759e-8
+            "frequencyHz": 164.4541200932758,
+            "magnitude": 6.624264886154638e-8
           },
           {
             "timeSeconds": 0.9813333333333333,
-            "frequencyHz": 164.417971383189,
-            "magnitude": 5.7938960226599955e-8
+            "frequencyHz": 164.41797138306998,
+            "magnitude": 5.1501297979205865e-8
           },
           {
             "timeSeconds": 1.0026666666666666,
-            "frequencyHz": 164.4902733163853,
-            "magnitude": 4.509009402910229e-8
+            "frequencyHz": 164.49027331636918,
+            "magnitude": 4.0080083581424745e-8
           },
           {
             "timeSeconds": 1.024,
-            "frequencyHz": 164.5699272877642,
-            "magnitude": 3.5106338280007955e-8
+            "frequencyHz": 164.569927288097,
+            "magnitude": 3.1205634026661286e-8
           },
           {
             "timeSeconds": 1.0453333333333332,
-            "frequencyHz": 164.53513567700236,
-            "magnitude": 2.7305401578827668e-8
+            "frequencyHz": 164.53513567744366,
+            "magnitude": 2.4271468070048096e-8
           },
           {
             "timeSeconds": 1.0666666666666667,
-            "frequencyHz": 164.43207995454011,
-            "magnitude": 2.1218765354301343e-8
+            "frequencyHz": 164.4320799543865,
+            "magnitude": 1.8861124759377365e-8
           },
           {
             "timeSeconds": 1.088,
-            "frequencyHz": 164.41724804550168,
-            "magnitude": 1.6501333973094333e-8
+            "frequencyHz": 164.41724804533322,
+            "magnitude": 1.4667852420531073e-8
           },
           {
             "timeSeconds": 1.1093333333333333,
-            "frequencyHz": 164.51353614161297,
-            "magnitude": 1.284801741507269e-8
+            "frequencyHz": 164.5135361417524,
+            "magnitude": 1.1420459924507153e-8
           },
           {
             "timeSeconds": 1.1306666666666667,
-            "frequencyHz": 164.57671674138098,
-            "magnitude": 1.0001004095111509e-8
+            "frequencyHz": 164.5767167417401,
+            "magnitude": 8.889781417873914e-9
           },
           {
             "timeSeconds": 1.152,
-            "frequencyHz": 164.51389473004426,
-            "magnitude": 7.775150390807883e-9
+            "frequencyHz": 164.5138947302753,
+            "magnitude": 6.91124479182724e-9
           },
           {
             "timeSeconds": 1.1733333333333333,
-            "frequencyHz": 164.4200990559994,
-            "magnitude": 6.042933073141321e-9
+            "frequencyHz": 164.42009905599417,
+            "magnitude": 5.3714960650149534e-9
           },
           {
             "timeSeconds": 1.1946666666666668,
-            "frequencyHz": 164.43194623623216,
-            "magnitude": 4.701286165699422e-9
+            "frequencyHz": 164.4319462364208,
+            "magnitude": 4.178921036176187e-9
           },
           {
             "timeSeconds": 1.216,
-            "frequencyHz": 164.52916318950471,
-            "magnitude": 3.6602284481434616e-9
+            "frequencyHz": 164.52916318939643,
+            "magnitude": 3.25353639835087e-9
           },
           {
             "timeSeconds": 1.2373333333333334,
-            "frequencyHz": 164.5699547905843,
-            "magnitude": 2.848257331950128e-9
+            "frequencyHz": 164.56995479033708,
+            "magnitude": 2.5317842950685343e-9
           },
           {
             "timeSeconds": 1.2586666666666666,
-            "frequencyHz": 164.4987105950609,
-            "magnitude": 2.214322804650381e-9
+            "frequencyHz": 164.49871059493816,
+            "magnitude": 1.9682869374671184e-9
           },
           {
             "timeSeconds": 1.28,
-            "frequencyHz": 164.4180041395564,
-            "magnitude": 1.721340395096777e-9
+            "frequencyHz": 164.4180041393828,
+            "magnitude": 1.5300803511970969e-9
           },
           {
             "timeSeconds": 1.3013333333333332,
-            "frequencyHz": 164.4430917120427,
-            "magnitude": 1.339237558816277e-9
+            "frequencyHz": 164.44309171204486,
+            "magnitude": 1.1904333856148507e-9
           },
           {
             "timeSeconds": 1.3226666666666667,
-            "frequencyHz": 164.5375200961171,
-            "magnitude": 1.0425874222891774e-9
+            "frequencyHz": 164.53752009611074,
+            "magnitude": 9.267443753680346e-10
           },
           {
             "timeSeconds": 1.344,
-            "frequencyHz": 164.5659302289081,
-            "magnitude": 8.1126643043881e-10
+            "frequencyHz": 164.56593022865056,
+            "magnitude": 7.211257159460509e-10
           },
           {
             "timeSeconds": 1.3653333333333333,
-            "frequencyHz": 164.48781842557673,
-            "magnitude": 6.306942285885442e-10
+            "frequencyHz": 164.487818425195,
+            "magnitude": 5.606170920790284e-10
           },
           {
             "timeSeconds": 1.3866666666666667,
-            "frequencyHz": 164.41399082093346,
-            "magnitude": 4.90280884470541e-10
+            "frequencyHz": 164.41399082093534,
+            "magnitude": 4.35805230640466e-10
           },
           {
             "timeSeconds": 1.408,
-            "frequencyHz": 164.45258037362441,
-            "magnitude": 3.8147966673002655e-10
+            "frequencyHz": 164.45258037361174,
+            "magnitude": 3.390930370934973e-10
           },
           {
             "timeSeconds": 1.4293333333333333,
-            "frequencyHz": 164.5479285031289,
-            "magnitude": 2.9699796484982856e-10
+            "frequencyHz": 164.54792850296022,
+            "magnitude": 2.6399819097769116e-10
           },
           {
             "timeSeconds": 1.4506666666666668,
-            "frequencyHz": 164.56206791675493,
-            "magnitude": 2.3108031846630628e-10
+            "frequencyHz": 164.5620679168804,
+            "magnitude": 2.05404727525595e-10
           }
         ]
       }
@@ -3206,398 +3206,398 @@
         "pickupAngleRad": 0.6,
         "pickupDistanceM": 0.3,
         "waveform": {
-          "peak": 0.10846864004696032,
-          "rms": 0.008565624760505725,
-          "energy": 5.28263478272079,
-          "crestFactor": 12.663249100881252
+          "peak": 0.09641656893062404,
+          "rms": 0.00761388867600492,
+          "energy": 4.173933655482909,
+          "crestFactor": 12.663249100880568
         },
         "decay": {
-          "RT60": 0.21882395159644732,
-          "EDT": 0.21334264320497784,
-          "T20": 0.21532338541329193,
-          "T30": 0.21882395159644732,
-          "C50": 13.715811114874954,
-          "C80": 22.326566511198727,
-          "D50": 0.9592299162579777,
-          "D80": 0.9941815268040729,
-          "CenterTime": 0.015296726831625536,
+          "RT60": 0.21882395159644663,
+          "EDT": 0.21334264320497823,
+          "T20": 0.21532338541329232,
+          "T30": 0.21882395159644663,
+          "C50": 13.715811114874835,
+          "C80": 22.32656651119887,
+          "D50": 0.9592299162579385,
+          "D80": 0.9941815268040333,
+          "CenterTime": 0.015296726831625621,
           "PeakIndex": 338
         },
         "spectrum": {
-          "centroidHz": 198.5186410938807,
+          "centroidHz": 198.51864109387392,
           "rolloffHz": 152.34375,
           "bandwidthHz": 6.710224752950353,
-          "flatness": 0.00004412331322243408
+          "flatness": 0.00004412331861532316
         },
         "spectralPeaks": [
           {
             "frequencyHz": 149.98984328862997,
-            "magnitude": 12.278666271607309
+            "magnitude": 10.914370019206457
           },
           {
-            "frequencyHz": 239.17817874507492,
-            "magnitude": 1.6534935982958936
+            "frequencyHz": 239.178178745075,
+            "magnitude": 1.4697720873741502
           },
           {
             "frequencyHz": 540.7730707583258,
-            "magnitude": 1.0042387602620724
+            "magnitude": 0.8926566757885187
           },
           {
-            "frequencyHz": 344.7054267670824,
-            "magnitude": 0.4983573636527
+            "frequencyHz": 344.7054267670823,
+            "magnitude": 0.4429843232468565
           },
           {
-            "frequencyHz": 438.1804660909004,
-            "magnitude": 0.08183183813015563
+            "frequencyHz": 438.18046609090055,
+            "magnitude": 0.07273941167125311
           },
           {
             "frequencyHz": 935.4621253086129,
-            "magnitude": 0.07211819949572172
+            "magnitude": 0.06410506621842191
           },
           {
-            "frequencyHz": 737.6732400996995,
-            "magnitude": 0.05591270481352417
+            "frequencyHz": 737.6732400996999,
+            "magnitude": 0.049700182056464585
           },
           {
-            "frequencyHz": 321.37471348027776,
-            "magnitude": 0.024976038276101252
+            "frequencyHz": 321.37471348027657,
+            "magnitude": 0.02220092291208779
           }
         ],
         "pitchTrack": [
           {
             "timeSeconds": 0.042666666666666665,
-            "frequencyHz": 149.91636886118758,
-            "magnitude": 38.98273510920626
+            "frequencyHz": 149.91636886118764,
+            "magnitude": 34.65132009707209
           },
           {
             "timeSeconds": 0.064,
-            "frequencyHz": 149.92228695268105,
-            "magnitude": 19.57166214175479
+            "frequencyHz": 149.92228695268102,
+            "magnitude": 17.397033014893168
           },
           {
             "timeSeconds": 0.08533333333333333,
             "frequencyHz": 149.9221549797055,
-            "magnitude": 9.80086399398162
+            "magnitude": 8.711879105761392
           },
           {
             "timeSeconds": 0.10666666666666667,
-            "frequencyHz": 149.92091199800865,
-            "magnitude": 4.908207917341141
+            "frequencyHz": 149.92091199800862,
+            "magnitude": 4.36285148208102
           },
           {
             "timeSeconds": 0.128,
             "frequencyHz": 149.92159277273825,
-            "magnitude": 2.4582894214561253
+            "magnitude": 2.1851461524054363
           },
           {
             "timeSeconds": 0.14933333333333335,
-            "frequencyHz": 149.92213170898907,
-            "magnitude": 1.2311779826809026
+            "frequencyHz": 149.922131708989,
+            "magnitude": 1.0943804290496784
           },
           {
             "timeSeconds": 0.17066666666666666,
-            "frequencyHz": 149.92520338915543,
-            "magnitude": 0.61666746744697
+            "frequencyHz": 149.92520338915537,
+            "magnitude": 0.5481488599528522
           },
           {
             "timeSeconds": 0.192,
-            "frequencyHz": 149.93035822512954,
-            "magnitude": 0.3087912632985202
+            "frequencyHz": 149.9303582251296,
+            "magnitude": 0.27448112293201377
           },
           {
             "timeSeconds": 0.21333333333333335,
             "frequencyHz": 149.93437430460287,
-            "magnitude": 0.15456273360733808
+            "magnitude": 0.13738909653985348
           },
           {
             "timeSeconds": 0.23466666666666666,
-            "frequencyHz": 149.9363741282618,
-            "magnitude": 0.07732381387070007
+            "frequencyHz": 149.93637412826192,
+            "magnitude": 0.06873227899617476
           },
           {
             "timeSeconds": 0.256,
-            "frequencyHz": 149.92736327266235,
-            "magnitude": 0.03865663256546459
+            "frequencyHz": 149.92736327266263,
+            "magnitude": 0.034361451169299576
           },
           {
             "timeSeconds": 0.2773333333333333,
-            "frequencyHz": 149.90204347010186,
-            "magnitude": 0.019328659787654353
+            "frequencyHz": 149.9020434701024,
+            "magnitude": 0.017181030922358665
           },
           {
             "timeSeconds": 0.2986666666666667,
-            "frequencyHz": 149.86072878267777,
-            "magnitude": 0.009680463694131733
+            "frequencyHz": 149.86072878267692,
+            "magnitude": 0.008604856617005644
           },
           {
             "timeSeconds": 0.32,
-            "frequencyHz": 149.81616713224255,
-            "magnitude": 0.004866917390887314
+            "frequencyHz": 149.81616713224165,
+            "magnitude": 0.004326148791899559
           },
           {
             "timeSeconds": 0.3413333333333333,
-            "frequencyHz": 149.7964891582951,
-            "magnitude": 0.0024601164707628775
+            "frequencyHz": 149.79648915829546,
+            "magnitude": 0.0021867701962339204
           },
           {
             "timeSeconds": 0.3626666666666667,
-            "frequencyHz": 149.84969081981623,
-            "magnitude": 0.0012499891522989642
+            "frequencyHz": 149.8496908198146,
+            "magnitude": 0.0011111014687103624
           },
           {
             "timeSeconds": 0.384,
-            "frequencyHz": 150.06392826881725,
-            "magnitude": 0.0006353426506998558
+            "frequencyHz": 150.06392826881768,
+            "magnitude": 0.0005647490228444195
           },
           {
             "timeSeconds": 0.4053333333333333,
-            "frequencyHz": 150.491734201232,
-            "magnitude": 0.00031879403201159613
+            "frequencyHz": 150.4917342012299,
+            "magnitude": 0.0002833724728992962
           },
           {
             "timeSeconds": 0.4266666666666667,
-            "frequencyHz": 162.51629636525377,
-            "magnitude": 0.00016082075743152123
+            "frequencyHz": 162.5162963652142,
+            "magnitude": 0.0001429517843835928
           },
           {
             "timeSeconds": 0.448,
-            "frequencyHz": 164.56570947840248,
-            "magnitude": 0.0001257910290675341
+            "frequencyHz": 164.56570947826623,
+            "magnitude": 0.00011181424805999889
           },
           {
             "timeSeconds": 0.4693333333333333,
-            "frequencyHz": 165.34580929039794,
-            "magnitude": 0.00009803316254937438
+            "frequencyHz": 165.3458092902539,
+            "magnitude": 0.00008714058893281027
           },
           {
             "timeSeconds": 0.49066666666666664,
-            "frequencyHz": 165.3648202384419,
-            "magnitude": 0.00007623995370468775
+            "frequencyHz": 165.36482023868717,
+            "magnitude": 0.00006776884773747458
           },
           {
             "timeSeconds": 0.512,
-            "frequencyHz": 165.0545733594965,
-            "magnitude": 0.00005929279331357854
+            "frequencyHz": 165.05457335955165,
+            "magnitude": 0.00005270470516762432
           },
           {
             "timeSeconds": 0.5333333333333333,
-            "frequencyHz": 164.68483161821183,
-            "magnitude": 0.00004609249752383474
+            "frequencyHz": 164.68483161800572,
+            "magnitude": 0.000040971108910090125
           },
           {
             "timeSeconds": 0.5546666666666666,
-            "frequencyHz": 164.45048049839468,
-            "magnitude": 0.000035815984729051876
+            "frequencyHz": 164.45048049810373,
+            "magnitude": 0.00003183643087028114
           },
           {
             "timeSeconds": 0.576,
-            "frequencyHz": 164.41438407639876,
-            "magnitude": 0.000027856777776040274
+            "frequencyHz": 164.4143840763293,
+            "magnitude": 0.000024761580245372555
           },
           {
             "timeSeconds": 0.5973333333333334,
-            "frequencyHz": 164.47321576953283,
-            "magnitude": 0.000021689164300609185
+            "frequencyHz": 164.4732157696058,
+            "magnitude": 0.000019279257156089764
           },
           {
             "timeSeconds": 0.6186666666666667,
-            "frequencyHz": 164.4626862827243,
-            "magnitude": 0.00001687338411754722
+            "frequencyHz": 164.4626862830207,
+            "magnitude": 0.000014998563660033537
           },
           {
             "timeSeconds": 0.64,
-            "frequencyHz": 164.39506136721516,
-            "magnitude": 0.000013111420442491132
+            "frequencyHz": 164.39506136734883,
+            "magnitude": 0.000011654595948882684
           },
           {
             "timeSeconds": 0.6613333333333333,
-            "frequencyHz": 164.41890561585737,
-            "magnitude": 0.00001019630285715786
+            "frequencyHz": 164.41890561564676,
+            "magnitude": 0.000009063380317478947
           },
           {
             "timeSeconds": 0.6826666666666666,
-            "frequencyHz": 164.53880880790146,
-            "magnitude": 0.000007940855486468968
+            "frequencyHz": 164.53880880787068,
+            "magnitude": 0.000007058538210193135
           },
           {
             "timeSeconds": 0.704,
-            "frequencyHz": 164.59236044990598,
-            "magnitude": 0.000006181731784756486
+            "frequencyHz": 164.59236044992286,
+            "magnitude": 0.000005494872697561131
           },
           {
             "timeSeconds": 0.7253333333333334,
-            "frequencyHz": 164.50001612150695,
-            "magnitude": 0.000004804328448052035
+            "frequencyHz": 164.50001612155992,
+            "magnitude": 0.000004270514176048219
           },
           {
             "timeSeconds": 0.7466666666666667,
-            "frequencyHz": 164.40646606606933,
-            "magnitude": 0.000003733493105770287
+            "frequencyHz": 164.4064660658955,
+            "magnitude": 0.0000033186605384631723
           },
           {
             "timeSeconds": 0.768,
-            "frequencyHz": 164.4481561253995,
-            "magnitude": 0.0000029055845968769508
+            "frequencyHz": 164.4481561251868,
+            "magnitude": 0.0000025827418638905774
           },
           {
             "timeSeconds": 0.7893333333333333,
-            "frequencyHz": 164.55478557189733,
-            "magnitude": 0.0000022626893491705244
+            "frequencyHz": 164.55478557191063,
+            "magnitude": 0.0000020112794214856077
           },
           {
             "timeSeconds": 0.8106666666666666,
-            "frequencyHz": 164.56365535043523,
-            "magnitude": 0.0000017601699177148995
+            "frequencyHz": 164.5636553505426,
+            "magnitude": 0.0000015645954824127517
           },
           {
             "timeSeconds": 0.832,
-            "frequencyHz": 164.46868205917602,
-            "magnitude": 0.000001367967345865585
+            "frequencyHz": 164.46868205959174,
+            "magnitude": 0.000001215970974101843
           },
           {
             "timeSeconds": 0.8533333333333334,
-            "frequencyHz": 164.41004462610033,
-            "magnitude": 0.0000010636492840298405
+            "frequencyHz": 164.41004462646205,
+            "magnitude": 9.454660302482193e-7
           },
           {
             "timeSeconds": 0.8746666666666667,
-            "frequencyHz": 164.46836580895837,
-            "magnitude": 8.278520449495902e-7
+            "frequencyHz": 164.46836580893046,
+            "magnitude": 7.358684843997413e-7
           },
           {
             "timeSeconds": 0.896,
-            "frequencyHz": 164.55625347928438,
-            "magnitude": 6.444255483237353e-7
+            "frequencyHz": 164.5562534792476,
+            "magnitude": 5.728227096213426e-7
           },
           {
             "timeSeconds": 0.9173333333333333,
-            "frequencyHz": 164.5510361936491,
-            "magnitude": 5.012647124366655e-7
+            "frequencyHz": 164.55103619364255,
+            "magnitude": 4.4556863327702663e-7
           },
           {
             "timeSeconds": 0.9386666666666666,
-            "frequencyHz": 164.4633923380212,
-            "magnitude": 3.896698457864975e-7
+            "frequencyHz": 164.46339233799563,
+            "magnitude": 3.463731962546576e-7
           },
           {
             "timeSeconds": 0.96,
-            "frequencyHz": 164.41525921838928,
-            "magnitude": 3.029976319615625e-7
+            "frequencyHz": 164.41525921809856,
+            "magnitude": 2.693312284104e-7
           },
           {
             "timeSeconds": 0.9813333333333333,
-            "frequencyHz": 164.47606191974043,
-            "magnitude": 2.3579689181047445e-7
+            "frequencyHz": 164.47606191934727,
+            "magnitude": 2.0959723716503212e-7
           },
           {
             "timeSeconds": 1.0026666666666666,
-            "frequencyHz": 164.5593499345171,
-            "magnitude": 1.8355350040651233e-7
+            "frequencyHz": 164.5593499344856,
+            "magnitude": 1.6315866702806e-7
           },
           {
             "timeSeconds": 1.024,
-            "frequencyHz": 164.54696042514917,
-            "magnitude": 1.4278603391410497e-7
+            "frequencyHz": 164.5469604251452,
+            "magnitude": 1.2692091903475794e-7
           },
           {
             "timeSeconds": 1.0453333333333332,
-            "frequencyHz": 164.4536171254677,
-            "magnitude": 1.1098737747713863e-7
+            "frequencyHz": 164.45361712555768,
+            "magnitude": 9.865544664631848e-8
           },
           {
             "timeSeconds": 1.0666666666666667,
-            "frequencyHz": 164.41358726474795,
-            "magnitude": 8.629757762496759e-8
+            "frequencyHz": 164.41358726525996,
+            "magnitude": 7.670895788880954e-8
           },
           {
             "timeSeconds": 1.088,
-            "frequencyHz": 164.48740693950683,
-            "magnitude": 6.716832400926181e-8
+            "frequencyHz": 164.48740693966633,
+            "magnitude": 5.970517689711648e-8
           },
           {
             "timeSeconds": 1.1093333333333333,
-            "frequencyHz": 164.56808172426182,
-            "magnitude": 5.229017009631788e-8
+            "frequencyHz": 164.56808172411164,
+            "magnitude": 4.648015119675479e-8
           },
           {
             "timeSeconds": 1.1306666666666667,
-            "frequencyHz": 164.53792779761835,
-            "magnitude": 4.0668777515454307e-8
+            "frequencyHz": 164.537927797476,
+            "magnitude": 3.615002445818294e-8
           },
           {
             "timeSeconds": 1.152,
-            "frequencyHz": 164.43952467114266,
-            "magnitude": 3.160795863562799e-8
+            "frequencyHz": 164.43952467081144,
+            "magnitude": 2.809596323167439e-8
           },
           {
             "timeSeconds": 1.1733333333333333,
-            "frequencyHz": 164.41699730374899,
-            "magnitude": 2.458091636963641e-8
+            "frequencyHz": 164.4169973034585,
+            "magnitude": 2.184970343968824e-8
           },
           {
             "timeSeconds": 1.1946666666666668,
-            "frequencyHz": 164.5034180385424,
-            "magnitude": 1.9135433081942862e-8
+            "frequencyHz": 164.50341803856293,
+            "magnitude": 1.7009273850613486e-8
           },
           {
             "timeSeconds": 1.216,
-            "frequencyHz": 164.5720241547521,
-            "magnitude": 1.4895013465562335e-8
+            "frequencyHz": 164.5720241547881,
+            "magnitude": 1.3240011969391093e-8
           },
           {
             "timeSeconds": 1.2373333333333334,
-            "frequencyHz": 164.52394596711952,
-            "magnitude": 1.1582290934184949e-8
+            "frequencyHz": 164.52394596682828,
+            "magnitude": 1.0295369719283991e-8
           },
           {
             "timeSeconds": 1.2586666666666666,
-            "frequencyHz": 164.42917260513394,
-            "magnitude": 9.002214802499999e-9
+            "frequencyHz": 164.4291726050113,
+            "magnitude": 8.001968713334571e-9
           },
           {
             "timeSeconds": 1.28,
-            "frequencyHz": 164.42521137439408,
-            "magnitude": 7.00218144881605e-9
+            "frequencyHz": 164.42521137462293,
+            "magnitude": 6.224161287832505e-9
           },
           {
             "timeSeconds": 1.3013333333333332,
-            "frequencyHz": 164.51726585041956,
-            "magnitude": 5.451177534568712e-9
+            "frequencyHz": 164.51726585066547,
+            "magnitude": 4.84549114183781e-9
           },
           {
             "timeSeconds": 1.3226666666666667,
-            "frequencyHz": 164.57146837604355,
-            "magnitude": 4.242593594475488e-9
+            "frequencyHz": 164.57146837630432,
+            "magnitude": 3.771194306198857e-9
           },
           {
             "timeSeconds": 1.344,
-            "frequencyHz": 164.5106985270811,
-            "magnitude": 3.2986976728055083e-9
+            "frequencyHz": 164.51069852682008,
+            "magnitude": 2.9321757091618024e-9
           },
           {
             "timeSeconds": 1.3653333333333333,
-            "frequencyHz": 164.4221419335804,
-            "magnitude": 2.564036824255872e-9
+            "frequencyHz": 164.42214193345225,
+            "magnitude": 2.2791438437832733e-9
           },
           {
             "timeSeconds": 1.3866666666666667,
-            "frequencyHz": 164.4341065475963,
-            "magnitude": 1.99462324017077e-9
+            "frequencyHz": 164.43410654752137,
+            "magnitude": 1.7729984357078018e-9
           },
           {
             "timeSeconds": 1.408,
-            "frequencyHz": 164.52920200179997,
-            "magnitude": 1.5528469184189712e-9
+            "frequencyHz": 164.52920200182788,
+            "magnitude": 1.3803083719280277e-9
           },
           {
             "timeSeconds": 1.4293333333333333,
-            "frequencyHz": 164.56974602810826,
-            "magnitude": 1.2084442079075223e-9
+            "frequencyHz": 164.5697460284297,
+            "magnitude": 1.074172629250486e-9
           },
           {
             "timeSeconds": 1.4506666666666668,
-            "frequencyHz": 164.49768476144007,
-            "magnitude": 9.394982087942354e-10
+            "frequencyHz": 164.49768476126656,
+            "magnitude": 8.351095189285948e-10
           }
         ]
       }
@@ -3613,398 +3613,398 @@
         "pickupAngleRad": 1.2,
         "pickupDistanceM": 1,
         "waveform": {
-          "peak": 0.004230803158814911,
-          "rms": 0.0003352507298780983,
-          "energy": 0.008092299735633432,
-          "crestFactor": 12.61981789078666
+          "peak": 0.0037607139189463194,
+          "rms": 0.0002980006487805444,
+          "energy": 0.006393915840501027,
+          "crestFactor": 12.619817890785228
         },
         "decay": {
-          "RT60": 0.2178259759645464,
-          "EDT": 0.2138232527582339,
-          "T20": 0.2154991267069079,
-          "T30": 0.2178259759645464,
-          "C50": 13.81239674041125,
-          "C80": 22.23978284259312,
-          "D50": 0.960090834244813,
-          "D80": 0.994064785690818,
-          "CenterTime": 0.015270508043755907,
+          "RT60": 0.21782597596454537,
+          "EDT": 0.213823252758226,
+          "T20": 0.21549912670690663,
+          "T30": 0.21782597596454537,
+          "C50": 13.812396740411172,
+          "C80": 22.239782842593225,
+          "D50": 0.9600908342448412,
+          "D80": 0.9940647856908458,
+          "CenterTime": 0.01527050804375556,
           "PeakIndex": 381
         },
         "spectrum": {
-          "centroidHz": 210.3809658739161,
+          "centroidHz": 210.38096587390262,
           "rolloffHz": 152.34375,
-          "bandwidthHz": 6.713487142892831,
-          "flatness": 0.00011334036591581509
+          "bandwidthHz": 6.7134871428928875,
+          "flatness": 0.00011333948973938752
         },
         "spectralPeaks": [
           {
-            "frequencyHz": 149.98374235823223,
-            "magnitude": 0.48732222440655243
+            "frequencyHz": 149.9837423582322,
+            "magnitude": 0.43317531058360487
           },
           {
             "frequencyHz": 344.67926384587423,
-            "magnitude": 0.06368510776419913
+            "magnitude": 0.05660898467928958
           },
           {
             "frequencyHz": 239.2132876493563,
-            "magnitude": 0.03442855836418079
+            "magnitude": 0.030603162990381988
           },
           {
             "frequencyHz": 540.794725995109,
-            "magnitude": 0.03127040395938356
+            "magnitude": 0.02779591463056309
           },
           {
             "frequencyHz": 438.26892767566426,
-            "magnitude": 0.008885287960870106
+            "magnitude": 0.007898033742995322
           },
           {
-            "frequencyHz": 737.6108200596677,
-            "magnitude": 0.005006317217757283
+            "frequencyHz": 737.6108200596676,
+            "magnitude": 0.004450059749117582
           },
           {
-            "frequencyHz": 935.3375972637833,
-            "magnitude": 0.0030285058890756216
+            "frequencyHz": 935.3375972637832,
+            "magnitude": 0.0026920052347338256
           },
           {
             "frequencyHz": 1134.026219917763,
-            "magnitude": 0.0018030963340479218
+            "magnitude": 0.001602752296931468
           }
         ],
         "pitchTrack": [
           {
             "timeSeconds": 0.042666666666666665,
-            "frequencyHz": 149.84838440930525,
-            "magnitude": 1.541465901603488
+            "frequencyHz": 149.84838440930528,
+            "magnitude": 1.370191912536461
           },
           {
             "timeSeconds": 0.064,
-            "frequencyHz": 149.92253352436344,
-            "magnitude": 0.7769351737342667
+            "frequencyHz": 149.92253352436342,
+            "magnitude": 0.6906090433193519
           },
           {
             "timeSeconds": 0.08533333333333333,
             "frequencyHz": 149.92348395709666,
-            "magnitude": 0.3890901598590018
+            "magnitude": 0.3458579198746717
           },
           {
             "timeSeconds": 0.10666666666666667,
-            "frequencyHz": 149.92332161256047,
-            "magnitude": 0.1948293157045287
+            "frequencyHz": 149.92332161256041,
+            "magnitude": 0.17318161395958054
           },
           {
             "timeSeconds": 0.128,
-            "frequencyHz": 149.92277465230063,
-            "magnitude": 0.09756259452141504
+            "frequencyHz": 149.92277465230066,
+            "magnitude": 0.08672230624125617
           },
           {
             "timeSeconds": 0.14933333333333335,
-            "frequencyHz": 149.92241572407005,
-            "magnitude": 0.048852305235719116
+            "frequencyHz": 149.92241572407002,
+            "magnitude": 0.043424271320638606
           },
           {
             "timeSeconds": 0.17066666666666666,
-            "frequencyHz": 149.92015157643291,
-            "magnitude": 0.024461633724412426
+            "frequencyHz": 149.92015157643297,
+            "magnitude": 0.02174367442169997
           },
           {
             "timeSeconds": 0.192,
-            "frequencyHz": 149.91893076515805,
-            "magnitude": 0.01225141890780016
+            "frequencyHz": 149.91893076515802,
+            "magnitude": 0.010890150140266775
           },
           {
             "timeSeconds": 0.21333333333333335,
             "frequencyHz": 149.91759470163635,
-            "magnitude": 0.006136999311302761
+            "magnitude": 0.005455110498935735
           },
           {
             "timeSeconds": 0.23466666666666666,
-            "frequencyHz": 149.9187417179017,
-            "magnitude": 0.003075416171411357
+            "frequencyHz": 149.91874171790172,
+            "magnitude": 0.002733703263476696
           },
           {
             "timeSeconds": 0.256,
             "frequencyHz": 149.92486778355592,
-            "magnitude": 0.0015411794755294925
+            "magnitude": 0.0013699373115817102
           },
           {
             "timeSeconds": 0.2773333333333333,
-            "frequencyHz": 149.9364031635015,
-            "magnitude": 0.0007720198548482645
+            "frequencyHz": 149.936403163501,
+            "magnitude": 0.0006862398709762126
           },
           {
             "timeSeconds": 0.2986666666666667,
-            "frequencyHz": 149.95686158829932,
-            "magnitude": 0.0003863065196333586
+            "frequencyHz": 149.95686158829983,
+            "magnitude": 0.0003433835730074333
           },
           {
             "timeSeconds": 0.32,
-            "frequencyHz": 149.976171504635,
-            "magnitude": 0.00019288967050050084
+            "frequencyHz": 149.97617150463458,
+            "magnitude": 0.00017145748488935092
           },
           {
             "timeSeconds": 0.3413333333333333,
-            "frequencyHz": 149.97298877933179,
-            "magnitude": 0.0000961017422062502
+            "frequencyHz": 149.97298877933184,
+            "magnitude": 0.00008542377085000852
           },
           {
             "timeSeconds": 0.3626666666666667,
-            "frequencyHz": 149.92383572313176,
-            "magnitude": 0.000047837051823589294
+            "frequencyHz": 149.92383572313298,
+            "magnitude": 0.00004252182384318647
           },
           {
             "timeSeconds": 0.384,
-            "frequencyHz": 149.7971013546027,
-            "magnitude": 0.0000238582008746221
+            "frequencyHz": 149.797101354603,
+            "magnitude": 0.00002120728966632824
           },
           {
             "timeSeconds": 0.4053333333333333,
-            "frequencyHz": 149.61079212400307,
-            "magnitude": 0.000012001813645702457
+            "frequencyHz": 149.61079212400506,
+            "magnitude": 0.000010668278796177654
           },
           {
             "timeSeconds": 0.4266666666666667,
-            "frequencyHz": 149.45183194927026,
-            "magnitude": 0.000006147482810902805
+            "frequencyHz": 149.45183194927276,
+            "magnitude": 0.0000054644291652460855
           },
           {
             "timeSeconds": 0.448,
-            "frequencyHz": 149.43675929396352,
-            "magnitude": 0.000003214984693757476
+            "frequencyHz": 149.43675929396636,
+            "magnitude": 0.0000028577641722297048
           },
           {
             "timeSeconds": 0.4693333333333333,
-            "frequencyHz": 161.80760966771183,
-            "magnitude": 0.0000019989123128362
+            "frequencyHz": 161.80760966730404,
+            "magnitude": 0.0000017768109447445197
           },
           {
             "timeSeconds": 0.49066666666666664,
-            "frequencyHz": 162.68738113757226,
-            "magnitude": 0.0000015681072349498581
+            "frequencyHz": 162.68738113746426,
+            "magnitude": 0.0000013938730977335424
           },
           {
             "timeSeconds": 0.512,
-            "frequencyHz": 163.80643063537542,
-            "magnitude": 0.0000012254180683687376
+            "frequencyHz": 163.80643063517533,
+            "magnitude": 0.0000010892605052168117
           },
           {
             "timeSeconds": 0.5333333333333333,
-            "frequencyHz": 164.23196735094524,
-            "magnitude": 9.488816044650996e-7
+            "frequencyHz": 164.23196735079915,
+            "magnitude": 8.434503150800939e-7
           },
           {
             "timeSeconds": 0.5546666666666666,
-            "frequencyHz": 164.4454756031879,
-            "magnitude": 7.371969539138797e-7
+            "frequencyHz": 164.4454756031884,
+            "magnitude": 6.552861812567659e-7
           },
           {
             "timeSeconds": 0.576,
-            "frequencyHz": 164.69276745885347,
-            "magnitude": 5.761027273173905e-7
+            "frequencyHz": 164.69276745873876,
+            "magnitude": 5.120913131712296e-7
           },
           {
             "timeSeconds": 0.5973333333333334,
-            "frequencyHz": 164.76630441763047,
-            "magnitude": 4.487901532417011e-7
+            "frequencyHz": 164.76630441734088,
+            "magnitude": 3.989245806595848e-7
           },
           {
             "timeSeconds": 0.6186666666666667,
-            "frequencyHz": 164.61538753497757,
-            "magnitude": 3.4797654711030385e-7
+            "frequencyHz": 164.6153875346314,
+            "magnitude": 3.0931248632032825e-7
           },
           {
             "timeSeconds": 0.64,
-            "frequencyHz": 164.49208184662146,
-            "magnitude": 2.7042010045900795e-7
+            "frequencyHz": 164.49208184650266,
+            "magnitude": 2.4037342263031533e-7
           },
           {
             "timeSeconds": 0.6613333333333333,
-            "frequencyHz": 164.50664889944395,
-            "magnitude": 2.1086517805730812e-7
+            "frequencyHz": 164.5066488992312,
+            "magnitude": 1.8743571382891378e-7
           },
           {
             "timeSeconds": 0.6826666666666666,
-            "frequencyHz": 164.46594040288429,
-            "magnitude": 1.6403853380034682e-7
+            "frequencyHz": 164.46594040265379,
+            "magnitude": 1.4581203004476142e-7
           },
           {
             "timeSeconds": 0.704,
-            "frequencyHz": 164.41907170934275,
-            "magnitude": 1.273425863919547e-7
+            "frequencyHz": 164.4190717095266,
+            "magnitude": 1.1319341012614024e-7
           },
           {
             "timeSeconds": 0.7253333333333334,
-            "frequencyHz": 164.47554395064984,
-            "magnitude": 9.907478836331329e-8
+            "frequencyHz": 164.47554395096486,
+            "magnitude": 8.80664785451285e-8
           },
           {
             "timeSeconds": 0.7466666666666667,
-            "frequencyHz": 164.57579345553134,
-            "magnitude": 7.723417995077708e-8
+            "frequencyHz": 164.57579345564528,
+            "magnitude": 6.865260440066327e-8
           },
           {
             "timeSeconds": 0.768,
-            "frequencyHz": 164.5128849328223,
-            "magnitude": 6.006023817085357e-8
+            "frequencyHz": 164.5128849328458,
+            "magnitude": 5.338687837410072e-8
           },
           {
             "timeSeconds": 0.7893333333333333,
-            "frequencyHz": 164.39723619856554,
-            "magnitude": 4.662404230958168e-8
+            "frequencyHz": 164.39723619878436,
+            "magnitude": 4.1443593164052616e-8
           },
           {
             "timeSeconds": 0.8106666666666666,
-            "frequencyHz": 164.43698703066832,
-            "magnitude": 3.6272650769683134e-8
+            "frequencyHz": 164.436987030369,
+            "magnitude": 3.224235623973517e-8
           },
           {
             "timeSeconds": 0.832,
-            "frequencyHz": 164.5782035286005,
-            "magnitude": 2.827412943520572e-8
+            "frequencyHz": 164.5782035283674,
+            "magnitude": 2.513255949797724e-8
           },
           {
             "timeSeconds": 0.8533333333333334,
-            "frequencyHz": 164.57992599935042,
-            "magnitude": 2.1999326763018756e-8
+            "frequencyHz": 164.57992599924023,
+            "magnitude": 1.955495712269288e-8
           },
           {
             "timeSeconds": 0.8746666666666667,
-            "frequencyHz": 164.43809025077877,
-            "magnitude": 1.7081391039792885e-8
+            "frequencyHz": 164.4380902506404,
+            "magnitude": 1.5183458702041776e-8
           },
           {
             "timeSeconds": 0.896,
-            "frequencyHz": 164.38835550912154,
-            "magnitude": 1.3279525500074694e-8
+            "frequencyHz": 164.3883555091457,
+            "magnitude": 1.1804022666730205e-8
           },
           {
             "timeSeconds": 0.9173333333333333,
-            "frequencyHz": 164.49786661185493,
-            "magnitude": 1.0344605925327008e-8
+            "frequencyHz": 164.49786661192277,
+            "magnitude": 9.195205266954733e-9
           },
           {
             "timeSeconds": 0.9386666666666666,
-            "frequencyHz": 164.58968571182905,
-            "magnitude": 8.05444800804604e-9
+            "frequencyHz": 164.58968571166113,
+            "magnitude": 7.1595093404868266e-9
           },
           {
             "timeSeconds": 0.96,
-            "frequencyHz": 164.52728313991128,
-            "magnitude": 6.2599299892994075e-9
+            "frequencyHz": 164.52728313955694,
+            "magnitude": 5.564382212714479e-9
           },
           {
             "timeSeconds": 0.9813333333333333,
-            "frequencyHz": 164.42334555838156,
-            "magnitude": 4.8648084312268574e-9
+            "frequencyHz": 164.42334555833108,
+            "magnitude": 4.324274161092067e-9
           },
           {
             "timeSeconds": 1.0026666666666666,
-            "frequencyHz": 164.42397869938318,
-            "magnitude": 3.7853105387445826e-9
+            "frequencyHz": 164.42397869959626,
+            "magnitude": 3.3647204788827776e-9
           },
           {
             "timeSeconds": 1.024,
-            "frequencyHz": 164.5175846061044,
-            "magnitude": 2.9470170509585116e-9
+            "frequencyHz": 164.51758460644686,
+            "magnitude": 2.619570711960629e-9
           },
           {
             "timeSeconds": 1.0453333333333332,
-            "frequencyHz": 164.5661582897903,
-            "magnitude": 2.292940401621707e-9
+            "frequencyHz": 164.56615828981776,
+            "magnitude": 2.038169245885845e-9
           },
           {
             "timeSeconds": 1.0666666666666667,
-            "frequencyHz": 164.51306518122414,
-            "magnitude": 1.782857381351072e-9
+            "frequencyHz": 164.51306518141755,
+            "magnitude": 1.5847621167565e-9
           },
           {
             "timeSeconds": 1.088,
-            "frequencyHz": 164.4335703485155,
-            "magnitude": 1.3861898097711296e-9
+            "frequencyHz": 164.43357034861398,
+            "magnitude": 1.2321687197964972e-9
           },
           {
             "timeSeconds": 1.1093333333333333,
-            "frequencyHz": 164.4336797372545,
-            "magnitude": 1.0782751023717208e-9
+            "frequencyHz": 164.43367973699807,
+            "magnitude": 9.584667576639767e-10
           },
           {
             "timeSeconds": 1.1306666666666667,
-            "frequencyHz": 164.5144691978654,
-            "magnitude": 8.39208955554279e-10
+            "frequencyHz": 164.51446919750092,
+            "magnitude": 7.459635160486697e-10
           },
           {
             "timeSeconds": 1.152,
-            "frequencyHz": 164.5646691710169,
-            "magnitude": 6.531156326850576e-10
+            "frequencyHz": 164.56466917112002,
+            "magnitude": 5.8054722905326e-10
           },
           {
             "timeSeconds": 1.1733333333333333,
-            "frequencyHz": 164.51337165563226,
-            "magnitude": 5.079212786418085e-10
+            "frequencyHz": 164.51337165578195,
+            "magnitude": 4.514855810149604e-10
           },
           {
             "timeSeconds": 1.1946666666666668,
-            "frequencyHz": 164.42670635359318,
-            "magnitude": 3.948111226734232e-10
+            "frequencyHz": 164.42670635349583,
+            "magnitude": 3.509432201542149e-10
           },
           {
             "timeSeconds": 1.216,
-            "frequencyHz": 164.43239262333648,
-            "magnitude": 3.0708247986333154e-10
+            "frequencyHz": 164.43239262324505,
+            "magnitude": 2.7296220432296146e-10
           },
           {
             "timeSeconds": 1.2373333333333334,
-            "frequencyHz": 164.5255343390351,
-            "magnitude": 2.390630247393288e-10
+            "frequencyHz": 164.52553433893968,
+            "magnitude": 2.1250046643499522e-10
           },
           {
             "timeSeconds": 1.2586666666666666,
-            "frequencyHz": 164.5716896282031,
-            "magnitude": 1.8606703543680814e-10
+            "frequencyHz": 164.57168962814086,
+            "magnitude": 1.6539292038830305e-10
           },
           {
             "timeSeconds": 1.28,
-            "frequencyHz": 164.5001501681846,
-            "magnitude": 1.4465819874430032e-10
+            "frequencyHz": 164.50015016797033,
+            "magnitude": 1.2858506555054064e-10
           },
           {
             "timeSeconds": 1.3013333333333332,
-            "frequencyHz": 164.41440308869653,
-            "magnitude": 1.1243352842810731e-10
+            "frequencyHz": 164.41440308829743,
+            "magnitude": 9.994091415842471e-11
           },
           {
             "timeSeconds": 1.3226666666666667,
-            "frequencyHz": 164.44215527037503,
-            "magnitude": 8.747581442620828e-11
+            "frequencyHz": 164.4421552698715,
+            "magnitude": 7.775627949001621e-11
           },
           {
             "timeSeconds": 1.344,
-            "frequencyHz": 164.54254218582435,
-            "magnitude": 6.810973927697491e-11
+            "frequencyHz": 164.54254218564128,
+            "magnitude": 6.054199046844469e-11
           },
           {
             "timeSeconds": 1.3653333333333333,
-            "frequencyHz": 164.56796184990785,
-            "magnitude": 5.299744701285149e-11
+            "frequencyHz": 164.56796184973072,
+            "magnitude": 4.7108841789230654e-11
           },
           {
             "timeSeconds": 1.3866666666666667,
-            "frequencyHz": 164.4819857529511,
-            "magnitude": 4.119508719293423e-11
+            "frequencyHz": 164.4819857527442,
+            "magnitude": 3.661785528261985e-11
           },
           {
             "timeSeconds": 1.408,
-            "frequencyHz": 164.4106572004828,
-            "magnitude": 3.2024108574944457e-11
+            "frequencyHz": 164.41065720042383,
+            "magnitude": 2.8465874288843508e-11
           },
           {
             "timeSeconds": 1.4293333333333333,
-            "frequencyHz": 164.4574772884106,
-            "magnitude": 2.4920796095226625e-11
+            "frequencyHz": 164.45747728823986,
+            "magnitude": 2.2151818751316397e-11
           },
           {
             "timeSeconds": 1.4506666666666668,
-            "frequencyHz": 164.55283569700796,
-            "magnitude": 1.9402004853536954e-11
+            "frequencyHz": 164.55283569699742,
+            "magnitude": 1.7246226536476224e-11
           }
         ]
       }
@@ -4020,398 +4020,398 @@
         "pickupAngleRad": 1.2,
         "pickupDistanceM": 1,
         "waveform": {
-          "peak": 0.01713693316070952,
-          "rms": 0.0012169574208962845,
-          "energy": 0.10663094622776664,
-          "crestFactor": 14.08178533320273
+          "peak": 0.015232829476189228,
+          "rms": 0.0010817399296855854,
+          "energy": 0.0842516118342846,
+          "crestFactor": 14.081785333205502
         },
         "decay": {
-          "RT60": 0.30231523904879326,
-          "EDT": 0.23134158254583756,
-          "T20": 0.2677869217887509,
-          "T30": 0.30231523904879326,
-          "C50": 12.353432749900158,
-          "C80": 19.38187013500289,
-          "D50": 0.9450328009110706,
-          "D80": 0.9886018490315646,
-          "CenterTime": 0.01651342567413123,
+          "RT60": 0.3023152390487906,
+          "EDT": 0.23134158254583878,
+          "T20": 0.267786921788752,
+          "T30": 0.3023152390487906,
+          "C50": 12.353432749899916,
+          "C80": 19.381870135003012,
+          "D50": 0.9450328009110356,
+          "D80": 0.9886018490315236,
+          "CenterTime": 0.01651342567413099,
           "PeakIndex": 522
         },
         "spectrum": {
-          "centroidHz": 239.21862480429152,
+          "centroidHz": 239.21862480427933,
           "rolloffHz": 345.703125,
           "bandwidthHz": 6.711301951946723,
-          "flatness": 0.000057293393630261485
+          "flatness": 0.00005729337088338303
         },
         "spectralPeaks": [
           {
             "frequencyHz": 149.98816378122206,
-            "magnitude": 1.6926965454285312
+            "magnitude": 1.5046191514920386
           },
           {
             "frequencyHz": 344.68815254691316,
-            "magnitude": 1.3437664227027186
+            "magnitude": 1.1944590424024117
           },
           {
             "frequencyHz": 540.7827297719056,
-            "magnitude": 0.08014447912374016
+            "magnitude": 0.07123953699887953
           },
           {
-            "frequencyHz": 239.12838674104108,
-            "magnitude": 0.0382526280276394
+            "frequencyHz": 239.12838674104162,
+            "magnitude": 0.034002336024570125
           },
           {
-            "frequencyHz": 438.3381464653511,
-            "magnitude": 0.012660442980985344
+            "frequencyHz": 438.3381464653512,
+            "magnitude": 0.011253727094208571
           },
           {
-            "frequencyHz": 935.3388063218518,
-            "magnitude": 0.006809146792611105
+            "frequencyHz": 935.338806321852,
+            "magnitude": 0.0060525749267648305
           },
           {
-            "frequencyHz": 320.68153917540536,
-            "magnitude": 0.0058469324603329315
+            "frequencyHz": 320.6815391754068,
+            "magnitude": 0.005197273298074841
           },
           {
-            "frequencyHz": 737.5770619420467,
-            "magnitude": 0.00576837721862758
+            "frequencyHz": 737.5770619420468,
+            "magnitude": 0.005127446416557868
           }
         ],
         "pitchTrack": [
           {
             "timeSeconds": 0.042666666666666665,
-            "frequencyHz": 149.89810824894252,
-            "magnitude": 5.368116848503259
+            "frequencyHz": 149.89810824894266,
+            "magnitude": 4.771659420891801
           },
           {
             "timeSeconds": 0.064,
-            "frequencyHz": 149.9227717074974,
-            "magnitude": 2.6984257884003777
+            "frequencyHz": 149.9227717074973,
+            "magnitude": 2.3986007008003343
           },
           {
             "timeSeconds": 0.08533333333333333,
-            "frequencyHz": 149.92317906930265,
-            "magnitude": 1.3513577746836176
+            "frequencyHz": 149.92317906930268,
+            "magnitude": 1.2012069108298924
           },
           {
             "timeSeconds": 0.10666666666666667,
-            "frequencyHz": 149.92161988244015,
-            "magnitude": 0.6766990808230421
+            "frequencyHz": 149.9216198824401,
+            "magnitude": 0.6015102940649358
           },
           {
             "timeSeconds": 0.128,
-            "frequencyHz": 149.92149368507964,
-            "magnitude": 0.3388681139617311
+            "frequencyHz": 149.9214936850797,
+            "magnitude": 0.30121610129932563
           },
           {
             "timeSeconds": 0.14933333333333335,
-            "frequencyHz": 149.92177106347037,
-            "magnitude": 0.16967362109848783
+            "frequencyHz": 149.9217710634704,
+            "magnitude": 0.15082099653199074
           },
           {
             "timeSeconds": 0.17066666666666666,
-            "frequencyHz": 149.92351916891946,
-            "magnitude": 0.08496884781323212
+            "frequencyHz": 149.92351916891923,
+            "magnitude": 0.07552786472287176
           },
           {
             "timeSeconds": 0.192,
-            "frequencyHz": 149.92772129135793,
-            "magnitude": 0.04255894085817974
+            "frequencyHz": 149.9277212913584,
+            "magnitude": 0.037830169651716504
           },
           {
             "timeSeconds": 0.21333333333333335,
-            "frequencyHz": 149.9274834451657,
-            "magnitude": 0.02131609717456591
+            "frequencyHz": 149.92748344516585,
+            "magnitude": 0.01894764193294858
           },
           {
             "timeSeconds": 0.23466666666666666,
-            "frequencyHz": 149.92475281606113,
-            "magnitude": 0.010675177724020766
+            "frequencyHz": 149.9247528160606,
+            "magnitude": 0.009489046865796325
           },
           {
             "timeSeconds": 0.256,
-            "frequencyHz": 149.9147974585598,
-            "magnitude": 0.005342189212188015
+            "frequencyHz": 149.9147974585596,
+            "magnitude": 0.004748612633055617
           },
           {
             "timeSeconds": 0.2773333333333333,
-            "frequencyHz": 149.90654618225466,
-            "magnitude": 0.002672228252017145
+            "frequencyHz": 149.90654618225443,
+            "magnitude": 0.0023753140017923305
           },
           {
             "timeSeconds": 0.2986666666666667,
-            "frequencyHz": 149.90719933084102,
-            "magnitude": 0.0013375823049388365
+            "frequencyHz": 149.90719933084205,
+            "magnitude": 0.0011889620488341164
           },
           {
             "timeSeconds": 0.32,
-            "frequencyHz": 149.91937966733855,
-            "magnitude": 0.000670681865533875
+            "frequencyHz": 149.91937966733778,
+            "magnitude": 0.000596161658252158
           },
           {
             "timeSeconds": 0.3413333333333333,
-            "frequencyHz": 149.9386316271529,
-            "magnitude": 0.0003373591836693701
+            "frequencyHz": 149.93863162714976,
+            "magnitude": 0.0002998748299282015
           },
           {
             "timeSeconds": 0.3626666666666667,
-            "frequencyHz": 149.9397488293215,
-            "magnitude": 0.00016968355520296426
+            "frequencyHz": 149.93974882932176,
+            "magnitude": 0.00015082982684701176
           },
           {
             "timeSeconds": 0.384,
-            "frequencyHz": 149.93829981717198,
-            "magnitude": 0.0000851256974512412
+            "frequencyHz": 149.93829981717437,
+            "magnitude": 0.00007566728662329372
           },
           {
             "timeSeconds": 0.4053333333333333,
-            "frequencyHz": 149.93872120818887,
-            "magnitude": 0.00004230904986526488
+            "frequencyHz": 149.93872120819051,
+            "magnitude": 0.000037608044324655745
           },
           {
             "timeSeconds": 0.4266666666666667,
-            "frequencyHz": 150.01433442058828,
-            "magnitude": 0.0000208665279340329
+            "frequencyHz": 150.01433442057981,
+            "magnitude": 0.000018548024830208794
           },
           {
             "timeSeconds": 0.448,
-            "frequencyHz": 150.11745971617768,
-            "magnitude": 0.000010272119676759143
+            "frequencyHz": 150.11745971621175,
+            "magnitude": 0.000009130773045986756
           },
           {
             "timeSeconds": 0.4693333333333333,
-            "frequencyHz": 150.18160213948877,
-            "magnitude": 0.000005098479808465919
+            "frequencyHz": 150.18160213947957,
+            "magnitude": 0.0000045319820519744125
           },
           {
             "timeSeconds": 0.49066666666666664,
-            "frequencyHz": 149.86069986296698,
-            "magnitude": 0.000002570977209295165
+            "frequencyHz": 149.8606998629993,
+            "magnitude": 0.0000022853130749329273
           },
           {
             "timeSeconds": 0.512,
-            "frequencyHz": 166.85541521912867,
-            "magnitude": 0.0000013944506187694798
+            "frequencyHz": 166.85541521968028,
+            "magnitude": 0.000001239511661129879
           },
           {
             "timeSeconds": 0.5333333333333333,
-            "frequencyHz": 168.05177069018717,
-            "magnitude": 0.000001174708124508918
+            "frequencyHz": 168.0517706905541,
+            "magnitude": 0.0000010441849995629425
           },
           {
             "timeSeconds": 0.5546666666666666,
-            "frequencyHz": 165.42684164390403,
-            "magnitude": 8.51053630017302e-7
+            "frequencyHz": 165.42684164410568,
+            "magnitude": 7.564921155703543e-7
           },
           {
             "timeSeconds": 0.576,
-            "frequencyHz": 160.35480500549224,
-            "magnitude": 6.13511369548675e-7
+            "frequencyHz": 160.35480500432905,
+            "magnitude": 5.453434395996564e-7
           },
           {
             "timeSeconds": 0.5973333333333334,
-            "frequencyHz": 163.59331870358878,
-            "magnitude": 5.070869750337216e-7
+            "frequencyHz": 163.5933187029506,
+            "magnitude": 4.5074397780857453e-7
           },
           {
             "timeSeconds": 0.6186666666666667,
-            "frequencyHz": 166.31220458547745,
-            "magnitude": 4.1753538881146425e-7
+            "frequencyHz": 166.31220458524734,
+            "magnitude": 3.7114256783239767e-7
           },
           {
             "timeSeconds": 0.64,
-            "frequencyHz": 164.83666697001564,
-            "magnitude": 3.101337005962239e-7
+            "frequencyHz": 164.83666696890836,
+            "magnitude": 2.7567440053053115e-7
           },
           {
             "timeSeconds": 0.6613333333333333,
-            "frequencyHz": 162.52971374724615,
-            "magnitude": 2.304869722160103e-7
+            "frequencyHz": 162.52971374665034,
+            "magnitude": 2.0487730863666455e-7
           },
           {
             "timeSeconds": 0.6826666666666666,
-            "frequencyHz": 164.27361173838892,
-            "magnitude": 1.8620301239038862e-7
+            "frequencyHz": 164.27361173880638,
+            "magnitude": 1.6551378879129742e-7
           },
           {
             "timeSeconds": 0.704,
-            "frequencyHz": 165.93348617065328,
-            "magnitude": 1.5018433398930905e-7
+            "frequencyHz": 165.9334861710105,
+            "magnitude": 1.33497185768178e-7
           },
           {
             "timeSeconds": 0.7253333333333334,
-            "frequencyHz": 164.88307562030192,
-            "magnitude": 1.1346639520529164e-7
+            "frequencyHz": 164.88307562033683,
+            "magnitude": 1.008590179602334e-7
           },
           {
             "timeSeconds": 0.7466666666666667,
-            "frequencyHz": 163.28410881196467,
-            "magnitude": 8.569405130192483e-8
+            "frequencyHz": 163.28410881174776,
+            "magnitude": 7.617249004617809e-8
           },
           {
             "timeSeconds": 0.768,
-            "frequencyHz": 164.27876383261668,
-            "magnitude": 6.826674400214812e-8
+            "frequencyHz": 164.27876383250327,
+            "magnitude": 6.06815502241681e-8
           },
           {
             "timeSeconds": 0.7893333333333333,
-            "frequencyHz": 165.29565726722032,
-            "magnitude": 5.428692204609313e-8
+            "frequencyHz": 165.2956572673045,
+            "magnitude": 4.8255041818739957e-8
           },
           {
             "timeSeconds": 0.8106666666666666,
-            "frequencyHz": 164.75670176181836,
-            "magnitude": 4.1503571939514404e-8
+            "frequencyHz": 164.75670176205497,
+            "magnitude": 3.6892063946220446e-8
           },
           {
             "timeSeconds": 0.832,
-            "frequencyHz": 163.77607076777147,
-            "magnitude": 3.16932458102431e-8
+            "frequencyHz": 163.77607076807672,
+            "magnitude": 2.8171774053525302e-8
           },
           {
             "timeSeconds": 0.8533333333333334,
-            "frequencyHz": 164.39086467273918,
-            "magnitude": 2.5028950071650467e-8
+            "frequencyHz": 164.39086467297295,
+            "magnitude": 2.2247955619236453e-8
           },
           {
             "timeSeconds": 0.8746666666666667,
-            "frequencyHz": 164.93651980493743,
-            "magnitude": 1.9721938531483697e-8
+            "frequencyHz": 164.93651980538868,
+            "magnitude": 1.7530612027974195e-8
           },
           {
             "timeSeconds": 0.896,
-            "frequencyHz": 164.614557009033,
-            "magnitude": 1.5175496535427527e-8
+            "frequencyHz": 164.61455700927988,
+            "magnitude": 1.3489330253709714e-8
           },
           {
             "timeSeconds": 0.9173333333333333,
-            "frequencyHz": 164.08909431652597,
-            "magnitude": 1.1677796882837031e-8
+            "frequencyHz": 164.08909431623667,
+            "magnitude": 1.0380263895867064e-8
           },
           {
             "timeSeconds": 0.9386666666666666,
-            "frequencyHz": 164.49408846759994,
-            "magnitude": 9.173823341803986e-9
+            "frequencyHz": 164.49408846735835,
+            "magnitude": 8.154509637162831e-9
           },
           {
             "timeSeconds": 0.96,
-            "frequencyHz": 164.78651340754476,
-            "magnitude": 7.191202116352339e-9
+            "frequencyHz": 164.78651340773382,
+            "magnitude": 6.392179658977367e-9
           },
           {
             "timeSeconds": 0.9813333333333333,
-            "frequencyHz": 164.48018137834657,
-            "magnitude": 5.550310407738851e-9
+            "frequencyHz": 164.48018137837602,
+            "magnitude": 4.933609251322416e-9
           },
           {
             "timeSeconds": 1.0026666666666666,
-            "frequencyHz": 164.21091672257685,
-            "magnitude": 4.290373124838216e-9
+            "frequencyHz": 164.21091672273195,
+            "magnitude": 3.813664999853542e-9
           },
           {
             "timeSeconds": 1.024,
-            "frequencyHz": 164.52790711630536,
-            "magnitude": 3.3601464699188424e-9
+            "frequencyHz": 164.5279071164624,
+            "magnitude": 2.986796862149769e-9
           },
           {
             "timeSeconds": 1.0453333333333332,
-            "frequencyHz": 164.7562627557935,
-            "magnitude": 2.627606256771817e-9
+            "frequencyHz": 164.75626275598606,
+            "magnitude": 2.335650006018369e-9
           },
           {
             "timeSeconds": 1.0666666666666667,
-            "frequencyHz": 164.45825843078347,
-            "magnitude": 2.032072181839296e-9
+            "frequencyHz": 164.45825843111493,
+            "magnitude": 1.8062863838558133e-9
           },
           {
             "timeSeconds": 1.088,
-            "frequencyHz": 164.24752941130853,
-            "magnitude": 1.5738389388225697e-9
+            "frequencyHz": 164.2475294117611,
+            "magnitude": 1.3989679456189801e-9
           },
           {
             "timeSeconds": 1.1093333333333333,
-            "frequencyHz": 164.48107957503765,
-            "magnitude": 1.229849145333259e-9
+            "frequencyHz": 164.48107957533907,
+            "magnitude": 1.093199240296161e-9
           },
           {
             "timeSeconds": 1.1306666666666667,
-            "frequencyHz": 164.7198102331496,
-            "magnitude": 9.606506362272885e-10
+            "frequencyHz": 164.7198102332871,
+            "magnitude": 8.539116766464959e-10
           },
           {
             "timeSeconds": 1.152,
-            "frequencyHz": 164.52834278463664,
-            "magnitude": 7.445438023194096e-10
+            "frequencyHz": 164.52834278474486,
+            "magnitude": 6.618167131727042e-10
           },
           {
             "timeSeconds": 1.1733333333333333,
-            "frequencyHz": 164.3119741032874,
-            "magnitude": 5.771709832729475e-10
+            "frequencyHz": 164.31197410311788,
+            "magnitude": 5.130408740202348e-10
           },
           {
             "timeSeconds": 1.1946666666666668,
-            "frequencyHz": 164.41371558254403,
-            "magnitude": 4.500769763293201e-10
+            "frequencyHz": 164.41371558205827,
+            "magnitude": 4.0006842340405774e-10
           },
           {
             "timeSeconds": 1.216,
-            "frequencyHz": 164.61802286435545,
-            "magnitude": 3.5116512356667005e-10
+            "frequencyHz": 164.61802286428076,
+            "magnitude": 3.1214677650379596e-10
           },
           {
             "timeSeconds": 1.2373333333333334,
-            "frequencyHz": 164.58233224793423,
-            "magnitude": 2.7274410740112496e-10
+            "frequencyHz": 164.58233224791428,
+            "magnitude": 2.424392065788206e-10
           },
           {
             "timeSeconds": 1.2586666666666666,
-            "frequencyHz": 164.42720620073,
-            "magnitude": 2.1167858702596257e-10
+            "frequencyHz": 164.42720620069656,
+            "magnitude": 1.8815874402311874e-10
           },
           {
             "timeSeconds": 1.28,
-            "frequencyHz": 164.41021834650866,
-            "magnitude": 1.6480630904210438e-10
+            "frequencyHz": 164.41021834640745,
+            "magnitude": 1.4649449692637217e-10
           },
           {
             "timeSeconds": 1.3013333333333332,
-            "frequencyHz": 164.49756068171334,
-            "magnitude": 1.2839098956351408e-10
+            "frequencyHz": 164.49756068158945,
+            "magnitude": 1.1412532405647928e-10
           },
           {
             "timeSeconds": 1.3226666666666667,
-            "frequencyHz": 164.54758978565292,
-            "magnitude": 9.983437560566317e-11
+            "frequencyHz": 164.54758978572977,
+            "magnitude": 8.874166720498723e-11
           },
           {
             "timeSeconds": 1.344,
-            "frequencyHz": 164.51906770321037,
-            "magnitude": 7.759724875177075e-11
+            "frequencyHz": 164.51906770325104,
+            "magnitude": 6.897533222379327e-11
           },
           {
             "timeSeconds": 1.3653333333333333,
-            "frequencyHz": 164.4841162479142,
-            "magnitude": 6.038643655231263e-11
+            "frequencyHz": 164.4841162478689,
+            "magnitude": 5.367683249095497e-11
           },
           {
             "timeSeconds": 1.3866666666666667,
-            "frequencyHz": 164.4485037745621,
-            "magnitude": 4.6981218507253784e-11
+            "frequencyHz": 164.448503774538,
+            "magnitude": 4.176108311756262e-11
           },
           {
             "timeSeconds": 1.408,
-            "frequencyHz": 164.45867601393397,
-            "magnitude": 3.6527842201152686e-11
+            "frequencyHz": 164.45867601405754,
+            "magnitude": 3.2469193067685726e-11
           },
           {
             "timeSeconds": 1.4293333333333333,
-            "frequencyHz": 164.51835083603353,
-            "magnitude": 2.8418441139683307e-11
+            "frequencyHz": 164.51835083628,
+            "magnitude": 2.5260836568596308e-11
           },
           {
             "timeSeconds": 1.4506666666666668,
-            "frequencyHz": 164.55904330768888,
-            "magnitude": 2.212511496884259e-11
+            "frequencyHz": 164.55904330782158,
+            "magnitude": 1.9666768861184945e-11
           }
         ]
       }
@@ -4427,398 +4427,398 @@
         "pickupAngleRad": 1.2,
         "pickupDistanceM": 1,
         "waveform": {
-          "peak": 0.024702429058176118,
-          "rms": 0.0017770409668510655,
-          "energy": 0.2273669710464218,
-          "crestFactor": 13.900877649404489
+          "peak": 0.02195771471838356,
+          "rms": 0.001579591970534282,
+          "energy": 0.1796479771230991,
+          "crestFactor": 13.900877649407505
         },
         "decay": {
-          "RT60": 0.3036689219195788,
-          "EDT": 0.23188948079678434,
-          "T20": 0.2686712739526185,
-          "T30": 0.3036689219195788,
-          "C50": 12.309671652415426,
+          "RT60": 0.3036689219195749,
+          "EDT": 0.2318894807967863,
+          "T20": 0.2686712739526162,
+          "T30": 0.3036689219195749,
+          "C50": 12.309671652415076,
           "C80": 19.25933701863321,
-          "D50": 0.9445070226993142,
-          "D80": 0.9882795014466532,
-          "CenterTime": 0.016712528109149725,
+          "D50": 0.9445070226992741,
+          "D80": 0.9882795014466152,
+          "CenterTime": 0.016712528109148674,
           "PeakIndex": 515
         },
         "spectrum": {
-          "centroidHz": 247.45297370455356,
+          "centroidHz": 247.45297370454972,
           "rolloffHz": 345.703125,
-          "bandwidthHz": 6.710380980293195,
-          "flatness": 0.000048532136452990057
+          "bandwidthHz": 6.710380980293252,
+          "flatness": 0.00004853212061247739
         },
         "spectralPeaks": [
           {
-            "frequencyHz": 149.98920882740964,
-            "magnitude": 2.4457849840372754
+            "frequencyHz": 149.98920882740958,
+            "magnitude": 2.174031096922054
           },
           {
             "frequencyHz": 344.68868337598377,
-            "magnitude": 1.9516208419340995
+            "magnitude": 1.7347740817192032
           },
           {
             "frequencyHz": 540.7856253180919,
-            "magnitude": 0.16467109338619657
+            "magnitude": 0.14637430523217404
           },
           {
-            "frequencyHz": 239.16631859276683,
-            "magnitude": 0.15770467523157958
+            "frequencyHz": 239.16631859276688,
+            "magnitude": 0.14018193353918923
           },
           {
             "frequencyHz": 737.6410577869744,
-            "magnitude": 0.03275865709450283
+            "magnitude": 0.029118806306225077
           },
           {
             "frequencyHz": 935.3215732517352,
-            "magnitude": 0.02479919916486192
+            "magnitude": 0.022043732590987988
           },
           {
-            "frequencyHz": 438.1810921625916,
-            "magnitude": 0.012696120235003825
+            "frequencyHz": 438.1810921625917,
+            "magnitude": 0.011285440208888628
           },
           {
-            "frequencyHz": 1134.028332474227,
-            "magnitude": 0.0063191291907928465
+            "frequencyHz": 1134.0283324742277,
+            "magnitude": 0.005617003725149089
           }
         ],
         "pitchTrack": [
           {
             "timeSeconds": 0.042666666666666665,
-            "frequencyHz": 149.9095220252633,
-            "magnitude": 7.762473028833488
+            "frequencyHz": 149.90952202526333,
+            "magnitude": 6.899976025629927
           },
           {
             "timeSeconds": 0.064,
-            "frequencyHz": 149.9228523291664,
-            "magnitude": 3.8987245174478824
+            "frequencyHz": 149.92285232916646,
+            "magnitude": 3.4655329043981884
           },
           {
             "timeSeconds": 0.08533333333333333,
-            "frequencyHz": 149.92260575660998,
-            "magnitude": 1.9523721386866628
+            "frequencyHz": 149.9226057566098,
+            "magnitude": 1.735441901054829
           },
           {
             "timeSeconds": 0.10666666666666667,
-            "frequencyHz": 149.92100636427176,
-            "magnitude": 0.9776839049488607
+            "frequencyHz": 149.92100636427173,
+            "magnitude": 0.8690523599545474
           },
           {
             "timeSeconds": 0.128,
-            "frequencyHz": 149.9211162844229,
-            "magnitude": 0.48959801732823705
+            "frequencyHz": 149.92111628442262,
+            "magnitude": 0.4351982376250989
           },
           {
             "timeSeconds": 0.14933333333333335,
-            "frequencyHz": 149.92182025506096,
-            "magnitude": 0.24516306935872065
+            "frequencyHz": 149.9218202550611,
+            "magnitude": 0.21792272831886264
           },
           {
             "timeSeconds": 0.17066666666666666,
-            "frequencyHz": 149.92500206199256,
-            "magnitude": 0.12279075473358789
+            "frequencyHz": 149.9250020619927,
+            "magnitude": 0.10914733754096467
           },
           {
             "timeSeconds": 0.192,
-            "frequencyHz": 149.9298845108853,
-            "magnitude": 0.061502602649626106
+            "frequencyHz": 149.92988451088544,
+            "magnitude": 0.05466898013300017
           },
           {
             "timeSeconds": 0.21333333333333335,
-            "frequencyHz": 149.93043264488648,
-            "magnitude": 0.03080077042647469
+            "frequencyHz": 149.93043264488645,
+            "magnitude": 0.027378462601310976
           },
           {
             "timeSeconds": 0.23466666666666666,
-            "frequencyHz": 149.92753859318748,
-            "magnitude": 0.015417055505623938
+            "frequencyHz": 149.9275385931889,
+            "magnitude": 0.013704049338332337
           },
           {
             "timeSeconds": 0.256,
-            "frequencyHz": 149.91674816032133,
-            "magnitude": 0.00771026990076103
+            "frequencyHz": 149.9167481603192,
+            "magnitude": 0.006853573245120481
           },
           {
             "timeSeconds": 0.2773333333333333,
-            "frequencyHz": 149.90323239260525,
-            "magnitude": 0.003854553774001933
+            "frequencyHz": 149.90323239260573,
+            "magnitude": 0.0034262700213345556
           },
           {
             "timeSeconds": 0.2986666666666667,
-            "frequencyHz": 149.89492930947017,
-            "magnitude": 0.0019299559059767764
+            "frequencyHz": 149.8949293094721,
+            "magnitude": 0.0017155163608678328
           },
           {
             "timeSeconds": 0.32,
-            "frequencyHz": 149.88857702303727,
-            "magnitude": 0.0009691662675753271
+            "frequencyHz": 149.88857702303258,
+            "magnitude": 0.0008614811267333844
           },
           {
             "timeSeconds": 0.3413333333333333,
-            "frequencyHz": 149.8908887111254,
-            "magnitude": 0.0004888389533852743
+            "frequencyHz": 149.89088871112108,
+            "magnitude": 0.00043452351412013495
           },
           {
             "timeSeconds": 0.3626666666666667,
-            "frequencyHz": 149.89208519102928,
-            "magnitude": 0.0002469014822543996
+            "frequencyHz": 149.89208519102925,
+            "magnitude": 0.0002194679842260604
           },
           {
             "timeSeconds": 0.384,
-            "frequencyHz": 149.95190391058156,
-            "magnitude": 0.00012432239978731787
+            "frequencyHz": 149.95190391059123,
+            "magnitude": 0.00011050879981091497
           },
           {
             "timeSeconds": 0.4053333333333333,
-            "frequencyHz": 150.09979553160176,
-            "magnitude": 0.00006190547185294296
+            "frequencyHz": 150.09979553160122,
+            "magnitude": 0.00005502708609151305
           },
           {
             "timeSeconds": 0.4266666666666667,
-            "frequencyHz": 150.39117090104094,
-            "magnitude": 0.000030356087626548787
+            "frequencyHz": 150.39117090103002,
+            "magnitude": 0.000026983189001387734
           },
           {
             "timeSeconds": 0.448,
-            "frequencyHz": 150.71576786387624,
-            "magnitude": 0.00001468550780333301
+            "frequencyHz": 150.71576786389144,
+            "magnitude": 0.000013053784714075202
           },
           {
             "timeSeconds": 0.4693333333333333,
-            "frequencyHz": 166.4848342317388,
-            "magnitude": 0.000009433145177238489
+            "frequencyHz": 166.4848342319452,
+            "magnitude": 0.000008385017935323328
           },
           {
             "timeSeconds": 0.49066666666666664,
-            "frequencyHz": 164.66441636568095,
-            "magnitude": 0.000007051018660331891
+            "frequencyHz": 164.6644163652411,
+            "magnitude": 0.000006267572142523403
           },
           {
             "timeSeconds": 0.512,
-            "frequencyHz": 165.565879458918,
-            "magnitude": 0.000005683486534107832
+            "frequencyHz": 165.56587945825981,
+            "magnitude": 0.000005051988030325368
           },
           {
             "timeSeconds": 0.5333333333333333,
-            "frequencyHz": 165.9968515695311,
-            "magnitude": 0.000004538837303800052
+            "frequencyHz": 165.99685156949528,
+            "magnitude": 0.000004034522047823727
           },
           {
             "timeSeconds": 0.5546666666666666,
-            "frequencyHz": 164.7414224947059,
-            "magnitude": 0.000003434687090569551
+            "frequencyHz": 164.74142249462986,
+            "magnitude": 0.0000030530551916182377
           },
           {
             "timeSeconds": 0.576,
-            "frequencyHz": 163.24895606257257,
-            "magnitude": 0.0000026067983148792983
+            "frequencyHz": 163.24895606221736,
+            "magnitude": 0.000002317154057670885
           },
           {
             "timeSeconds": 0.5973333333333334,
-            "frequencyHz": 164.2900424409904,
-            "magnitude": 0.000002075412992147006
+            "frequencyHz": 164.29004244076137,
+            "magnitude": 0.0000018448115485750702
           },
           {
             "timeSeconds": 0.6186666666666667,
-            "frequencyHz": 165.15730943253962,
-            "magnitude": 0.0000016443270224539464
+            "frequencyHz": 165.15730943235582,
+            "magnitude": 0.0000014616240199602873
           },
           {
             "timeSeconds": 0.64,
-            "frequencyHz": 164.46007808256803,
-            "magnitude": 0.0000012557073030173206
+            "frequencyHz": 164.46007808211357,
+            "magnitude": 0.0000011161842693498572
           },
           {
             "timeSeconds": 0.6613333333333333,
-            "frequencyHz": 163.78646412381534,
-            "magnitude": 9.626444764779113e-7
+            "frequencyHz": 163.78646412338955,
+            "magnitude": 8.556839790920351e-7
           },
           {
             "timeSeconds": 0.6826666666666666,
-            "frequencyHz": 164.46945689509187,
-            "magnitude": 7.600538468231024e-7
+            "frequencyHz": 164.46945689531978,
+            "magnitude": 6.756034193979231e-7
           },
           {
             "timeSeconds": 0.704,
-            "frequencyHz": 165.10012641717677,
-            "magnitude": 5.986821080138447e-7
+            "frequencyHz": 165.10012641743367,
+            "magnitude": 5.321618737897621e-7
           },
           {
             "timeSeconds": 0.7253333333333334,
-            "frequencyHz": 164.54619469768153,
-            "magnitude": 4.600082918582811e-7
+            "frequencyHz": 164.54619469793352,
+            "magnitude": 4.088962594294883e-7
           },
           {
             "timeSeconds": 0.7466666666666667,
-            "frequencyHz": 164.02150243000673,
-            "magnitude": 3.54337232303664e-7
+            "frequencyHz": 164.02150243009513,
+            "magnitude": 3.149664287142138e-7
           },
           {
             "timeSeconds": 0.768,
-            "frequencyHz": 164.40047669078456,
-            "magnitude": 2.781657695375642e-7
+            "frequencyHz": 164.40047669120776,
+            "magnitude": 2.47258461810947e-7
           },
           {
             "timeSeconds": 0.7893333333333333,
-            "frequencyHz": 164.86755950292098,
-            "magnitude": 2.1820128219232722e-7
+            "frequencyHz": 164.86755950371398,
+            "magnitude": 1.9395669528178867e-7
           },
           {
             "timeSeconds": 0.8106666666666666,
-            "frequencyHz": 164.59106597665377,
-            "magnitude": 1.685341154972112e-7
+            "frequencyHz": 164.59106597706005,
+            "magnitude": 1.4980810266406548e-7
           },
           {
             "timeSeconds": 0.832,
-            "frequencyHz": 164.21536842168302,
-            "magnitude": 1.3024206903796004e-7
+            "frequencyHz": 164.21536842182275,
+            "magnitude": 1.1577072803368582e-7
           },
           {
             "timeSeconds": 0.8533333333333334,
-            "frequencyHz": 164.3913673821214,
-            "magnitude": 1.0184759793748281e-7
+            "frequencyHz": 164.39136738223002,
+            "magnitude": 9.05311981666642e-8
           },
           {
             "timeSeconds": 0.8746666666666667,
-            "frequencyHz": 164.65984418031877,
-            "magnitude": 7.961715658942165e-8
+            "frequencyHz": 164.65984418022992,
+            "magnitude": 7.077080585727719e-8
           },
           {
             "timeSeconds": 0.896,
-            "frequencyHz": 164.5818393870436,
-            "magnitude": 6.17057010528541e-8
+            "frequencyHz": 164.58183938696948,
+            "magnitude": 5.484951204697229e-8
           },
           {
             "timeSeconds": 0.9173333333333333,
-            "frequencyHz": 164.38665442310372,
-            "magnitude": 4.78218348584777e-8
+            "frequencyHz": 164.38665442332143,
+            "magnitude": 4.2508297651959577e-8
           },
           {
             "timeSeconds": 0.9386666666666666,
-            "frequencyHz": 164.45834784849012,
-            "magnitude": 3.7313954104437254e-8
+            "frequencyHz": 164.45834784865545,
+            "magnitude": 3.316795920393377e-8
           },
           {
             "timeSeconds": 0.96,
-            "frequencyHz": 164.53438843120333,
-            "magnitude": 2.9092090198961166e-8
+            "frequencyHz": 164.5343884311298,
+            "magnitude": 2.5859635732417373e-8
           },
           {
             "timeSeconds": 0.9813333333333333,
-            "frequencyHz": 164.49297073162617,
-            "magnitude": 2.257768949054896e-8
+            "frequencyHz": 164.49297073190124,
+            "magnitude": 2.0069057324917343e-8
           },
           {
             "timeSeconds": 1.0026666666666666,
-            "frequencyHz": 164.45581516050407,
-            "magnitude": 1.7534934650869067e-8
+            "frequencyHz": 164.4558151608187,
+            "magnitude": 1.5586608578542164e-8
           },
           {
             "timeSeconds": 1.024,
-            "frequencyHz": 164.54264234744676,
-            "magnitude": 1.3672345419477418e-8
+            "frequencyHz": 164.54264234730232,
+            "magnitude": 1.2153195928429716e-8
           },
           {
             "timeSeconds": 1.0453333333333332,
-            "frequencyHz": 164.53101206197323,
-            "magnitude": 1.0645727568974248e-8
+            "frequencyHz": 164.53101206197275,
+            "magnitude": 9.462868950200463e-9
           },
           {
             "timeSeconds": 1.0666666666666667,
-            "frequencyHz": 164.4207171796488,
-            "magnitude": 8.262677832843935e-9
+            "frequencyHz": 164.42071717959607,
+            "magnitude": 7.344602518083685e-9
           },
           {
             "timeSeconds": 1.088,
-            "frequencyHz": 164.42440040592695,
-            "magnitude": 6.422173611110102e-9
+            "frequencyHz": 164.42440040548684,
+            "magnitude": 5.708598765435582e-9
           },
           {
             "timeSeconds": 1.1093333333333333,
-            "frequencyHz": 164.56244343231236,
-            "magnitude": 5.006786004462038e-9
+            "frequencyHz": 164.56244343191753,
+            "magnitude": 4.450476448413177e-9
           },
           {
             "timeSeconds": 1.1306666666666667,
-            "frequencyHz": 164.58913795429476,
-            "magnitude": 3.89842920103506e-9
+            "frequencyHz": 164.58913795424698,
+            "magnitude": 3.4652704009200578e-9
           },
           {
             "timeSeconds": 1.152,
-            "frequencyHz": 164.44131547176502,
-            "magnitude": 3.0262997172392956e-9
+            "frequencyHz": 164.44131547149792,
+            "magnitude": 2.6900441931026095e-9
           },
           {
             "timeSeconds": 1.1733333333333333,
-            "frequencyHz": 164.3784495894255,
-            "magnitude": 2.351511005451308e-9
+            "frequencyHz": 164.37844958911734,
+            "magnitude": 2.0902320048470322e-9
           },
           {
             "timeSeconds": 1.1946666666666668,
-            "frequencyHz": 164.49876850841395,
-            "magnitude": 1.8321973366250682e-9
+            "frequencyHz": 164.4987685082801,
+            "magnitude": 1.6286198547787989e-9
           },
           {
             "timeSeconds": 1.216,
-            "frequencyHz": 164.60502855755166,
-            "magnitude": 1.4272154946481867e-9
+            "frequencyHz": 164.60502855727793,
+            "magnitude": 1.2686359952432553e-9
           },
           {
             "timeSeconds": 1.2373333333333334,
-            "frequencyHz": 164.5247742964763,
-            "magnitude": 1.1089580510969081e-9
+            "frequencyHz": 164.52477429650222,
+            "magnitude": 9.857404898638521e-10
           },
           {
             "timeSeconds": 1.2586666666666666,
-            "frequencyHz": 164.404509101448,
-            "magnitude": 8.614643914375108e-10
+            "frequencyHz": 164.40450910157185,
+            "magnitude": 7.657461257222828e-10
           },
           {
             "timeSeconds": 1.28,
-            "frequencyHz": 164.4229488817374,
-            "magnitude": 6.704556065943951e-10
+            "frequencyHz": 164.42294888146478,
+            "magnitude": 5.959605391952631e-10
           },
           {
             "timeSeconds": 1.3013333333333332,
-            "frequencyHz": 164.5377144406042,
-            "magnitude": 5.221808554854866e-10
+            "frequencyHz": 164.53771444036656,
+            "magnitude": 4.6416076043173793e-10
           },
           {
             "timeSeconds": 1.3226666666666667,
-            "frequencyHz": 164.57276086556746,
-            "magnitude": 4.06217950752895e-10
+            "frequencyHz": 164.57276086560347,
+            "magnitude": 3.6108262289154326e-10
           },
           {
             "timeSeconds": 1.344,
-            "frequencyHz": 164.4943574689671,
-            "magnitude": 3.1573045830943265e-10
+            "frequencyHz": 164.49435746885064,
+            "magnitude": 2.8064929627506724e-10
           },
           {
             "timeSeconds": 1.3653333333333333,
-            "frequencyHz": 164.42160667663495,
-            "magnitude": 2.4550644704543603e-10
+            "frequencyHz": 164.421606676833,
+            "magnitude": 2.182279529292235e-10
           },
           {
             "timeSeconds": 1.3866666666666667,
-            "frequencyHz": 164.44662451808603,
-            "magnitude": 1.9103691617147136e-10
+            "frequencyHz": 164.44662451809256,
+            "magnitude": 1.6981059215241928e-10
           },
           {
             "timeSeconds": 1.408,
-            "frequencyHz": 164.53048497445675,
-            "magnitude": 1.4868235284140743e-10
+            "frequencyHz": 164.53048497425712,
+            "magnitude": 1.3216209141461204e-10
           },
           {
             "timeSeconds": 1.4293333333333333,
-            "frequencyHz": 164.55903272766562,
-            "magnitude": 1.156795935919953e-10
+            "frequencyHz": 164.55903272783434,
+            "magnitude": 1.0282630541506747e-10
           },
           {
             "timeSeconds": 1.4506666666666668,
-            "frequencyHz": 164.49762471795844,
-            "magnitude": 8.995669040892823e-11
+            "frequencyHz": 164.49762471825758,
+            "magnitude": 7.99615025856587e-11
           }
         ]
       }

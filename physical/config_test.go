@@ -122,7 +122,7 @@ func TestDecodeConfigMigratesVersionOne(t *testing.T) {
 		decoded.Pickup.DistanceM != defaults.Pickup.DistanceM ||
 		decoded.Pickup.HighpassHz != defaults.Pickup.HighpassHz ||
 		decoded.Pickup.LowpassHz != defaults.Pickup.LowpassHz ||
-		decoded.Pickup.OutputGain != defaults.Pickup.OutputGain {
+		decoded.Pickup.OutputGain != softStrikeOutputGain {
 		t.Fatalf("migrated v1 config = %#v", decoded)
 	}
 }

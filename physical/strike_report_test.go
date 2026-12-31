@@ -66,7 +66,9 @@ func TestMeasureStrikeReportsTheHertzianContact(t *testing.T) {
 	}
 }
 
-func TestMeasureStrikeSeesTheGuardFire(t *testing.T) {
+// TestMeasureStrikeSeesNoGuardFiring runs the drum that tripped the guard before
+// the coupling channels had a cap.
+func TestMeasureStrikeSeesNoGuardFiring(t *testing.T) {
 	t.Parallel()
 
 	report, err := MeasureStrike(hardHitSmallDrumConfig(), 1)
@@ -74,8 +76,8 @@ func TestMeasureStrikeSeesTheGuardFire(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if report.CouplingDivergedSteps == 0 {
-		t.Error("the guard fires on this drum and the report does not say so")
+	if report.CouplingDivergedSteps != 0 {
+		t.Errorf("the guard fired %d times on a capped coupling", report.CouplingDivergedSteps)
 	}
 }
 
@@ -100,5 +102,22 @@ func TestMeasureStrikeRejectsWhatTheEngineRejects(t *testing.T) {
 
 	if report.Contact != (ContactMetrics{}) {
 		t.Errorf("velocity 0 reported %#v", report.Contact)
+	}
+}
+
+// TestAFullStrikeCarriesAMeasuredImpulse holds the default to the seven strokes of
+// Dahl & Altenmueller 2008, Table 1 (objective-validation Result 24).
+func TestAFullStrikeCarriesAMeasuredImpulse(t *testing.T) {
+	t.Parallel()
+
+	const softestNS, hardestNS = 0.114, 0.172
+
+	report, err := MeasureStrike(DefaultPhysicalDrum(), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := report.Contact.ImpulseNS; got < softestNS || got > hardestNS {
+		t.Errorf("impulse = %.3f Ns, want %.3f to %.3f", got, softestNS, hardestNS)
 	}
 }

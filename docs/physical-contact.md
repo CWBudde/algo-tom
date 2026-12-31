@@ -276,6 +276,24 @@ response to a strike, not a better tip.
 
 ## What it does buy
 
+> **Re-measured 2026-12-31**, when a full strike went from 3 to 10 m/s and the mode
+> coupling got a cap ([objective validation](physical-objective-validation.md),
+> Result 24). `TestHertzianContactReachesPastTheModalCeiling` holds this table; the
+> ones below it, and the text about them, are the measurements at 3 m/s.
+>
+> | f       | prescribed | Hertzian | Δ     | prescribed, no coupling | Hertzian, no coupling | Δ     |
+> | ------- | ---------- | -------- | ----- | ----------------------- | --------------------- | ----- |
+> | 400 Hz  | −12.6 dB   | −5.7 dB  | +6.9  | −22.9 dB                | −18.4 dB              | +4.5  |
+> | 504 Hz  | −16.4      | −7.5     | +9.0  | −35.7                   | −28.0                 | +7.7  |
+> | 635 Hz  | −31.8      | −31.7    | +0.1  | −44.0                   | −31.5                 | +12.5 |
+> | 800 Hz  | −24.0      | −19.1    | +4.9  | −37.8                   | −30.6                 | +7.3  |
+> | 1500 Hz | −45.2      | −37.4    | +7.7  | −51.1                   | −39.8                 | +11.3 |
+> | 2500 Hz | −61.6      | −34.6    | +27.0 | −65.9                   | −36.5                 | +29.4 |
+> | 4000 Hz | −69.6      | −38.6    | +31.1 | −71.6                   | −40.4                 | +31.2 |
+>
+> The conclusion holds from 2.5 kHz up, by 27 dB and more. Around 1 kHz the advantage
+> has shrunk to 5–8 dB, because a hard strike brings the prescribed contact there too.
+
 One strike at velocity 1, modal only, as shipped:
 
 | f       | prescribed | Hertzian | Δ         |
