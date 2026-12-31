@@ -28,7 +28,7 @@ var toms = []tom{
 
 const (
 	modelRateHz      = 48_000.0
-	modelSeconds     = 1.5
+	modelSeconds     = 3.0
 	recordedDepthM   = 0.2032
 	pitchWindowDB    = 20
 	metresPerInch    = 0.0254
