@@ -33,9 +33,10 @@ const (
 	ringStepSeconds = 0.06
 	ringRangeDB     = 40
 
-	ringFloorSteps    = 5
-	ringFloorMarginDB = 10
-	ringLeastFallDB   = 15
+	ringFloorSteps      = 5
+	ringFloorLeastSteps = 2
+	ringFloorMarginDB   = 10
+	ringLeastFallDB     = 20
 )
 
 var (
@@ -235,9 +236,8 @@ func pitchBetween(crossings []float64, sampleRateHz, from, to float64) (float64,
 }
 
 // ringTime fits a line to the level from 150 ms on, down to 40 dB lower or to 10 dB
-// above the end of the take, whichever comes first. What a take ends at is its noise
-// floor or, if it is cut off, still the drum; either way the line stops short of it.
-// Less than 15 dB of fall is no evidence of a ring time, and NaN.
+// above the noise floor, whichever comes first. Less than 20 dB of fall is no evidence
+// of a ring time, and NaN.
 func ringTime(smooth []float64, sampleRateHz float64) float64 {
 	step := int(ringStepSeconds * sampleRateHz)
 
@@ -256,9 +256,7 @@ func ringTime(smooth []float64, sampleRateHz float64) float64 {
 		return math.NaN()
 	}
 
-	// The loudest of the last few steps, because noise this narrow fluctuates.
-	floor := slices.Max(levels[max(0, len(levels)-ringFloorSteps):])
-	lowest := max(levels[0]-ringRangeDB, floor+ringFloorMarginDB)
+	lowest := max(levels[0]-ringRangeDB, noiseFloor(levels)+ringFloorMarginDB)
 
 	var count, sumX, sumY, sumXX, sumXY float64
 
@@ -281,4 +279,23 @@ func ringTime(smooth []float64, sampleRateHz float64) float64 {
 	}
 
 	return -60 / slope
+}
+
+// noiseFloor returns the level at which a decay ends in noise, or minus infinity if it
+// does not: the first stretch that falls by less than a third of what the decay up to
+// there would. The end of the take does not tell, because many are faded out and some
+// end in silence. It only cuts the last stretches short.
+func noiseFloor(levels []float64) float64 {
+	for from := ringFloorSteps; from+ringFloorLeastSteps < len(levels); from++ {
+		stretch := levels[from:min(from+ringFloorSteps+1, len(levels))]
+		steps := len(stretch) - 1
+		expected := (levels[0] - levels[from]) / float64(from) * float64(steps)
+
+		if stretch[0]-stretch[steps] < expected/3 {
+			// The loudest step, because noise this narrow fluctuates.
+			return slices.Max(stretch)
+		}
+	}
+
+	return math.Inf(-1)
 }
