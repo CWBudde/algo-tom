@@ -2580,7 +2580,8 @@ recorded one, a full strike, read as the hardest take was. Cents above the late 
 - **Every fit and every total before this one belongs to another drum.** The objective and
   its gates are untouched, but no archived bank can be compared with a new one, and stored
   knob positions now describe a different sound.
-- **Nobody has judged it by ear yet.** `PLAN.md` N30.
+- **Nobody has judged whether it sounds better.** One listener hears each of the five
+  changes (Result 30b), which is another question. `PLAN.md` N30.
 
 **Stored documents keep their sound.** All ten older schema versions and a v0.2.0 document
 decode to the values they had, field by field; the engine renders the v0.2.0 drum to the
@@ -2653,7 +2654,26 @@ What will be concluded, decided in advance:
 3. **Audible is not better.** Nothing here says which version sounds more like a tom.
 4. What the first listener hears goes to twenty listeners. What they do not hear does not.
 
-_No result yet._
+### 30b — the first listener
+
+_Done 2026-12-31_, all eighty trials, on the drum as it ships in 2ae585a.
+
+| Change                                                  | Right    | Verdict |
+| ------------------------------------------------------- | -------- | ------- |
+| N23: air spring, mass of the air, stiffness of the film | 16 of 16 | audible |
+| N24: losses                                             | 16 of 16 | audible |
+| N25: the stroke                                         | 16 of 16 | audible |
+| N26: pitch bend and coupling between the modes          | 16 of 16 | audible |
+| N27: microphone and attack noise                        | 16 of 16 | audible |
+
+- **All five are audible** to this listener. Guessing gets sixteen of sixteen once in
+  65 536 tests, so the caution of rule 1 about a single 12 does not apply.
+- **Which change matters most is not in the table.** Every score is at its ceiling, and
+  a barely noticeable difference and an obvious one look the same there.
+- **Nor is which version is better.** That was not asked (rule 3).
+- By rule 4 all five go to the twenty listeners.
+
+One listener, who knew which changes were under test. The playback was not recorded.
 
 ## Result 31 — what a pitch term would cost and fix
 

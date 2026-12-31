@@ -1969,7 +1969,8 @@ numbers the others are set by._
 - [ ] **N30: a listening test.** First one listener, sixteen blind ABX trials per change,
       twelve right to call it audible; then twenty listeners for the changes that are.
       (2026-12-31) — partial: `scripts/listening-test` runs the first part, by the rules of
-      Result 30a. Remaining: the first listener, then the twenty.
+      Result 30a. The first listener was right in 16 of 16 for all five changes (Result
+      30b). Remaining: the twenty.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one
