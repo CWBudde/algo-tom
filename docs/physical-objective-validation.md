@@ -2864,6 +2864,52 @@ tests, which allow a drift of 1e-9, and at 1e-11 it gains 7 % of the iterations 
 start is good. Rearranging the loop over the coupling terms, bit for bit the same, gives
 another 5 to 10 %. Both together reach 1.13 of v0.1.0, should that ever be needed.
 
+## Result 34 — searches that are told the note
+
+Result 31b recommends a term on the pitch, from drums that were already fitted. Whether a
+search that has the term finds better drums was left open there. `PLAN.md` N29.
+
+### 34a — the protocol
+
+_Written 2026-12-31, before any of the searches counted here was started._
+
+- **The term.** Term A of Result 31a: the cents between the lowest strong partial of the
+  take and that of the render, capped at 120. `fit-physical -pitch-term` adds it to the
+  nine. It is off by default, and the default weights are unchanged.
+- **Its gate is 25 cents and not the 5 that Result 31b measured.** A wrong note then costs
+  4.8 at most, where it was 24. This number was chosen by looking at the sixteen fits of
+  Result 29: at 25 the term still puts every bank in tune ahead of every one that is off, at
+  30 it does not. So those fits are no evidence for it, and the searches below have to be.
+- **Data, budget and command** are Result 29's: the sixteen takes of `tt08x08/lp/hd` in two
+  halves, one unseeded restart of 764 candidates, velocities solved.
+- **Arms.** _Anchored_ solves the tension from the pitch. _Anchored with the term_ does the
+  same and is scored with the term as well. _Free with the term_ searches the tension. The
+  first two run with seeds 1 to 8, the third with seeds 1 to 4: forty searches.
+- **The anchored arm is run again** and not taken from Result 29, because the solver
+  changed since (Result 33) and all arms should come from one build and one machine.
+- **Score.** The mean over the sixteen withheld takes, one number for each arm and seed.
+  Withheld takes are scored **with the nine terms only** in every arm, and their velocities
+  are chosen by those. A search is not credited for the term it was given.
+- **Off pitch** is what the report says (Result 26a).
+- **Command.** `scripts/study-withheld.sh <seed> <directory>` with
+  `ARMS="anchored anchored-pitch profiled-pitch"`.
+
+What will be concluded, decided in advance:
+
+1. **The term works** if at most one of the sixteen anchored fits with it is off pitch, and
+   at least three fewer than without it. If fewer than three are off without it, there was
+   too little to repair and the study cannot tell.
+2. **Better or worse** in score only if anchored with the term is lower, or higher, than
+   anchored alone under at least seven of the eight seeds. If the arms were alike, each
+   would happen in 3.5 % of studies. Anything else is reported as no difference.
+3. **It is recommended together with `-anchor-pitch`** if it works and is not worse.
+4. **It can replace the anchor** only if all eight free fits with the term are in tune, and
+   their mean withheld score over seeds 1 to 4 is no higher than that of the anchored ones
+   with the term.
+
+No default changes on the strength of this. It is one drum at one tuning and a small
+budget, and the gate is one choice of many.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
