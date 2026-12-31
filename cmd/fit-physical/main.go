@@ -1197,6 +1197,7 @@ func writeSummary(stdout io.Writer, report Report) {
 
 	writePinned(stdout, *best)
 	writeTakes(stdout, *best)
+	writePitch(stdout, *best)
 
 	// The first take's partials, and only the first. A joint fit measures the
 	// same drum sixteen times and printing sixteen partial tables would bury the

@@ -406,6 +406,8 @@ type Candidate struct {
 	Params      []ParamValue          `json:"params"`
 	Config      physical.PhysicalDrum `json:"config"`
 	Takes       []TakeResult          `json:"takes"`
+	// Pitch says whether the drum is tuned like the recording, which no term does.
+	Pitch PitchSummary `json:"pitch"`
 	// Convergence is the winning restart's best cost after each iteration.
 	Convergence []float64 `json:"convergence,omitempty"`
 }
@@ -422,6 +424,7 @@ type TakeResult struct {
 	Terms       match.Terms    `json:"terms"`
 	TermsVsGate GateRatios     `json:"termsVsGate"`
 	Features    match.Features `json:"features"`
+	Pitch       TakePitch      `json:"pitch"`
 }
 
 // meanTerms averages a candidate's per-take terms field by field.
@@ -530,7 +533,14 @@ func (e *evaluator) describe(position []float64) (Candidate, error) {
 			Terms:       terms,
 			TermsVsGate: gateRatios(terms),
 			Features:    features,
+			Pitch: comparePitch(e.references[index], features,
+				e.options.GlidePartialWindowDB),
 		}
+	}
+
+	pitch, err := summarizePitch(takes, config, e.options)
+	if err != nil {
+		return Candidate{}, err
 	}
 
 	// The mean of the ratios and the ratios of the mean are the same numbers,
@@ -544,6 +554,7 @@ func (e *evaluator) describe(position []float64) (Candidate, error) {
 		Params:      params,
 		Config:      config,
 		Takes:       takes,
+		Pitch:       pitch,
 	}, nil
 }
 
