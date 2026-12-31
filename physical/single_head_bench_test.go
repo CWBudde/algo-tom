@@ -176,9 +176,13 @@ type couplingBudget struct {
 	name            string
 	enabled         bool
 	maxCoefficients int
+	// shipped leaves the default drum as it is. It is the row to compare versions by:
+	// how many coefficients ship has changed, and a row named after a number has not.
+	shipped bool
 }
 
 var couplingBudgets = []couplingBudget{
+	{name: "shipped", shipped: true},
 	{name: "off"},
 	{name: "64", enabled: true, maxCoefficients: 64},
 	{name: "128", enabled: true, maxCoefficients: 128},
@@ -188,6 +192,10 @@ var couplingBudgets = []couplingBudget{
 
 func (budget couplingBudget) config() PhysicalDrum {
 	config := DefaultPhysicalDrum()
+	if budget.shipped {
+		return config
+	}
+
 	config.Nonlinearity.Coupling.Enabled = budget.enabled
 	if budget.enabled {
 		config.Nonlinearity.Coupling.MaxCoefficients = budget.maxCoefficients

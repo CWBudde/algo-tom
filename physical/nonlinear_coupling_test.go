@@ -874,6 +874,40 @@ func TestCouplingRendersWithoutAllocating(t *testing.T) {
 	}
 }
 
+// TestAFreshDrumRendersWithoutAllocating holds the first samples of a drum to the same
+// contract. AllocsPerRun runs its function once before it counts, so a buffer made on
+// first use goes unseen unless every run gets a drum that has not played yet.
+func TestAFreshDrumRendersWithoutAllocating(t *testing.T) {
+	const runs = 4
+
+	fresh := make([]*DoubleHead, 0, runs+1)
+
+	for range runs + 1 {
+		model, err := NewDoubleHead(DefaultPhysicalDrum())
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		fresh = append(fresh, model)
+	}
+
+	buffer := make([]float64, 512)
+	allocations := testing.AllocsPerRun(runs, func() {
+		model := fresh[0]
+		fresh = fresh[1:]
+
+		if err := model.Trigger(1); err != nil {
+			t.Fatal(err)
+		}
+
+		model.Render(buffer)
+	})
+
+	if allocations != 0 {
+		t.Fatalf("the first Trigger+Render allocated %.1f times", allocations)
+	}
+}
+
 // TestCouplingSolveIterationsStayBounded measures what the coupling costs the
 // fixed point. The bound is a reporting threshold rather than a limit: the solve
 // is capped at nonlinearSolveIterations either way, so exceeding it would be a

@@ -146,7 +146,9 @@ func (d *DoubleHead) solveNonlinearStep(
 // solveHeldStep is the same fixed point for tensions that run free up to a limit
 // no strike reaches. See TensionLimitRetainedModes.
 //
-// Two things differ, because a hard strike on a small slack head now raises the
+// It also starts closer to the solution, see solveStart.
+//
+// Two more things differ, because a hard strike on a small slack head now raises the
 // tension twentyfold and the iteration then contracts slowly at a low sample
 // rate. The iteration count is a cap well beyond what any drum of the knob range
 // needs. And the step is shortened where the residual falls slowly.
@@ -179,6 +181,10 @@ func (d *DoubleHead) solveHeldStep(
 	} else {
 		clear(d.couplingAccel)
 		clear(d.channelTension)
+	}
+
+	if batter, resonant, known := d.start.next(d.channelTension, useCoupling); known {
+		batterTension, resonantTension = batter, resonant
 	}
 
 	residual := math.Inf(1)
@@ -215,10 +221,14 @@ func (d *DoubleHead) solveHeldStep(
 		}
 
 		if residual <= nonlinearSolveTolerance {
+			d.start.keep(batterTension, resonantTension, d.channelTension, useCoupling)
+
 			return batterStrain, resonantStrain, false
 		}
 
 		if math.IsNaN(residual) {
+			d.start.forget()
+
 			return batterStrain, resonantStrain, true
 		}
 
@@ -236,6 +246,8 @@ func (d *DoubleHead) solveHeldStep(
 			}
 		}
 	}
+
+	d.start.forget()
 
 	return batterStrain, resonantStrain, residual > couplingResidualLimit
 }

@@ -2573,7 +2573,7 @@ recorded one, a full strike, read as the hardest take was. Cents above the late 
   stroke, where Dahl has about 290 to 355. The cause is the same.
 - **Two-headed toms come out 2 to 4 % low** in the published tunings.
 - **It costs more to render**: about 13 % on this machine without the browser, and 7 to
-  16 % more solver iterations. In the browser it is too slow for the contract (Result 32).
+  16 % more solver iterations. In the browser it still meets the contract (Results 32, 33).
 - **A slack drum struck hard has no single pitch to anchor a fit to** (Result 26d): half a
   full strike already bends it by more than 100 ¢. Give `-anchor-pitch` soft takes. Its
   forty random drums were drawn from the old default and have not been repeated.
@@ -2795,58 +2795,74 @@ _Measured 2026-12-31._
 - **It would catch what the anchor misses.** Both anchored banks with a tone below the (0,1)
   pay for it (Result 29b). The two do different jobs, and the sensible trial is both at once.
 
-## Result 32 — the new drum in the browser is too slow for the contract
+## Result 32 — the new drum in the browser
 
 Result 28b could not time the browser. The contract is 1.0 times real time at 8 hits a
 second, and the last measurement, on an i7-1255U, gave 1.15 (`PLAN.md` N9e).
 
+_Corrected the same day._ The first version of this result said the new drum misses the
+contract at an estimated 0.85. It had timed the wrong drum. The old one ships with 256
+coupling terms and the benchmark's row of that name was taken for both, but since Result
+28 the default has 128. With them it **meets the contract, with little to spare**.
+
 ### 32a — how it was timed
 
-_Measured 2026-12-31._ `BenchmarkNonlinearDoubleHeadMusical48k/256` and `Active48k/256` as
-`js/wasm` under Node v24.12.0, built with Go 1.27.1 from v0.1.0, v0.2.0 and 2ae585a, on an
-Apple M5 Pro. The three ran in turn, in reversed order every second round.
+_Measured 2026-12-31._ `BenchmarkNonlinearDoubleHeadMusical48k` as `js/wasm` under Node,
+built with Go 1.27.1 from v0.1.0, v0.2.0 and 2ae585a, each at the number of coupling terms
+it ships with.
 
 - **Rule, set before timing:** 1.0 or more for the roll on the slowest machine measured,
   estimated as 1.15 times the speed of the new drum relative to v0.1.0. The 1.15 belongs to
   the code of v0.1.0: nothing in `physical/` changed in between, and both take 3.045
   solver iterations a sample.
-- **Quiet rounds only:** the processor at least 65 % idle during each run of a round, this
-  Mac having 15 cores and one in use here. A first attempt of six rounds ran into other
-  work and was thrown away. That limit was set after it and before the rounds below, of
-  which six in six tries were quiet.
+- **Quiet rounds only:** the processor at least 65 % idle during each run of a round, the
+  versions in turn and in changing order.
+- **Machine:** a Xeon Gold 5520+ with 80 cores, Node v22, eight rounds side by side on
+  cores of their own, sixteen in all and all of them quiet. The rounds behind the first
+  version ran on an Apple M5 Pro, which is twice as fast.
 
 ### 32b — what came out
 
-Medians of six rounds, lowest and highest in brackets.
+Medians of sixteen rounds, lowest and highest in brackets. The last column is an estimate;
+another processor need not lose the same share.
 
-| Version | Roll, this Mac    | Of v0.1.0        | Estimate, i7-1255U | Iterations | Worst case, this Mac |
-| ------- | ----------------- | ---------------- | ------------------ | ---------- | -------------------- |
-| v0.1.0  | 2.29× (2.07–2.36) | 1                | 1.15× (measured)   | 3.05       | 1.76×                |
-| v0.2.0  | 1.85× (1.83–1.92) | 0.83 (0.79–0.88) | 0.95×              | 3.50       | 1.58×                |
-| 2ae585a | 1.72× (1.59–1.73) | 0.74 (0.72–0.83) | **0.85×**          | 3.78       | 1.44×                |
+| Version              | Terms | Roll, Xeon        | Of v0.1.0        | Iterations | i7-1255U         |
+| -------------------- | ----: | ----------------- | ---------------- | ---------: | ---------------- |
+| v0.1.0               |   256 | 0.99× (0.89–1.09) | 1                |       3.04 | 1.15× (measured) |
+| v0.2.0               |   256 | 0.82× (0.74–0.90) | 0.85 (0.72–0.95) |       3.50 | 0.98×            |
+| 2ae585a              |   128 | 0.87× (0.81–1.00) | 0.90 (0.79–1.12) |       3.85 | **1.04×**        |
+| 2ae585a, not shipped |   256 | 0.76× (0.70–0.84) | 0.78 (0.67–0.91) |       3.80 | 0.89×            |
 
-- **The rule is not met.** Not in any single round either: the best gives 0.95.
-- **v0.2.0 already missed it**, probably, since the stronger stroke came with it.
-- **On a fast machine there is room**, for one voice. Two physical toms share it.
-- The i7 column is an estimate. Another processor need not lose the same share.
-- About two thirds of the loss is more solver iterations, the rest dearer ones.
+- **The rule is met**, by the median. Single rounds scatter by 15 % either way, so the
+  margin of 4 % is not one to rely on.
+- **v0.2.0 was just below**, since the stronger stroke came with it.
+- Two physical toms share one processor, and neither version runs two on that laptop.
 
-### 32c — what could be done
+## Result 33 — the same solution in fewer steps
 
-Tried once on this Mac, two or three runs each and without the rule for quiet rounds, to see
-which way is worth taking. Nothing of it is built.
+`PLAN.md` N32. The solver works out the tension at the end of every sample by iteration. It
+used to start from the tension at the beginning. It now starts from the parabola through
+the last three samples (`physical/solve_start.go`) and stops at the same residual as before.
 
-| Change                            | Speed-up | Estimate, i7-1255U | Sound                                  |
-| --------------------------------- | -------: | -----------------: | -------------------------------------- |
-| 128 coupling terms, not 256       |      8 % |              0.92× | changes                                |
-| 64 coupling terms                 |     30 % |              1.10× | changes                                |
-| Solver tolerance 1e-10, not 2e-12 |     12 % |              0.95× | differs by at most −139 dB of the peak |
-| Solver tolerance 1e-8             |     17 % |              1.00× | differs by at most −102 dB of the peak |
-| Solver tolerance 1e-6             |     64 % |              1.39× | differs by at most −56 dB of the peak  |
+_Measured 2026-12-31_, in the rounds of Result 32.
 
-The differences are the largest single sample over a two-second phrase of eight strokes.
-The tolerance also holds the energy balance the model is tested on, and what a coarser one
-does to that has not been checked. Any of these moves the committed render digests.
+| 128 terms             | Roll, Xeon        | Of v0.1.0        | Iterations | i7-1255U  |
+| --------------------- | ----------------- | ---------------- | ---------: | --------- |
+| Before                | 0.87× (0.81–1.00) | 0.90 (0.79–1.12) |       3.85 | 1.04×     |
+| With the better start | 1.01× (0.89–1.09) | 0.98 (0.85–1.19) |       3.37 | **1.13×** |
+
+- **As fast as v0.1.0 again**, at the precision it had.
+- **The sound is the same.** Over a roll of eight strokes the default drum stays 170 dB below
+  its peak from the render before. 24 bits end at 144. Drums stored by older versions take
+  another path and are unchanged to the bit, and so is the calibration fixture.
+- **A slack head in a roll is chaotic**, with either start. Six extreme drums agree to 200 dB
+  over the first stroke. After eight, the worst two differ by 14 and 21 dB, and just as much
+  when the old solver is only asked for one more digit.
+
+**Tried and left out.** A coarser tolerance was the plan. Beyond 2e-11 it breaks the energy
+tests, which allow a drift of 1e-9, and at 1e-11 it gains 7 % of the iterations once the
+start is good. Rearranging the loop over the coupling terms, bit for bit the same, gives
+another 5 to 10 %. Both together reach 1.13 of v0.1.0, should that ever be needed.
 
 ## What this changes
 

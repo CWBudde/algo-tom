@@ -185,8 +185,11 @@ type DoubleHead struct {
 	channelTensionCap float64
 	// tensionsHeldAtLimit is nonlinearHead.heldAtLimit for the whole drum.
 	tensionsHeldAtLimit bool
-	channelNorm         float64
-	channelEnd          tensionReference
+	// start is where the solve of such a drum begins. See solveHeldStep.
+	start solveStart
+
+	channelNorm float64
+	channelEnd  tensionReference
 	// couplingDivergedSteps counts samples whose coupled fixed point was
 	// abandoned and re-solved without the coupling. See tickCoupled.
 	couplingDivergedSteps uint64
@@ -421,6 +424,7 @@ func (d *DoubleHead) installCoupling(config PhysicalDrum, batterModes []Mode) {
 	d.channelValue = make([]float64, d.coupling.channelCount)
 	d.channelTrial = make([]float64, d.coupling.channelCount)
 	d.channelTension = make([]float64, d.coupling.channelCount)
+	d.start = newSolveStart(d.coupling.channelCount)
 	// The convergence test compares channel tensions, which carry the same N/m
 	// units as the Berger tension, against the same absolute floor the head
 	// tensions use.
@@ -715,6 +719,7 @@ func (d *DoubleHead) Reset() {
 	clear(d.couplingBar)
 	clear(d.couplingEnd)
 	clear(d.couplingAccel)
+	d.start.forget()
 	d.couplingDivergedSteps = 0
 	d.couplingPotentialJ = 0
 	d.couplingSuspended = false
