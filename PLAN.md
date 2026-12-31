@@ -1971,6 +1971,14 @@ numbers the others are set by._
       (2026-12-31) — partial: `scripts/listening-test` runs the first part, by the rules of
       Result 30a. The first listener was right in 16 of 16 for all five changes (Result
       30b). Remaining: the twenty.
+- [x] **N31: time the new drum in the browser.** Result 28b could not.
+      _Done 2026-12-31, Result 32._ A fast roll runs at 0.74 of v0.1.0's speed, an
+      estimated 0.85 times real time on the i7-1255U of N9e, where the contract is 1.0.
+- [ ] **N32: make the new drum fast enough for the browser.** At least 1.0 times real time
+      at 8 hits a second on the slowest machine measured. A coarser solver tolerance looks
+      best: 1e-8 would just do, 1e-6 easily, and neither has been held against the energy
+      tests or listened to. Fewer coupling terms change the sound. Before v0.3.0; which way
+      needs a decision.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one

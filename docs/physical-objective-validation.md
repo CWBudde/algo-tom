@@ -2572,8 +2572,7 @@ recorded one, a full strike, read as the hardest take was. Cents above the late 
   stroke, where Dahl has about 290 to 355. The cause is the same.
 - **Two-headed toms come out 2 to 4 % low** in the published tunings.
 - **It costs more to render**: about 13 % on this machine without the browser, and 7 to
-  16 % more solver iterations. The browser itself could not be timed, because the machine
-  was busy and the same run read anything from 0.3 to 1.5 times real time.
+  16 % more solver iterations. In the browser it is too slow for the contract (Result 32).
 - **A slack drum struck hard has no single pitch to anchor a fit to** (Result 26d): half a
   full strike already bends it by more than 100 ¢. Give `-anchor-pitch` soft takes. Its
   forty random drums were drawn from the old default and have not been repeated.
@@ -2722,6 +2721,59 @@ What will be concluded, decided in advance:
 
 This is about ranking finished drums. The searches that made them never saw the term, so
 it does not show that a search with it would end up in tune.
+
+## Result 32 — the new drum in the browser is too slow for the contract
+
+Result 28b could not time the browser. The contract is 1.0 times real time at 8 hits a
+second, and the last measurement, on an i7-1255U, gave 1.15 (`PLAN.md` N9e).
+
+### 32a — how it was timed
+
+_Measured 2026-12-31._ `BenchmarkNonlinearDoubleHeadMusical48k/256` and `Active48k/256` as
+`js/wasm` under Node v24.12.0, built with Go 1.27.1 from v0.1.0, v0.2.0 and 2ae585a, on an
+Apple M5 Pro. The three ran in turn, in reversed order every second round.
+
+- **Rule, set before timing:** 1.0 or more for the roll on the slowest machine measured,
+  estimated as 1.15 times the speed of the new drum relative to v0.1.0. The 1.15 belongs to
+  the code of v0.1.0: nothing in `physical/` changed in between, and both take 3.045
+  solver iterations a sample.
+- **Quiet rounds only:** the processor at least 65 % idle during each run of a round, this
+  Mac having 15 cores and one in use here. A first attempt of six rounds ran into other
+  work and was thrown away. That limit was set after it and before the rounds below, of
+  which six in six tries were quiet.
+
+### 32b — what came out
+
+Medians of six rounds, lowest and highest in brackets.
+
+| Version | Roll, this Mac    | Of v0.1.0        | Estimate, i7-1255U | Iterations | Worst case, this Mac |
+| ------- | ----------------- | ---------------- | ------------------ | ---------- | -------------------- |
+| v0.1.0  | 2.29× (2.07–2.36) | 1                | 1.15× (measured)   | 3.05       | 1.76×                |
+| v0.2.0  | 1.85× (1.83–1.92) | 0.83 (0.79–0.88) | 0.95×              | 3.50       | 1.58×                |
+| 2ae585a | 1.72× (1.59–1.73) | 0.74 (0.72–0.83) | **0.85×**          | 3.78       | 1.44×                |
+
+- **The rule is not met.** Not in any single round either: the best gives 0.95.
+- **v0.2.0 already missed it**, probably, since the stronger stroke came with it.
+- **On a fast machine there is room**, for one voice. Two physical toms share it.
+- The i7 column is an estimate. Another processor need not lose the same share.
+- About two thirds of the loss is more solver iterations, the rest dearer ones.
+
+### 32c — what could be done
+
+Tried once on this Mac, two or three runs each and without the rule for quiet rounds, to see
+which way is worth taking. Nothing of it is built.
+
+| Change                            | Speed-up | Estimate, i7-1255U | Sound                                  |
+| --------------------------------- | -------: | -----------------: | -------------------------------------- |
+| 128 coupling terms, not 256       |      8 % |              0.92× | changes                                |
+| 64 coupling terms                 |     30 % |              1.10× | changes                                |
+| Solver tolerance 1e-10, not 2e-12 |     12 % |              0.95× | differs by at most −139 dB of the peak |
+| Solver tolerance 1e-8             |     17 % |              1.00× | differs by at most −102 dB of the peak |
+| Solver tolerance 1e-6             |     64 % |              1.39× | differs by at most −56 dB of the peak  |
+
+The differences are the largest single sample over a two-second phrase of eight strokes.
+The tolerance also holds the energy balance the model is tested on, and what a coarser one
+does to that has not been checked. Any of these moves the committed render digests.
 
 ## What this changes
 
