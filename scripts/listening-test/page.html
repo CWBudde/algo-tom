@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Listening test</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: color-mix(in srgb, CanvasText 25%, Canvas);
+        --soft: color-mix(in srgb, CanvasText 65%, Canvas);
+      }
+      body {
+        font:
+          17px/1.5 system-ui,
+          sans-serif;
+        max-width: 38rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem;
+      }
+      h1 {
+        font-size: 1.4rem;
+        margin: 0 0 0.25rem;
+      }
+      p {
+        margin: 0.5rem 0;
+      }
+      .soft {
+        color: var(--soft);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .row.two {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      button {
+        font: inherit;
+        padding: 0.9rem 0.5rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: Canvas;
+        color: CanvasText;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button.playing {
+        background: light-dark(#1f5fbf, #7fb0ff);
+        border-color: transparent;
+        color: Canvas;
+      }
+      .play {
+        font-size: 1.5rem;
+        font-weight: 600;
+      }
+      kbd {
+        font:
+          0.8em ui-monospace,
+          monospace;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0 0.3em;
+      }
+      progress {
+        width: 100%;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 2rem;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.4rem 0.75rem 0.4rem 0;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      #error {
+        color: light-dark(#b00020, #ff8a80);
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="title">Listening test</h1>
+    <p id="where" class="soft"></p>
+    <main id="test" hidden>
+      <progress id="progress" aria-label="Trials answered"></progress>
+      <p>A and B are two versions of one drum. X is one of them. Which?</p>
+      <div class="row">
+        <button class="play" data-side="a">A</button>
+        <button class="play" data-side="b">B</button>
+        <button class="play" data-side="x">X</button>
+      </div>
+      <div class="row two">
+        <button data-answer="a" disabled>X is A</button>
+        <button data-answer="b" disabled>X is B</button>
+      </div>
+      <p class="soft">
+        Listen as often as you like, on headphones. If you cannot tell, guess:
+        that is a valid answer. Keys: <kbd>A</kbd> <kbd>B</kbd>
+        <kbd>X</kbd> play, <kbd>1</kbd> means X is A, <kbd>2</kbd> means X is B.
+        You can close the page at any time and go on later.
+      </p>
+    </main>
+    <p id="error" role="alert"></p>
+    <table id="results" hidden>
+      <thead>
+        <tr>
+          <th>Change</th>
+          <th>Right</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <script>
+      const $ = (selector) => document.querySelector(selector);
+      const all = (selector) => [...document.querySelectorAll(selector)];
+      const audio = new AudioContext();
+      let state;
+      let clips = {};
+      let source;
+      let busy = false;
+
+      function stop() {
+        if (source) {
+          source.onended = null;
+          source.stop();
+          source = undefined;
+        }
+        all(".play").forEach((button) => button.classList.remove("playing"));
+      }
+
+      async function load(side, trial) {
+        const response = await fetch(`/clip/${side}?trial=${trial}`);
+        if (!response.ok) throw new Error(await response.text());
+        return audio.decodeAudioData(await response.arrayBuffer());
+      }
+
+      async function play(side) {
+        if (busy || state.done) return;
+        stop();
+        try {
+          await audio.resume();
+          const trial = state.trial;
+          clips[side] ??= load(side, trial);
+          const buffer = await clips[side];
+          if (trial !== state.trial) return;
+          stop();
+          source = audio.createBufferSource();
+          source.buffer = buffer;
+          source.connect(audio.destination);
+          source.onended = stop;
+          source.start();
+          $(`[data-side=${side}]`).classList.add("playing");
+          if (side === "x")
+            all("[data-answer]").forEach((button) => (button.disabled = false));
+        } catch (error) {
+          delete clips[side];
+          fail(error);
+        }
+      }
+
+      async function answer(side) {
+        if (busy || $("[data-answer]").disabled) return;
+        busy = true;
+        stop();
+        try {
+          const response = await fetch("/api/answer", {
+            method: "POST",
+            body: JSON.stringify({ trial: state.trial, answer: side }),
+          });
+          if (!response.ok) throw new Error(await response.text());
+          show(await response.json());
+        } catch (error) {
+          fail(error);
+        } finally {
+          busy = false;
+        }
+      }
+
+      function fail(error) {
+        $("#error").textContent =
+          `${error.message} Reload the page; if that does not help, start the program again.`;
+      }
+
+      function show(next) {
+        state = next;
+        clips = {};
+        $("#error").textContent = "";
+        all("[data-answer]").forEach((button) => (button.disabled = true));
+        $("#test").hidden = state.done;
+        $("#where").textContent = state.done
+          ? "Finished. Thank you! You can close this page and stop the program."
+          : `Comparison ${state.comparison + 1} of ${state.comparisons}, ` +
+            `trial ${state.trialInComparison + 1} of ${state.trialsPerComparison}`;
+        $("#progress").max = state.trialsPerComparison;
+        $("#progress").value = state.trialInComparison;
+        $("#results").hidden = state.results.length === 0;
+        $("#results tbody").replaceChildren(
+          ...state.results.map((result) => {
+            const row = document.createElement("tr");
+            for (const text of [
+              result.title,
+              `${result.right} of ${result.trials}`,
+              `${result.audible ? "audible" : "not shown to be audible"} ` +
+                `(guessing gets this far in ${(100 * result.chance).toPrecision(2)} %)`,
+            ]) {
+              row.insertCell().textContent = text;
+            }
+            return row;
+          }),
+        );
+      }
+
+      all("[data-side]").forEach((button) =>
+        button.addEventListener("click", () => play(button.dataset.side)),
+      );
+      all("[data-answer]").forEach((button) =>
+        button.addEventListener("click", () => answer(button.dataset.answer)),
+      );
+      document.addEventListener("keydown", (event) => {
+        if (event.repeat || event.metaKey || event.ctrlKey || event.altKey)
+          return;
+        const key = event.key.toLowerCase();
+        if ("abx".includes(key)) play(key);
+        if (key === "1") answer("a");
+        if (key === "2") answer("b");
+      });
+      fetch("/api/state")
+        .then((response) => response.json())
+        .then(show)
+        .catch(fail);
+    </script>
+  </body>
+</html>
