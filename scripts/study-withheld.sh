@@ -5,9 +5,13 @@
 #
 #   scripts/study-withheld.sh <seed> [output directory]
 #
+# ARMS names the arms, "profiled searched" unless set. Result 29 compares
+# "profiled anchored", in a directory of its own.
+#
 # Four single-threaded searches run side by side, at low priority. Each writes a
 # report, a log and a checkpoint, named after the reference class; running the
-# script again skips finished ones.
+# script again skips finished ones. The fitter is built once for each directory, so
+# that every search of a study is scored by the same objective.
 set -euo pipefail
 
 seed="${1:?usage: study-withheld.sh <seed> [output directory]}"
@@ -17,7 +21,18 @@ takes="reference/$class"
 
 cd "$(dirname "$0")/.."
 mkdir -p "$out"
-go build -o "$out/fit-physical" ./cmd/fit-physical
+[[ -x "$out/fit-physical" ]] || go build -o "$out/fit-physical" ./cmd/fit-physical
+read -ra arms <<<"${ARMS:-profiled searched}"
+
+for arm in "${arms[@]}"; do
+	case "$arm" in
+	profiled | searched | anchored) ;;
+	*)
+		echo "study-withheld.sh: no arm is called $arm" >&2
+		exit 2
+		;;
+	esac
+done
 
 fit() {
 	local arm="$1" fold="$2"
@@ -52,10 +67,14 @@ fit() {
 # 12 renders and a searched one 8, so 20 and 30 iterations are 9,168 and 9,072.
 jobs=()
 for fold in 1 2; do
-	fit profiled "$fold" -profile-velocities -iterations 20 &
-	jobs+=($!)
-	fit searched "$fold" -iterations 30 &
-	jobs+=($!)
+	for arm in "${arms[@]}"; do
+		case "$arm" in
+		profiled) fit "$arm" "$fold" -profile-velocities -iterations 20 & ;;
+		anchored) fit "$arm" "$fold" -profile-velocities -iterations 20 -anchor-pitch & ;;
+		searched) fit "$arm" "$fold" -iterations 30 & ;;
+		esac
+		jobs+=($!)
+	done
 done
 
 failed=0

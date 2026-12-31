@@ -2586,6 +2586,41 @@ recorded one, a full strike, read as the hardest take was. Cents above the late 
 decode to the values they had, field by field; the engine renders the v0.2.0 drum to the
 committed digests.
 
+## Result 29 — searches held at the recorded pitch
+
+`fit-physical -anchor-pitch` solves the batter tension of every candidate instead of
+searching it (Result 26d). Whether that gives better fits was left open there.
+
+### 29a — the anchored protocol
+
+_Written 2026-12-31, before any of the searches counted here was started._
+
+- **Data.** Result 18's: the sixteen takes of `tt08x08/lp/hd`, the odd ones fitted and
+  the even ones withheld, then the reverse, so each take is withheld once.
+- **Arms.** _Free_ searches the batter tension, _anchored_ solves it. Both solve the
+  velocities. That is Result 18's _profiled_ arm with and without `-anchor-pitch`. Both
+  get one unseeded restart of 20 iterations, 764 candidates, and the seeds 1 to 4.
+- **The free arm is run again** because the drum, the knob ranges and the model behind
+  them changed with Result 28. Nothing here is compared with the totals of Result 18.
+- **Score.** The mean total over the sixteen withheld takes, one number for each arm and
+  seed. A withheld take's velocity is picked from 12 points, in both arms.
+- **Pitch.** The check every report carries: off means more than 100 cents (Result 26a).
+- **Command.** `ARMS="profiled anchored" scripts/study-withheld.sh <seed> <directory>`.
+
+What will be concluded, decided in advance:
+
+1. **The problem persists** on the new drum if at least two of the eight free fits are
+   off pitch. The anchored fits are in tune by construction, so their pitch is a check of
+   the option and no evidence for it.
+2. **Anchored fits are better** only if they score lower under all four seeds, and
+   **worse** only if they score higher under all four. Anything else is reported as no
+   difference. If the arms were alike, each would happen once in sixteen times.
+3. **Anchoring is recommended** for a series that shares a pitch if the problem persists
+   and the anchored fits are not worse.
+
+No default changes on the strength of this. The budget is Result 18's and small, so a
+poor score says that the search did not get there, and not that the model cannot.
+
 ## Result 30 — which of the changes can be heard
 
 Result 28 changed the shipped sound in five ways (`PLAN.md` N23 to N27). Whether anybody
