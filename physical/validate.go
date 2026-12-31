@@ -108,6 +108,12 @@ func (d PhysicalDrum) Validate() error {
 		return err
 	}
 
+	switch d.Pickup.Model {
+	case PickupTwoTerm, PickupRayleigh:
+	default:
+		return fmt.Errorf("%w: unknown pickup.model %q", ErrInvalidConfig, d.Pickup.Model)
+	}
+
 	if err := boundedRange("pickup.radius01", "pickup.radius01", d.Pickup.Radius01); err != nil {
 		return err
 	}

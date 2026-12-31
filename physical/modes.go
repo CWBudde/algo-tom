@@ -63,6 +63,9 @@ type eigenmode struct {
 	besselZero     float64
 	wavenumber     float64
 	angularFreq    float64
+	// pickupFieldM2 is rayleighPickupM2, shared by both orientations of the mode.
+	// Zero unless the configuration selects PickupRayleigh.
+	pickupFieldM2 float64
 }
 
 // BesselZero returns the radialIndex-th positive zero of J_order.
@@ -175,6 +178,18 @@ func generateHeadModes(config PhysicalDrum, head Head) ([]Mode, error) {
 
 		if len(modes)+orientationCount > limit {
 			continue
+		}
+
+		if config.Pickup.Model == PickupRayleigh {
+			candidate.pickupFieldM2 = rayleighPickupM2(
+				candidate.azimuthalOrder,
+				candidate.besselZero,
+				math.Jn(candidate.azimuthalOrder+1, candidate.besselZero),
+				head.RadiusM,
+				candidate.angularFreq/config.Cavity.SoundSpeedMPerS,
+				config.Pickup.Radius01*head.RadiusM,
+				config.Pickup.DistanceM,
+			)
 		}
 
 		for _, orientation := range orientations[:orientationCount] {
@@ -382,13 +397,21 @@ func buildMode(
 		orientation,
 		config.Pickup.AngleRad-head.TensionAsymmetry.PrincipalAxisAngleRad,
 	)
-	distanceGain := 1 / (1 + config.Pickup.DistanceM/head.RadiusM)
-	nearFieldWeight := evanescentNearFieldM2(
-		config.Pickup,
-		head.RadiusM,
-		candidate.besselZero,
-		pickupShape,
-	)
+
+	radiationWeight := 0.0
+	if config.Pickup.Model == PickupRayleigh {
+		radiationWeight = directivity * candidate.pickupFieldM2
+	} else {
+		distanceGain := 1 / (1 + config.Pickup.DistanceM/head.RadiusM)
+		radiationWeight = radiatingMoment*directivity*distanceGain +
+			evanescentNearFieldM2(
+				config.Pickup,
+				head.RadiusM,
+				candidate.besselZero,
+				pickupShape,
+			)
+	}
+
 	structuralDecay := ModalDecayRatePerSecond(head, candidate.wavenumber)
 	radiationDecay := head.RadiationLossPerSecond *
 		radiationAmplitude * radiationAmplitude
@@ -430,11 +453,10 @@ func buildMode(
 		ModalMassKg:              modalMass,
 		StrikeAccelerationPerN:   strikeShape * footprint / modalMass,
 		PickupShape:              pickupShape,
-		RadiationWeight: radiatingMoment*directivity*distanceGain +
-			nearFieldWeight,
-		RadiatingMomentM2:    radiatingMoment,
-		RadiationDirectivity: directivity,
-		SweptAreaM2:          sweptArea,
+		RadiationWeight:          radiationWeight,
+		RadiatingMomentM2:        radiatingMoment,
+		RadiationDirectivity:     directivity,
+		SweptAreaM2:              sweptArea,
 	}, nil
 }
 
@@ -554,10 +576,12 @@ func radiatingMomentM2(
 // an additive term, not as a factor on a far-field efficiency, which is how the
 // two used to be conflated.
 //
-// NearFieldScale is fitted rather than derived: the effective area of an
-// evanescent patch is not something this reduced model can compute. The exp()
-// carries the whole distance law of this term, so distanceGain — the geometric
-// spreading of the propagating part — deliberately does not appear.
+// NearFieldScale is a fitted constant standing where the wave equation puts
+// 1/z_mn. That makes this term too strong for every mode, and more so the higher
+// the mode; it is kept because the committed sound and every fit to date used it.
+// PickupRayleigh is the derived form. The exp() carries the whole distance law of
+// this term, so distanceGain — the geometric spreading of the propagating part —
+// deliberately does not appear.
 func evanescentNearFieldM2(
 	pickup Pickup,
 	radiusM, besselZero, pickupShape float64,

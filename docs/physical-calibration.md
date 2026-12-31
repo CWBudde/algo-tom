@@ -244,7 +244,8 @@ What a close microphone picks up there is the part of the field that never
 radiates. For a structural wave slower than sound that part is evanescent,
 decaying as \(e^{-k d}\) with the mode's own structural wavenumber, so higher
 modes fade out of it faster than low ones; its shape at the microphone is the
-mode shape. So the weight is a **sum of two terms**, not a product:
+mode shape. Under `PickupTwoTerm`, which is the default, the weight is therefore a
+**sum of two terms**, not a product:
 
 \[
 W_i = G_{mn}\,D_m(\phi)\,\frac{1}{1+d/a}
@@ -255,9 +256,10 @@ s_\mathrm{nf}\,2\pi R^2 e^{-z_{mn} d/R}\,\Phi_i .
 \(D_m(\phi) = \cos m(\phi-\phi_0)\) or \(\sin\) is the far-field azimuthal
 pattern, which depends on the microphone's angle and never on its radius — the
 polar dependence lives in \(u\). \(\Phi_i\) is `PickupShape`, which is the right
-object here and only here. `Pickup.NearFieldScale` is \(s_\mathrm{nf}\); it is
-fitted, because the effective area of an evanescent patch is not something this
-reduced model can compute. The exponential carries this term's whole distance
+object here and only here. `Pickup.NearFieldScale` is \(s_\mathrm{nf}\), and it was
+fitted. This document used to say that it had to be, because the effective area of an
+evanescent patch could not be computed. It can: see the next section. The
+exponential carries this term's whole distance
 law, so the geometric spreading factor deliberately does not appear in it.
 
 Both terms multiply the same per-mode acceleration, so the weight stays one
@@ -266,6 +268,67 @@ precomputed scalar and the per-sample cost is unchanged.
 The fitted result at the shipped close-microphone geometry — 0.65 of the radius,
 30 mm up — is a partial structure of (0,1) 0 dB, (1,1) −7.1 and −10.4, (0,2)
 −8.5, (2,1) −9.3 and −17.5, falling to −34.5 dB at the top of the retained band.
+
+### The derived weight, `PickupRayleigh`
+
+A structural wave slower than sound with displacement \(w\) and wavenumber \(k_s\)
+drives an evanescent field above it. The surface condition
+\(\partial p/\partial z = -\rho\ddot w\) fixes its size,
+
+\[
+p = \frac{\rho\,\ddot w}{k_z}\,e^{-k_z d},
+\qquad k_z = \sqrt{k_s^2 - k^2} \approx z_{mn}/R ,
+\]
+
+in phase with the acceleration, as the far field of a compact source is before its
+travel time ([MIT 13.811, lecture 3](https://ocw.mit.edu/courses/2-067-advanced-structural-dynamics-and-acoustics-13-811-spring-2004/lect_3_5.pdf),
+after Williams, _Fourier Acoustics_, 1999, ch. 2). In the units of \(W\) this is the
+near-field term above with \(s_\mathrm{nf} = 1/z_{mn}\): a different number for every
+mode. A constant scale of 1 is 7.6 dB too strong at (0,1) and 20 dB at (6,1), so it
+overstates exactly the modes with many nodal diameters.
+
+Adding the corrected near field to the far field is still not right. Between the two
+lies the field of the rim, and where the two terms nearly cancel the sum misses it: at
+the 0.32 pickup radius the product uses it puts (1,2) 14 dB too low. Both terms are
+limits of one integral, however, and that integral costs little. It is the Rayleigh
+integral in King's wavenumber form,
+
+\[
+W_{mn} = R \int_0^\infty G_{mn}(qR)\, J_m(q\,r_\mathrm{mic})\,
+\frac{e^{-\gamma d}}{\gamma}\, q\, dq,
+\qquad \gamma = \sqrt{q^2 - k^2},
+\]
+
+with \(G_{mn}\) the closed form above. `Pickup.Model = "rayleigh"` selects it and
+ignores `NearFieldScale`. The weight keeps the magnitude of the complex pressure, since
+partials are heard separately, and its sign.
+
+It is checked against a boundary-element solution that shares only the mode shape with
+it: a closed rigid cylinder of the drum's size whose top moves in one mode, in free
+air, at two head sizes and twelve microphone positions (0.32, 0.65 and 0.85 of the
+radius; 1, 3, 10 and 30 cm). Error of the balance relative to (0,1), over the first ten
+modes and everything within 35 dB of the fundamental:
+
+| weight                       | rms    | worst   |
+| ---------------------------- | ------ | ------- |
+| two terms, scale 1 (default) | 6.7 dB | 20.2 dB |
+| two terms, scale \(1/z\)     | 4.2 dB | 26.8 dB |
+| `PickupRayleigh`             | 1.4 dB | 3.0 dB  |
+
+What is left is the baffle, which the integral assumes and a drum does not have. It is
+worth 2 dB on (0,1) and less on the others. The closed form with \(1/z\) is worst
+where its two terms cancel, at 1 cm over the 0.32 radius.
+
+At the default geometry the partial structure becomes (0,1) 0 dB, (1,1) −11.8, (0,2)
+−12.4, (2,1) −25.9, (3,1) −35.5 dB for the cosine modes, and (0,1) itself 3.3 dB
+weaker. The modes with nodal diameters were loud because of the fitted scale. With
+correct weights the voice has less between three and six times the fundamental than
+the 12-inch recordings, a shortfall that scale had partly hidden.
+
+Two limits. The reference recordings were probably not made at 3 cm but with an XY pair
+at an unstated distance ([`reference/CREDITS.md`](../reference/CREDITS.md)), and at 30 cm
+every mode with nodal diameters is more than 20 dB down in free air. And a rim standing
+above the head, the room and a directional microphone are not in either calculation.
 
 ### What the efficiency factor is still for
 
@@ -282,7 +345,6 @@ unjustified tilt across the retained band, which a refitted output gain would
 have concealed. And raising it to \(m+1\) stands in for a multipole cancellation
 whose true magnitude is \(1/(2^m m!)\), which is off by seven orders at the
 highest retained azimuthal order.
-
 
 The raw radiation sum passes through Butterworth high-pass and low-pass
 biquads from `algo-dsp`. Defaults are 35 Hz and 12 kHz. `Output` exposes the

@@ -429,16 +429,29 @@ type Attack struct {
 	DecayScale    float64 `json:"decayScale"`
 }
 
+// PickupModel selects how a mode's weight at the microphone is computed.
+type PickupModel string
+
+const (
+	// PickupTwoTerm adds a far-field term and an evanescent near-field term whose
+	// size is the fitted NearFieldScale. It is the zero value.
+	PickupTwoTerm PickupModel = ""
+	// PickupRayleigh evaluates the Rayleigh integral at the microphone, which
+	// holds both terms and has no fitted scale. See rayleighPickupM2.
+	PickupRayleigh PickupModel = "rayleigh"
+)
+
 // Pickup places the microphone and sets the balance of the two mechanisms it
 // hears. Radius01 and AngleRad locate it over the head and DistanceM sets its
 // height, and between them they decide both the observation direction used by
 // the far-field weight and how much of the non-propagating near field survives.
 //
-// NearFieldScale sets how much of that near field the microphone picks up. It is
-// fitted, not derived — the effective area of an evanescent patch is outside
-// what this reduced model can compute — and it matters more than any other
-// number here: in the far field a drum this size is nearly a monopole, so the
-// scale sets how much of the m > 0 families reach the output at all.
+// Model selects the weight. Under PickupTwoTerm, NearFieldScale sets how much of
+// that near field the microphone picks up. It was fitted, and it matters more than
+// any other number here: in the far field a drum this size is nearly a monopole,
+// so the scale sets how much of the m > 0 families reach the output at all. The
+// physical value is 1/z_mn, different for every mode, which no single scale can
+// express; PickupRayleigh computes it and ignores NearFieldScale.
 //
 // It does *not* silence them at zero, which this comment used to claim. Measured
 // on the shipped default with NearFieldScale = 0, the batter's own (1,1) still
@@ -447,13 +460,14 @@ type Attack struct {
 // not run through the near field at all. "Very nearly the axisymmetric modes
 // alone" was true of the model before the cavity carried transverse modes.
 type Pickup struct {
-	Radius01       float64 `json:"radius01"`
-	AngleRad       float64 `json:"angleRad"`
-	DistanceM      float64 `json:"distanceM"`
-	NearFieldScale float64 `json:"nearFieldScale"`
-	HighpassHz     float64 `json:"highpassHz"`
-	LowpassHz      float64 `json:"lowpassHz"`
-	OutputGain     float64 `json:"outputGain"`
+	Model          PickupModel `json:"model,omitempty"`
+	Radius01       float64     `json:"radius01"`
+	AngleRad       float64     `json:"angleRad"`
+	DistanceM      float64     `json:"distanceM"`
+	NearFieldScale float64     `json:"nearFieldScale"`
+	HighpassHz     float64     `json:"highpassHz"`
+	LowpassHz      float64     `json:"lowpassHz"`
+	OutputGain     float64     `json:"outputGain"`
 }
 
 // DefaultContact returns the calibrated stick contact.
