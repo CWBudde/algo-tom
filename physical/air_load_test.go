@@ -211,6 +211,12 @@ func TestAirLoadMatchesTheFrequencyReference(t *testing.T) {
 	config.Attack.Enabled = false
 	config.SampleRateHz = 96_000
 	config.Cavity.StiffnessScale = 1
+	// Written out, because the size of the discretization error depends on how close
+	// the probe frequencies come to a resonance.
+	config.Batter.TensionNPerM = 1250
+	config.Resonant.TensionNPerM = 1040
+	config.Batter.Loss1MPerSecond = 0.43
+	config.Resonant.Loss1MPerSecond = 0.46
 	config.AirLoad = AirLoad{MassScale: 1, RadiationScale: 1}
 
 	for _, frequencyHz := range []float64{90, 125, 260, 420} {
