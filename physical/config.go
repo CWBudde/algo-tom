@@ -246,6 +246,16 @@ type Mode struct {
 }
 
 // Strike describes the mallet and its finite contact footprint.
+//
+// Restitution01 is the rebound of the stick, its speed after the contact over the one
+// before it. The prescribed force then carries the whole momentum change,
+//
+//	I = MalletMassKg * VelocityMPerS * velocity01 * (1 + Restitution01)
+//
+// in Ns. At 0 the stick stops dead, which is what every document before this field
+// meant; a drumstick on a pad leaves with about 0.8 of its speed (Wagner 2006, Figs. A.5
+// and A.7). Without it a mass and a speed that are each right give just over half the
+// measured impulse. ContactHertzian ignores it, because there the rebound is a result.
 type Strike struct {
 	Radius01       float64 `json:"radius01"`
 	AngleRad       float64 `json:"angleRad"`
@@ -253,6 +263,7 @@ type Strike struct {
 	MalletMassKg   float64 `json:"malletMassKg"`
 	VelocityMPerS  float64 `json:"velocityMPerS"`
 	Hardness01     float64 `json:"hardness01"`
+	Restitution01  float64 `json:"restitution01,omitempty"`
 	Contact        Contact `json:"contact"`
 }
 
@@ -260,8 +271,9 @@ type Strike struct {
 type ContactModel string
 
 const (
-	// ContactPrescribed writes a half-sine of the measured contact duration
-	// into the force buffer at trigger time. The head never influences it.
+	// ContactPrescribed writes a pulse of the measured contact duration into the
+	// force buffer at trigger time. The head never influences it. ContactPulse
+	// selects which pulse.
 	ContactPrescribed ContactModel = "prescribed"
 	// ContactHertzian integrates the stick as a free mass against a
 	// Hunt-Crossley contact spring, so the force follows from where the head
@@ -269,20 +281,31 @@ const (
 	ContactHertzian ContactModel = "hertzian"
 )
 
+// ContactPulse selects the force ContactPrescribed writes.
+type ContactPulse string
+
+const (
+	// ContactPulseHalfSine is the shipped half-sine, 8 ms at velocity 0 and 5.5 ms at
+	// velocity 1 whatever the stick speed, the strike radius or the drum.
+	ContactPulseHalfSine ContactPulse = ""
+	// ContactPulseMeasured is the force measured on a drumhead 0.31 of the radius from
+	// the centre: asymmetric, 4.25 ms at 9.5 m/s and 6.7 ms at a twentieth of that, and
+	// shorter toward the rim. See contact_pulse.go.
+	ContactPulseMeasured ContactPulse = "measured"
+)
+
 // Contact parameterizes the stick/head interaction.
+//
+// Pulse shapes the prescribed force; the other fields belong to the Hertzian one.
 //
 // StiffnessNPerMAlpha is the tip's contact stiffness at the reference hardness,
 // in N/m^alpha — the units carry the exponent, which is why it cannot be read as
 // a spring constant. Exponent is Hertz's alpha.
 //
-// Exponent is fixed by measurement rather than assumed. A Hertzian contact time
-// scales as v^(-(alpha-1)/(alpha+1)), and Wagner's Fig. 4.7 crescendo runs
-// 7.5 ms at piano to 5.9 ms at forte; over the three- to fourfold striking
-// velocity that spans, the implied alpha is 1.42 to 1.56. So the canonical
-// spherical-contact 3/2 is not a convenient assumption here, it is what the
-// measured velocity dependence says — which is worth stating plainly, because it
-// means the prescribed model's velocity law is not discarded by this change but
-// reproduced by it.
+// Exponent is Hertz's 3/2 for a round tip, taken from theory. This comment used to call
+// it measured, by inverting the contact-time scaling v^(-(alpha-1)/(alpha+1)) on
+// Wagner's crescendo. That scaling holds for a rigid target, and here the head sets the
+// contact time: it shortens because the head stiffens. See docs/physical-contact.md.
 //
 // HysteresisSPerM is the Hunt-Crossley coefficient: the elastic force is scaled
 // by (1 + h*compression rate), so the loss vanishes with the compression instead
@@ -295,6 +318,7 @@ const (
 // head is allowed to rise back into the stick. Past it the player has lifted.
 type Contact struct {
 	Model               ContactModel `json:"model"`
+	Pulse               ContactPulse `json:"pulse,omitempty"`
 	StiffnessNPerMAlpha float64      `json:"stiffnessNPerMAlpha"`
 	Exponent            float64      `json:"exponent"`
 	HysteresisSPerM     float64      `json:"hysteresisSPerM"`
@@ -502,8 +526,7 @@ func DefaultContact() Contact {
 		// coated head, and the reason to prefer it over any other point on a
 		// plateau the sound cannot distinguish.
 		StiffnessNPerMAlpha: 1e6,
-		// Hertz's 3/2, which here is a measured number rather than an assumed
-		// one: see the note on Contact.
+		// Hertz's 3/2 for a round tip: see the note on Contact.
 		Exponent: 1.5,
 		// Tip loss. It buys little here and that is itself informative: it takes
 		// the rebound from 0.91 of the striking speed to 0.90, because the tip
@@ -612,11 +635,12 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			AngleRad:       0.2,
 			ContactRadiusM: 0.01,
 			MalletMassKg:   0.015,
-			// How fast the stick lands at velocity 1. With the mallet mass it is
-			// 0.150 Ns, inside the 0.114-0.172 Ns measured on seven real strokes;
-			// the 3 m/s this shipped with was 0.045 and could not bend the pitch as
-			// far as a hard hit does. See docs/physical-objective-validation.md,
-			// Result 24.
+			// How fast the stick lands at velocity 1. With the mallet mass and no
+			// rebound it is 0.150 Ns, inside the 0.114-0.172 Ns measured on seven real
+			// strokes; the 3 m/s this shipped with was 0.045 and could not bend the
+			// pitch as far as a hard hit does. Those seven strokes were mezzo-forte. A
+			// forte is about 0.23 Ns, which 13 g reach at this speed with a rebound of
+			// 0.8. See docs/physical-contact.md, "The impulse of a full strike".
 			VelocityMPerS: 10,
 			Hardness01:    0.7,
 			Contact:       DefaultContact(),

@@ -84,6 +84,149 @@ The short version:
   nonlinear mode coupling existed; the coupling raised the _prescribed_ side, for
   a reason worth reading.
 - It is implemented, tested and selectable, and it is **off by default**.
+- The prescribed force has since been measured properly, and the plain half-sine is
+  wrong in width, in shape and in impulse. `ContactPulseMeasured` and
+  `Strike.Restitution01` correct that without the Hertzian solve. Both are off by
+  default too. See the next section.
+
+## The prescribed pulse, measured
+
+Added 2026-12-31. This section is about `ContactPrescribed`, the model that ships.
+
+The figures of Wagner's thesis are vector graphics, so his force curves can be read off
+the PDF point by point. That gives what the text does not: the force of a forte stroke at
+four radii (Fig. 4.6), at three tensions (Fig. 4.9), and through a crescendo (Fig. 4.4).
+The drum is a 14-inch snare batter without snares or lower head, 138 Hz at the lowest
+tension; the stick weighs 53 g.
+
+### Width
+
+| Stroke of the crescendo                | 1 (piano) | 2     | 3     | 4     | 5     | 6     | 7     | 8 (forte) |
+| -------------------------------------- | --------- | ----- | ----- | ----- | ----- | ----- | ----- | --------- |
+| Impulse, centre (Ns)                   | 0.012     | 0.021 | 0.041 | 0.077 | 0.121 | 0.154 | 0.201 | 0.238     |
+| Peak over impulse, centre (1/s)        | 272       | 290   | 321   | 356   | 380   | 401   | 414   | 423       |
+| Contact time at 0.31 R, measured (ms)  | 6.64      | 6.23  | 5.87  | 5.57  | 4.95  | 4.55  | 4.28  | 4.25      |
+| `4.25 · u^−0.15`, u = speed over forte | 6.67      | 6.15  | 5.54  | 5.04  | 4.71  | 4.54  | 4.35  | 4.25      |
+
+One power law fits both rows: the exponent is 0.152 for the contact time and 0.146 for the
+concentration of the force. It is steep between soft strokes and flat between loud ones.
+Dahl 1997 shows the same on a 12-inch tom struck at the centre: 7.9, 6.5, 6.25 and 5.5 ms
+at p, mp, mf and f (her Fig. 9). The law counts in stick speed, 9.5 m/s for the forte,
+and stops at a twentieth of it, where the measurements stop. The forte speed is derived,
+not measured: impulse over a quarter of the stick's mass and a rebound of 0.8 to 0.85.
+
+The impulses belong to the crescendo at the centre and the contact times to one at 0.31 R.
+Pairing them assumes that he played both alike.
+
+### Shape
+
+The half-sine and the raised cosine are symmetric; the measured force is not. It rises in
+1.9 ms and falls in 2.4. `x·(1−x)^1.5` has that asymmetry, and spread over the measured
+contact time it needs no further constant. Rms deviation from the measured force up to
+1.5 kHz, all pulses at the measured contact time:
+
+| Forte stroke at | Contact | `x·(1−x)^1.5` | Half-sine | Raised cosine | Peak over impulse, model / measured |
+| --------------- | ------- | ------------- | --------- | ------------- | ----------------------------------- |
+| 0.31 R          | 4.24 ms | 3.2 dB        | 6.8 dB    | 10.5 dB       | 383 / 391                           |
+| 0.62 R          | 3.98 ms | 4.6 dB        | 5.4 dB    | 9.9 dB        | 409 / 438                           |
+| 0.93 R          | 3.10 ms | 5.0 dB        | 7.1 dB    | 9.2 dB        | 524 / 479                           |
+
+A raised cosine is the worst choice everywhere, because it starts too gently. The gain of
+the asymmetric pulse is mostly that its spectrum has dips of 20 to 25 dB where a half-sine
+has zeros. On the default drum the half-sine's first zero crosses the (1,1) mode at
+velocity 0.69, and the drive of that mode falls 62 dB below the impulse there. The
+measured pulse never drives it less than 17 dB below.
+
+### Radius, and why not tuning
+
+Toward the rim the pulse shortens. The contact time and the force give different amounts,
+0.71 and 0.82 at 0.93 R, and the code takes the middle, 0.75. Between the centre and 0.31 R
+they even differ in sign, 1.08 and 0.92, so nothing changes there.
+
+**The tuning has no effect in the code, although the contact time falls with it.** From 138
+to 188 Hz the contact at the centre shortens from 4.67 to 3.89 ms, about f^−0.6. But the
+peak over impulse of the same three strokes is 428, 427 and 434 per second. What shortens
+is the tail, in which the returning head holds the stick with little force. An independent
+simulation (a membrane with Berger tension, a free 13.5 g mass) gives the same picture:
+352, 351 and 358 per second at 0.31 R, while the contact shortens by the measured 15 %.
+
+**Everything about other drums is extrapolated.** All forces above come from one 14-inch
+head. For an 8-inch drum at 240 Hz nothing is measured. The same simulation puts its
+forte pulse at about 0.7 of the 14-inch one, near 3 ms, and leaves its piano unchanged;
+for a 12-inch drum it gives 0.9. That rests on a tension that rises by three times its
+static value, with one tension for the whole head at every instant, so it is a hint and
+is not in the code. HARD reaches 3.45 ms. At soft strokes the simulation makes the
+contact longer on a slacker head, and no source measures that either.
+
+The other sharp set of strokes is Dahl & Altenmüller 2008, 438 to 522 per second on a
+14-inch rototom at 0.28 R. HARD 1 gives 476.
+
+### The impulse of a full strike
+
+0.150 Ns is not a full strike. It came from the seven strokes of Dahl & Altenmüller 2008,
+0.114 to 0.172 Ns, and Dahl's slides of 2010 call that experiment "single mf strokes".
+Wagner's forte is 0.228 Ns with a peak of 89 N at 0.31 R, and 0.238 Ns with 101 N at the
+centre.
+
+The stick also rebounds, so the head receives `m·v·(1 + e)`. `Strike.Restitution01` is e.
+On a rubber pad Wagner's stick arrives with 6.8 and leaves with 5.3 m/s, 0.78. The
+effective mass is a quarter of the stick, 13 to 15 g for 53 to 60 g, which is what a rod
+struck at its end shows. **13 g, 10 m/s and 0.8 make 0.234 Ns, 90 N and 4.2 ms**, within 5 %
+of the measured stroke, and each number is physical by itself.
+
+This also withdraws the two verdicts further down that 15 g is too heavy. The one from
+2026-12-30 set the speed to reach the measured peak force and then compared impulses. That
+compares pulse shapes, because the Hertzian pulse of this model is twice as blunt as a real
+one. The older one, 4 to 6 g, wanted the velocity law from the tip, and the head makes it.
+
+### What the force costs
+
+A prescribed force does not ask whether the stick can afford it. `MeasureStrike` reports
+the stick's kinetic energy and the most the heads and the air hold:
+
+| Default drum, velocity 1              | Impulse  | Stick  | Head, peak | At the end of contact |
+| ------------------------------------- | -------- | ------ | ---------- | --------------------- |
+| half-sine, as shipped                 | 0.150 Ns | 0.75 J | 0.41 J     | 0.17 J                |
+| measured pulse, 15 g, no rebound      | 0.150 Ns | 0.75 J | 0.76 J     | 0.49 J                |
+| measured pulse, 13 g, 10 m/s, e = 0.8 | 0.234 Ns | 0.65 J | 1.85 J     | 1.19 J                |
+
+The last row is impossible: a stick that leaves with 0.8 of its speed has given 0.23 J. The
+force is not the reason. In the independent simulation the same force gives 0.26 J to
+Wagner's 14-inch head and 0.21 J to a 12-inch one, when the tension may rise freely, and
+0.73 and 1.5 J when its rise stops at 15 % as it does here (`MaximumTensionRatio`). A real
+head stiffens under a forte and pushes back; this one gives way.
+
+**So the measured pulse can be used now, and the measured impulse only together with a head
+that stiffens.** At soft strokes the excess is smaller but does not vanish, 1.6 times the
+stick at velocity 0.1, because this 12-inch head is slacker than the one the force was
+measured on.
+
+### Old against new
+
+Default drum at 48 kHz, attack layer on, same output gain. Levels are the largest bin near
+each mode, or the band's sum, over half a second with a fading window, in dB with an
+arbitrary zero. New is 13 g, 10 m/s, e = 0.8.
+
+| Velocity |     | Contact | Peak force | Impulse   | (0,1) | (1,1) | (2,1) | (0,2) | 0.5–1 kHz | 1–1.5 kHz |
+| -------- | --- | ------- | ---------- | --------- | ----- | ----- | ----- | ----- | --------- | --------- |
+| 0.10     | old | 7.75 ms | 3.0 N      | 0.0150 Ns | 24.0  | 29.9  | 2.2   | 12.7  | 18.1      | 17.8      |
+|          | new | 5.96    | 6.4        | 0.0234    | 35.1  | 31.9  | 27.1  | 27.5  | 26.8      | 21.8      |
+| 0.25     | old | 7.38    | 8.0        | 0.0375    | 32.3  | 39.0  | 11.8  | 21.3  | 26.5      | 25.7      |
+|          | new | 5.19    | 18.3       | 0.0585    | 44.2  | 38.1  | 34.8  | 34.9  | 41.0      | 32.0      |
+| 0.50     | old | 6.75    | 17.5       | 0.0750    | 40.7  | 42.5  | 23.1  | 22.6  | 34.8      | 31.7      |
+|          | new | 4.69    | 40.6       | 0.1170    | 51.3  | 45.3  | 35.0  | 39.2  | 51.0      | 42.6      |
+| 0.75     | old | 6.12    | 28.9       | 0.1125    | 46.7  | 37.1  | 30.1  | 31.3  | 39.0      | 35.3      |
+|          | new | 4.40    | 64.9       | 0.1755    | 55.8  | 53.3  | 40.3  | 42.6  | 56.4      | 45.9      |
+| 1.00     | old | 5.50    | 42.8       | 0.1500    | 51.3  | 29.4  | 35.2  | 33.3  | 44.4      | 38.5      |
+|          | new | 4.21    | 90.4       | 0.2340    | 58.8  | 58.4  | 43.8  | 44.8  | 60.6      | 48.4      |
+
+The (1,1) of the old pulse falls by 13 dB from velocity 0.5 to 1 while everything else
+rises. That is the zero, not a property of a drum. The full strike peaks 7.5 dB higher, so
+an equal peak needs `Pickup.OutputGain` at 0.000542 instead of 0.00128; with the pulse alone
+at 0.150 Ns it is 0.000852.
+
+HARD keeps its factor of two in width, from 6.85 ms at 0 to 3.42 ms at 1. Over that range
+the peak of a full strike moves by 12.6 dB and the band from 500 to 1000 Hz by 11 to 13.
 
 ## What was built
 
@@ -115,12 +258,10 @@ as `Σ StrikeAccelerationPerN_i · ModalMassKg_i · q_i`. Because those are the 
 weight, `F·ẇ` is exactly the power the modes receive, and the contact cannot
 manufacture energy. `TestHertzianContactCannotAddEnergy` is the guard.
 
-**α = 3/2 is measured here, not assumed.** A Hertzian contact time scales as
-`v^(−(α−1)/(α+1))`. Wagner's Fig. 4.7 crescendo runs 7.5 ms at piano to 5.9 ms at
-forte; over the three- to fourfold striking velocity that spans, the implied α is
-1.42–1.56. The canonical spherical value falls out of the measurement. It also
-means the prescribed model's velocity law is not discarded by this change, it is
-reproduced by it — where the tip has any authority, which is the next section.
+**α = 3/2 is Hertz's value for a round tip, not a measurement.** This page used to derive
+it from Wagner's crescendo, 7.5 to 5.9 ms, through the scaling `v^(−(α−1)/(α+1))` over an
+assumed three- to fourfold speed. The force in that crescendo grows 33-fold. The scaling
+also needs a rigid target, and the next section shows that the head is not one.
 
 ## The finding: contact time is set by the head, not by the tip
 
@@ -159,13 +300,15 @@ scaling assumes a rigid target. Realized: 7.57 ms at HARD 0 against 7.39 ms at
 HARD 1, where the prescribed law spans 8.93 to 4.47 ms. The measured factor of
 two is not reachable through tip stiffness in this regime.
 
-> **Corrected 2026-12-30.** Do not rely on the 4–6 g below. The table does not come
-> out of the current model: `MeasureStrike` on `DefaultPhysicalDrum` with the
-> Hertzian contact gives ratios of 0.90, 0.89 and 0.89 for 4, 6 and 15 g between 0.6
-> and 3 m/s. A loud stroke is also not 3 m/s: professionals play forte at 4 to
-> 12 m/s, and Wagner's force grows 33-fold from piano to forte, not three- to
-> fourfold. Against measured impulses about 10 g fits best, and 15 g is too heavy
-> ([objective validation](physical-objective-validation.md), Result 24).
+> **Corrected 2026-12-31.** The next paragraphs are kept as the record of a wrong
+> conclusion. The table does not come out of the current model: `MeasureStrike` on
+> `DefaultPhysicalDrum` with the Hertzian contact gives ratios of 0.90, 0.89 and 0.89 for 4,
+> 6 and 15 g between 0.6 and 3 m/s. And the ratio does not weigh the stick. Contact
+> shortens with speed because the head stiffens, and the model limits that to 15 %. In the
+> independent simulation a 13.5 g mass goes from 6.94 ms at 0.5 m/s to 5.27 ms at 9.5 m/s
+> when the tension is free, a ratio of 0.76 against Wagner's 0.64, and to 6.56 without
+> stiffening. The effective mass of a 53 to 60 g stick is 13 to 15 g; see "The impulse of a
+> full strike".
 
 **The mallet mass stops being free.** Under the prescribed model, mass sets only
 the impulse — that is, the loudness — so 15 g was never answerable to anything.
@@ -269,10 +412,10 @@ That frequency is a correction rather than a re-normalisation. This document rea
 _position_ of a notch does not — the 150–1000 Hz sweep reports 808 Hz both before
 and after the re-point. 465 Hz was simply stale.
 
-Removing the comb needs structure _inside_ the contact interval — which is
-precisely the separation-and-re-contact Wagner measured, and precisely what this
-model does not produce. Getting it will need whatever is missing from the head's
-response to a strike, not a better tip.
+Wagner's separation and re-contact is not what is missing here. He reports it only for
+loud strokes at the centre of a slack head; at 0.31 R, where this model strikes, his forte
+force is a single lobe. A real single lobe has dips of 20 to 25 dB, and
+[the measured pulse](#the-prescribed-pulse-measured) has them too.
 
 ## What it does buy
 
@@ -431,7 +574,15 @@ for the drum as shipped — K = 1e6 N/m^1.5 predicts 7.3 ms against the 15 g mal
 — so flipping the model without touching anything else gives the best available
 single-change result rather than a broken one.
 
-### Whether the pass is worth starting — open
+### Whether the pass is worth starting — not yet
+
+Answered 2026-12-31: not before the tension limit is gone from the contact calculation.
+Built as Wagner's drum with a 13.5 g stick, the Hertzian path is 1 to 15 % longer than
+his contact times at 0.5 m/s and 15 to 57 % longer at 9.5 m/s, over his four radii, and
+its force is half as concentrated as the measured one. The cause is the head that
+stiffens by at most 15 %, so no stiffness, mass or hysteresis of the tip repairs it. Its
+merits stand: position, tuning and rebound come out by themselves, and it cannot give
+the head more energy than the stick has. The older reasoning follows.
 
 It was answered once, by fitting both contact models head-to-head against
 `reference/tom.wav`. Those totals are **deleted**: that recording is gone
@@ -476,15 +627,20 @@ need.
 ## Sources
 
 - **Dahl, S. (1997).** _Spectral changes in the tom-tom related to striking
-  force._ STL-QPSR 38(1). Contact-time endpoints for a 12-inch tom.
+  force._ TMH-QPSR 38(1), 59–65. Fig. 9: contact times at four dynamic levels, one 12-inch
+  Ludwig tom, centre only. She recorded five toms at two positions, but measured contact on
+  this one alone, so there is no tom data on contact against radius or size.
+- **Dahl, S. & Altenmüller, E. (2008).** Acoustics'08 Paris, 1489–1494. Table 1: duration,
+  peak force and impulse of seven strokes on a 14-inch rototom, 5 cm from the centre. Dahl's
+  slides of 2010-02-11 (KTH, "Sound is Motion") give their level as mf.
 - **Wagner, A. (2006).** _Analysis of drumbeats — interaction between drummer,
   drumstick and instrument._ MSc, KTH. §4.1.1 and §4.2.1 for the separation at
   ~3.5 ms and the re-contacts at 3.75 and 5.6 ms; Fig. 4.7 for the crescendo
-  contact times with and without re-contacts counted.
+  contact times with and without re-contacts counted, at four radii; Figs. 4.4, 4.6 and 4.9
+  for the force curves; Fig. 4.10 for contact time against tension.
 - **Avanzini, F. & Rocchesso, D. (2001).** _Modeling collision sounds:
   non-linear contact force._ DAFx-01. The Hunt–Crossley form and the
-  `τ ∝ (m/K)^(1/(α+1))`, `τ ∝ v^(−(α−1)/(α+1))` scalings used to calibrate and to
-  read α off Wagner's crescendo.
+  `τ ∝ (m/K)^(1/(α+1))`, `τ ∝ v^(−(α−1)/(α+1))` scalings for a rigid target.
 - **Hunt, K. H. & Crossley, F. R. E. (1975).** _Coefficient of restitution
   interpreted as damping in vibroimpact._ J. Appl. Mech. 42(2). The hysteresis
   term, and the validity limit that bounds `HysteresisSPerM`.

@@ -2,36 +2,18 @@ package physical
 
 import "math"
 
-// The stick contact endpoints.
+// The contact time of the shipped half-sine, ContactPulseHalfSine: Dahl 1997 for a
+// 12-inch tom, 7.9 ms at piano and 5.5 at forte, here interpolated linearly in velocity.
 //
-// These are *contact times* — the interval over which stick and head touch —
-// and they are well measured: Dahl 1997 for a 12-inch tom, corroborated by
-// Wagner (KTH 2006) Fig. 4.7, whose centre-strike crescendo runs 7.5 ms at
-// piano to 5.9 ms at forte.
+// Two things are wrong with it at the shipped strike point. Dahl struck the centre, and
+// at 0.31 of the radius Wagner (KTH 2006, Fig. 4.7) measures 6.6 to 4.25 ms. And a
+// contact time is not the width of a half-sine: the force is more concentrated, 391 per
+// second of peak over impulse at forte (Fig. 4.6) against this pulse's 286. The
+// half-sine's zero at 1.5/tau is the audible result. It crosses the (1,1) mode of the
+// default drum at velocity 0.69.
 //
-// ContactPrescribed spends them as the width of a single smooth half-sine, and
-// that is wrong, because a contact time is not a force-pulse width. Wagner
-// measured both and found the stick "would already leave the drumhead after
-// approximately 3.5 ms", staying in contact only because the wave it launched
-// returns off the rim and touches it again, as two weaker impacts at 3.75 ms
-// and 5.6 ms (§4.1.1, §4.2.1). His Fig. 4.7 plots that same forte stroke at
-// 5.9 ms with the re-contacts counted and 4.6 ms without. So the real
-// excitation is three short impacts inside a ~6 ms window, and the prescribed
-// pulse replaces them with one smooth lobe spanning the whole of it — which is
-// the measured cause of the missing 500-1000 Hz band in
-// docs/physical-excitation-gap.md.
-//
-// Correcting the width alone does not help and was measured not to: it raises
-// the 60-1000 Hz peak of the default drum by 14 dB, because a half-sine of
-// width tau nulls at 1.5/tau and shortening the pulse drags that zero from
-// 273 Hz to 429 Hz, straight through the low mode cluster. Since tau varies with
-// both velocity and hardness it does that differently at every dynamic, so it is
-// not a level error that a gain could absorb. Width and shape have to be fixed
-// together, which is what ContactHertzian does — there the duration is not spent
-// at all, it is predicted.
-//
-// The constants remain here because ContactHertzian is calibrated against them
-// and because ContactPrescribed is still the default.
+// ContactPulseMeasured corrects the width and the shape together; see contact_pulse.go
+// and docs/physical-contact.md. These values stay because they are the shipped sound.
 const (
 	quietStickContactSeconds = 0.008
 	loudStickContactSeconds  = 0.0055
@@ -128,7 +110,8 @@ type contact struct {
 	sampleRateHz float64
 	massKg       float64
 	maxVelocity  float64
-	hardness01   float64
+	restitution  float64
+	pulse        contactPulse
 	exponent     float64
 	hysteresis   float64
 	windowLength int
@@ -171,17 +154,15 @@ func newContact(config PhysicalDrum) contact {
 		sampleRateHz: config.SampleRateHz,
 		massKg:       strike.MalletMassKg,
 		maxVelocity:  strike.VelocityMPerS,
-		hardness01:   strike.Hardness01,
+		restitution:  strike.Restitution01,
+		pulse:        newContactPulse(config),
 		exponent:     strike.Contact.Exponent,
 		hysteresis:   strike.Contact.HysteresisSPerM,
 	}
 
 	if built.model != ContactHertzian {
 		built.model = ContactPrescribed
-		built.pending = make(
-			[]float64,
-			contactSampleCount(config.SampleRateHz, strike.Hardness01, 0),
-		)
+		built.pending = make([]float64, built.pulse.sampleCount(0))
 		built.windowLength = len(built.pending)
 
 		return built
@@ -259,14 +240,11 @@ func (c *contact) trigger(velocity01, strikePointM float64) {
 }
 
 func (c *contact) triggerPrescribed(velocity01 float64) {
-	impulseKgMPerS := c.massKg * c.maxVelocity * velocity01
-	sampleCount := contactSampleCount(
-		c.sampleRateHz,
-		c.hardness01,
-		velocity01,
-	)
+	// The stick arrives with m*v and leaves with -e*m*v, so the head takes both.
+	impulseKgMPerS := c.massKg * c.maxVelocity * velocity01 * (1 + c.restitution)
+	sampleCount := c.pulse.sampleCount(velocity01)
 
-	addContactPulse(
+	c.pulse.add(
 		c.pending,
 		c.pendingIndex,
 		sampleCount,
@@ -460,8 +438,8 @@ func contactForceN(
 		return 0
 	}
 
-	// x*sqrt(x) rather than Pow for the canonical 3/2, which is the default and
-	// the measured value: the substep loop evaluates this tens of thousands of
+	// x*sqrt(x) rather than Pow for the canonical 3/2, which is the
+	// default: the substep loop evaluates this tens of thousands of
 	// times per strike and Pow is an order of magnitude dearer than Sqrt.
 	//
 	// Written as an either/or rather than as a Sqrt with a Pow override, which is
@@ -562,10 +540,8 @@ func hertzQuarterIntegral(exponent float64) float64 {
 		(power * math.Gamma(1/power+0.5))
 }
 
-// contactSampleCount resolves the prescribed model's contact interval in
-// samples, which addContactPulse then uses as the force pulse's width. Those are
-// two different quantities; see the constants above for why that matters and why
-// ContactHertzian rather than a different number here is the fix.
+// contactSampleCount resolves the half-sine's contact interval in samples, which
+// addContactPulse then uses as the force pulse's width; see the constants above.
 func contactSampleCount(sampleRate, hardness01, velocity01 float64) int {
 	stickDuration := quietStickContactSeconds +
 		(loudStickContactSeconds-quietStickContactSeconds)*velocity01
