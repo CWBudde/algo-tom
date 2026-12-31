@@ -21,8 +21,8 @@ existing voice tables. The physical bank has stable, append-only indices:
 | Control | Model field or mapping                              | Range                       |
 | ------- | --------------------------------------------------- | --------------------------- |
 | SIZE    | shared batter/resonant diameter                     | 0.16–0.50 m                 |
-| B.TUNE  | `Batter.TensionNPerM`, via `RetuneTension`          | 300–3500 N/m                |
-| R.TUNE  | `Resonant.TensionNPerM`, via `RetuneTension`        | 300–3500 N/m                |
+| B.TUNE  | `Batter.TensionNPerM`                               | 470–5470 N/m                |
+| R.TUNE  | `Resonant.TensionNPerM`                             | 470–5470 N/m                |
 | DAMP    | overall head loss scale                             | 0.25–4×                     |
 | HIT.R   | `Strike.Radius01`                                   | 0–0.95                      |
 | HIT.A   | `Strike.AngleRad`                                   | −180–180°                   |
@@ -36,14 +36,17 @@ existing voice tables. The physical bank has stable, append-only indices:
 | ASYM    | full cosine/sine pair-frequency separation          | 0–2 %                       |
 | AXIS    | non-uniform-tension principal axis                  | −90–90°                     |
 | D.TILT  | frequency-dependent loss terms, relative to DAMP    | 0–3×                        |
-| ATK.L   | `Attack.LevelRelative`                              | 0–0.15                      |
+| ATK.L   | `Attack.LevelRelative`                              | 0–0.04                      |
 | ATK.T   | `Attack.CentreHz`                                   | 500 Hz–8 kHz                |
 
-B.TUNE and R.TUNE go through `RetuneTension` rather than writing the tension
-field directly. The loss coefficients in the configuration are quoted at its
-tension, so a bare assignment leaves ζ — and with it the whole decay calibration
-— drifting with the tuning knob, which it used to do by a factor of three across
-the range. See [`physical-calibration.md`](physical-calibration.md#tuning-and-constant-q).
+The ranges above and the next two paragraphs are those of 2026-12-31. B.TUNE and
+R.TUNE set the tension and nothing else. The film loses the same at a given
+wavenumber whatever its tension, and the radiation, which does grow with it, is
+computed from the tension itself.
+
+DAMP is the heads' own loss and leaves the air alone. The strip's DEC is not in
+this bank. It promises 0.5–1.5 times the drum's ring, so it divides every loss:
+the heads', the radiation and the cavity's.
 
 AIR spans zero coupling up to the calibrated air spring, not up to the rigid
 enclosure: `Cavity.StiffnessScale` is fitted in the configuration and is not

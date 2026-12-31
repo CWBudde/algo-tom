@@ -13,7 +13,7 @@ import (
 // two models without one reinterpreting or overwriting the other's settings.
 //
 // Damping takes two controls because it needs two degrees of freedom. DAMP
-// scales every loss rate at once, and D.TILT redistributes them across
+// scales every loss of the heads at once, and D.TILT redistributes them across
 // frequency: at 0 the decay law is flat (every mode rings for the same time,
 // which is what the model used to do), at 1 it is the calibrated constant-Q
 // law, and above that the high modes die progressively sooner. One knob could
@@ -178,12 +178,17 @@ func Config(values01 []float64, decayAmount, sampleRateHz float64) (physical.Phy
 	config.Batter.TensionNPerM = value(ParamBatterTension)
 	config.Resonant.TensionNPerM = value(ParamResonantTension)
 
-	// DAMP scales every loss rate together; the strip DEC knob then trims them
-	// all by its documented reciprocal 0.5×–1.5× time scale. D.TILT is applied
-	// on top and only to the frequency-dependent terms, so it changes the shape
-	// of the decay across the mode series rather than its overall level.
-	lossScale := value(ParamDamping) /
-		(DecayScaleMin + clamp01(decayAmount))
+	// DAMP scales every loss of the heads together, as a pad on them would. What
+	// they lose to the air follows from the geometry and is not DAMP's. The strip
+	// DEC knob promises a time, 0.5×–1.5× of the drum's own, so it has to divide
+	// every loss there is: the heads', the radiation and the cavity's. D.TILT is
+	// applied on top and only to the frequency-dependent terms, so it changes the
+	// shape of the decay across the mode series rather than its overall level.
+	decayScale := DecayScaleMin + clamp01(decayAmount)
+	config.AirLoad.RadiationScale /= decayScale
+	config.Cavity.LossPerSecond /= decayScale
+
+	lossScale := value(ParamDamping) / decayScale
 	tilt := value(ParamDampingTilt)
 	scaleHeadLosses(&config.Batter, lossScale, tilt)
 	scaleHeadLosses(&config.Resonant, lossScale, tilt)
