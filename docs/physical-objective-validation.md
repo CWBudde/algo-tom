@@ -2263,16 +2263,20 @@ is N10's own, set in August: a median of at least 1 cent.
 
 | Window after the onset | All modes together | One mode on its own, median | Largest |
 | ---------------------- | -----------------: | --------------------------: | ------: |
-| 0.1–0.5 s              |             2.13 ¢ |                  **0.20 ¢** |    0.59 |
-| 0.1–0.3 s              |             2.01 ¢ |                      0.19 ¢ |    0.79 |
-| 0.3–0.6 s              |             2.25 ¢ |                      0.30 ¢ |    1.32 |
+| 0.1–0.5 s              |             2.19 ¢ |                  **0.27 ¢** |    3.68 |
+| 0.1–0.3 s              |             2.06 ¢ |                      0.27 ¢ |    7.85 |
+| 0.3–0.6 s              |             2.33 ¢ |                      0.37 ¢ |    1.39 |
 
-Standard deviations over the thirty hits, seven modes from 115 to 724 Hz. With
+Standard deviations over the thirty hits, fourteen modes from 115 to 761 Hz. The
+largest value is not one mode: at 761 and 768 Hz stand two partials of equal level,
+closer than the reader separates. Without them the largest is 0.65 in the first
+window. The first version of the tool lost half of the modes to fixed 4 Hz bins and
+read a median of 0.20. With
 synthetic takes at the same noise that only drift together, the tool reads less than
 0.03 ¢ of a mode's own.
 
-- **The drum itself does not jitter by an amount N10 would model**: a fifth of the
-  threshold, and that still includes the estimator's error.
+- **The drum itself does not jitter by an amount N10 would model**: about a quarter of
+  the threshold, and that still includes the estimator's error.
 - The modes drift together by about 2 ¢, ten times as much. Tuning, temperature or
   strength would all do that, and the recording cannot tell them apart.
 - **It does not close N10.** One strength, one microphone, a felt mallet, and a

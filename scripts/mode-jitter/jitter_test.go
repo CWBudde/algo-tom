@@ -97,3 +97,50 @@ func TestSpreadRefusesATakeThatIsTooShort(t *testing.T) {
 		t.Error("a take of 23 ms was read")
 	}
 }
+
+// TestModesInCommonIgnoresWhereAFrequencyFalls puts a mode on either side of a
+// multiple of the grouping width, where rounding would split it in two.
+func TestModesInCommonIgnoresWhereAFrequencyFalls(t *testing.T) {
+	t.Parallel()
+
+	takes := make([][]float64, 30)
+	for take := range takes {
+		drift := 0.1
+		if take%2 == 0 {
+			drift = -0.1
+		}
+
+		takes[take] = []float64{114 + drift, 191.7, 210.8 + drift}
+		if take < 5 {
+			takes[take] = append(takes[take], 400) // in too few takes
+		}
+	}
+
+	got := modesInCommon(takes)
+
+	want := []float64{114, 191.7, 210.8}
+	if len(got) != len(want) {
+		t.Fatalf("modes = %.1f, want %.1f", got, want)
+	}
+
+	for mode := range want {
+		if math.Abs(got[mode]-want[mode]) > 0.01 {
+			t.Errorf("mode %d = %.2f Hz, want %.2f", mode, got[mode], want[mode])
+		}
+	}
+}
+
+// TestModesInCommonCountsATakeOnce keeps two close partials of the same takes from
+// passing for one that is in all of them.
+func TestModesInCommonCountsATakeOnce(t *testing.T) {
+	t.Parallel()
+
+	takes := make([][]float64, 30)
+	for take := range 16 {
+		takes[take] = []float64{300, 301}
+	}
+
+	if got := modesInCommon(takes); len(got) != 0 {
+		t.Errorf("modes = %.1f, want none: only 16 takes of 30 have it", got)
+	}
+}

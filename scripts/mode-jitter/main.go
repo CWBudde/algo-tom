@@ -6,6 +6,7 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"math"
@@ -19,8 +20,8 @@ const (
 	smoothingSeconds = 0.025
 	onsetFraction    = 0.1
 	readingSeconds   = 0.005
-	kernelStep       = 2 // samples; the modes are far below a quarter of the rate
-	groupingHz       = 4
+	kernelStep       = 2   // samples; the modes are far below a quarter of the rate
+	groupingHz       = 4   // a wider gap than this starts the next mode
 	leastShare       = 0.8 // of the takes a mode must be found in
 )
 
@@ -46,7 +47,7 @@ func run(paths []string) error {
 		rateHz float64
 	)
 
-	found := map[int][]float64{}
+	var found [][]float64
 
 	for _, path := range paths {
 		take, err := match.LoadReference(path, match.ChannelMono)
@@ -66,21 +67,15 @@ func run(paths []string) error {
 			return fmt.Errorf("%s: %w", path, err)
 		}
 
+		var frequencies []float64
 		for _, partial := range features.Partials {
-			group := int(math.Round(partial.FrequencyHz / groupingHz))
-			found[group] = append(found[group], partial.FrequencyHz)
+			frequencies = append(frequencies, partial.FrequencyHz)
 		}
+
+		found = append(found, frequencies)
 	}
 
-	var modes []float64
-
-	for _, frequencies := range found {
-		if float64(len(frequencies)) >= leastShare*float64(len(paths)) {
-			modes = append(modes, mean(frequencies))
-		}
-	}
-
-	slices.Sort(modes)
+	modes := modesInCommon(found)
 
 	for _, span := range windows {
 		got, err := spreadOf(takes, rateHz, modes, span)
@@ -99,6 +94,53 @@ func run(paths []string) error {
 	}
 
 	return nil
+}
+
+// modesInCommon groups the partials of all takes by the gaps between them and
+// returns the mean frequency of each group that enough of the takes have. Fixed
+// bins would split a mode that varies across one of their edges, and so drop it.
+func modesInCommon(found [][]float64) []float64 {
+	type sighting struct {
+		hz   float64
+		take int
+	}
+
+	var sightings []sighting
+
+	for take, frequencies := range found {
+		for _, frequency := range frequencies {
+			sightings = append(sightings, sighting{frequency, take})
+		}
+	}
+
+	slices.SortFunc(sightings, func(a, b sighting) int { return cmp.Compare(a.hz, b.hz) })
+
+	var modes []float64
+
+	for first := 0; first < len(sightings); {
+		next := first + 1
+		for next < len(sightings) && sightings[next].hz-sightings[next-1].hz <= groupingHz {
+			next++
+		}
+
+		inTakes := map[int]bool{}
+
+		var frequencies []float64
+
+		for _, seen := range sightings[first:next] {
+			inTakes[seen.take] = true
+
+			frequencies = append(frequencies, seen.hz)
+		}
+
+		if float64(len(inTakes)) >= leastShare*float64(len(found)) {
+			modes = append(modes, mean(frequencies))
+		}
+
+		first = next
+	}
+
+	return modes
 }
 
 // spread is a set of standard deviations in cents: of the shift the modes share, of

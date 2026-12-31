@@ -1307,8 +1307,8 @@ measurement to re-scope it.
       passes those gates; if it fails them, N10 closes with no model change.
 
       **First evidence 2026-12-31, against it (objective-validation Result 25).**
-      Thirty machine hits on a 12" tom: each mode varies by a median of 0.20 cents
-      on its own, against the 1 cent asked for, and all of them together by 2.1.
+      Thirty machine hits on a 12" tom: each mode varies by a median of 0.27 cents
+      on its own, against the 1 cent asked for, and all of them together by 2.2.
       One strength and one microphone, so the gates above are not met either way.
       Recommended: do not build it. If repeated hits should differ, vary the
       strike's strength and place.
