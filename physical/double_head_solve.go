@@ -683,6 +683,13 @@ func (d *DoubleHead) solveMidpoint(
 // with positive weights 1/(M_i D_i) — so every pivot is positive and elimination
 // without pivoting is safe. At k = 1 it is literally the old single division,
 // which is what keeps a one-mode cavity bit-exact.
+//
+// With an air load on the shared flows, p_c = P_c + g_c U_c - h_c takes the place
+// of P_c. That replaces K_c by K_c + A_c g_c on the row, A_c being its diagonal
+// term, and subtracts A_c h_c from the drive. g_c is at least 2X_c/dt, which is
+// negative, and M_i D_i is at least 2M_i/dt, so every leading block of
+// I + diag(g)G stays positive definite as long as the kinetic energy does, which
+// flowLoad.limitMass ensures. The pivots are positive for that reason.
 func (d *DoubleHead) solveCavityMidpoint(timeStep, inverseTimeStep float64) {
 	cavityCount := len(d.cavityModes)
 	lossPerSecond := d.config.Cavity.LossPerSecond
@@ -702,6 +709,18 @@ func (d *DoubleHead) solveCavityMidpoint(timeStep, inverseTimeStep float64) {
 		row := index * cavityCount
 
 		stiffness := mode.StiffnessPaPerM3
+		history := 0.0
+
+		// The load on the shared flow is in series with the mode's spring, so it
+		// adds to the row's gain and leaves the size of the solve alone. The
+		// unknown is then the whole pressure on the heads.
+		if d.flowLoad.enabled {
+			diagonal := 2*inverseTimeStep + lossPerSecond +
+				0.5*mode.AngularFrequency*mode.AngularFrequency*timeStep
+			stiffness += diagonal * d.flowLoad.midpointGain(index)
+			history = diagonal * d.flowLoad.midpointHistory(index)
+		}
+
 		for column := range cavityCount {
 			matrix[row+column] *= stiffness
 		}
@@ -711,6 +730,7 @@ func (d *DoubleHead) solveCavityMidpoint(timeStep, inverseTimeStep float64) {
 		drive[index] = 2*d.cavityPressurePa[index]*inverseTimeStep +
 			mode.AngularFrequency*d.cavityFlowPa[index] +
 			stiffness*drive[index]
+		drive[index] -= history
 	}
 
 	for pivotIndex := range cavityCount {

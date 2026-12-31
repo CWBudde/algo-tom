@@ -141,6 +141,7 @@ type PhysicalDrum struct {
 	Resonant          Head         `json:"resonant"`
 	Strike            Strike       `json:"strike"`
 	Cavity            Cavity       `json:"cavity"`
+	AirLoad           AirLoad      `json:"airLoad,omitzero"`
 	Nonlinearity      Nonlinearity `json:"nonlinearity"`
 	Attack            Attack       `json:"attack"`
 	Pickup            Pickup       `json:"pickup"`
@@ -237,12 +238,14 @@ type Mode struct {
 	DecayCorrectionPerSecond float64     `json:"decayCorrectionPerSecond"`
 	DecayRatePerSecond       float64     `json:"decayRatePerSecond"`
 	ModalMassKg              float64     `json:"modalMassKg"`
-	StrikeAccelerationPerN   float64     `json:"strikeAccelerationPerN"`
-	PickupShape              float64     `json:"pickupShape"`
-	RadiationWeight          float64     `json:"radiationWeight"`
-	RadiatingMomentM2        float64     `json:"radiatingMomentM2"`
-	RadiationDirectivity     float64     `json:"radiationDirectivity"`
-	SweptAreaM2              float64     `json:"sweptAreaM2"`
+	// AddedMassRatio is the air's share of ModalMassKg over the head's own.
+	AddedMassRatio         float64 `json:"addedMassRatio,omitempty"`
+	StrikeAccelerationPerN float64 `json:"strikeAccelerationPerN"`
+	PickupShape            float64 `json:"pickupShape"`
+	RadiationWeight        float64 `json:"radiationWeight"`
+	RadiatingMomentM2      float64 `json:"radiatingMomentM2"`
+	RadiationDirectivity   float64 `json:"radiationDirectivity"`
+	SweptAreaM2            float64 `json:"sweptAreaM2"`
 }
 
 // Strike describes the mallet and its finite contact footprint.
@@ -327,16 +330,13 @@ type Contact struct {
 
 // Cavity describes the lumped enclosed-air spring and its pressure loss.
 //
-// StiffnessScale multiplies the rigid-enclosure bulk stiffness rho*c^2/V. A real
-// shell is not rigid and its heads are not pistons, so the rigid formula badly
-// over-predicts how much the air stiffens the axisymmetric modes; the scale is
-// the one place that discrepancy is absorbed. The vent is a third candidate and a
-// small one: a port is a Helmholtz high-pass, and a 10 mm vent in this shell
-// tunes at 32 Hz and diverts under 5 % of the flow at the 150 Hz fundamental,
-// where the fitted scale is a factor of twelve. See docs/physical-cavity.md. It is a
-// fraction rather than a free gain because the rigid, sealed, piston-driven
-// enclosure is the stiffest case there is — 1 is the physical ceiling, not a
-// neutral setting. It multiplies every cavity mode's stiffness alike, so the
+// StiffnessScale multiplies the rigid-enclosure bulk stiffness rho*c^2/V. The
+// default 0.083 was fitted, on a model without the mass of the air, to a pair of
+// snare frequencies that are not the two branches they were taken for. Published
+// drums reject it: with AirLoad.MassScale at 1 they ask for 1 or slightly more. See
+// docs/physical-cavity.md. It is a fraction rather than a free gain because the
+// rigid, sealed enclosure is the stiffest case there is — 1 is the physical
+// ceiling, not a neutral setting. It multiplies every cavity mode's stiffness alike, so the
 // ceiling keeps its meaning once the air carries more than one state.
 //
 // ModeCount is how many enclosed-air pressure states the cavity carries, chosen
@@ -354,6 +354,25 @@ type Cavity struct {
 	SoundSpeedMPerS   float64 `json:"soundSpeedMPerS"`
 	LossPerSecond     float64 `json:"lossPerSecond"`
 	ModeCount         int     `json:"modeCount"`
+}
+
+// AirLoad switches on the air that moves with the heads and the sound power they
+// give off. Both are computed from the geometry and the air constants of Cavity;
+// the fields are dimensionless scales on the computed values, 0 for none and 1
+// for the calculation as it stands. They leave room for what the calculation
+// omits: the hoops, an open edge, a room.
+//
+// MassScale multiplies the added mass of every head mode, outside and inside the
+// drum. RadiationScale multiplies the radiation resistance, which includes the one
+// on the net volume flow of the two heads together. A configuration that sets it
+// should set Head.RadiationLossPerSecond to 0 and drop a (0,1) decay correction,
+// which stand for the same loss.
+//
+// With Cavity.Enabled false or Coupling01 at 0 a head is taken to stand on an open
+// shell, and so is SingleHead's. See docs/physical-cavity.md.
+type AirLoad struct {
+	MassScale      float64 `json:"massScale"`
+	RadiationScale float64 `json:"radiationScale"`
 }
 
 // Nonlinearity controls the Berger-style tension increase shared by every

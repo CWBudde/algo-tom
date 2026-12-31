@@ -32,6 +32,7 @@ type DoubleHeadOutput struct {
 	NonlinearSolveIterations     int
 	HeadMechanicalEnergyJ        float64
 	CavityMechanicalEnergyJ      float64
+	AirFlowEnergyJ               float64
 	TotalMechanicalEnergyJ       float64
 }
 
@@ -149,6 +150,7 @@ type DoubleHead struct {
 	couplingCavity             []int32
 	couplingAreaM2             []float64
 	couplingGain               []float64
+	flowLoad                   flowLoad
 	cavityVolumeM3             float64
 	cavityBulkStiffnessPaPerM3 float64
 	batterNonlinear            nonlinearHead
@@ -304,7 +306,9 @@ func NewDoubleHead(config PhysicalDrum) (*DoubleHead, error) {
 			surfaceDensity = config.Resonant.SurfaceDensityKgPerM2
 		}
 
-		model.strainWeight[index] = mode.ModalMassKg /
+		// The strain is the head's own geometry, so the air's share of the modal
+		// mass is taken back out.
+		model.strainWeight[index] = mode.ModalMassKg / (1 + mode.AddedMassRatio) /
 			surfaceDensity * mode.WavenumberPerM * mode.WavenumberPerM
 	}
 
@@ -365,7 +369,10 @@ func (d *DoubleHead) syncModeArrays() {
 	for index := range d.modes {
 		mode := &d.modes[index]
 
-		d.modeWavenumberPerM[index] = mode.WavenumberPerM
+		// The kernels use this only for the tension's acceleration T k²/sigma, and
+		// the air that moves along makes sigma larger by the same ratio.
+		d.modeWavenumberPerM[index] = mode.WavenumberPerM /
+			math.Sqrt(1+mode.AddedMassRatio)
 		// The same product solveMidpoint used to form per mode per iteration.
 		d.modeOmegaSquared[index] = mode.AngularFrequency * mode.AngularFrequency
 		d.modeStrikeAccelPerN[index] = mode.StrikeAccelerationPerN
@@ -534,6 +541,47 @@ func (d *DoubleHead) installCavity(
 	}
 
 	d.couplingGain = make([]float64, len(d.couplingAreaM2))
+	d.installFlowLoad(config)
+}
+
+// installFlowLoad builds the air load on the flows both heads drive together.
+func (d *DoubleHead) installFlowLoad(config PhysicalDrum) {
+	cavityCount := len(d.cavityModes)
+	mobility := make([]float64, cavityCount*cavityCount)
+
+	for index, run := range d.couplingRange {
+		areas := d.couplingAreaM2[run.first : run.first+run.count]
+		cavities := d.couplingCavity[run.first : run.first+run.count]
+
+		for row, area := range areas {
+			for column, other := range areas {
+				mobility[int(cavities[row])*cavityCount+int(cavities[column])] +=
+					area * other / d.modes[index].ModalMassKg
+			}
+		}
+	}
+
+	d.flowLoad = newFlowLoad(config, d.cavityModes, mobility)
+}
+
+// cavityFlows writes the flow the given head velocities drive into each retained
+// cavity mode.
+func (d *DoubleHead) cavityFlows(velocity, flows []float64) {
+	clear(flows)
+
+	areas := d.couplingAreaM2
+	cavities := d.couplingCavity[:len(areas)]
+
+	for index, run := range d.couplingRange {
+		if run.count == 0 {
+			continue
+		}
+
+		speed := velocity[index]
+		for slot := run.first; slot < run.first+run.count; slot++ {
+			flows[cavities[slot]] += areas[slot] * speed
+		}
+	}
 }
 
 // CavityModeCount reports the retained enclosed-air pressure states.
@@ -657,6 +705,7 @@ func (d *DoubleHead) Reset() {
 	clear(d.cavityPressurePa)
 	clear(d.cavityFlowPa)
 	clear(d.cavityMidpointPa)
+	d.flowLoad.reset()
 	d.batterNonlinear.strainMeasureM2 = 0
 	d.resonantNonlinear.strainMeasureM2 = 0
 	d.nonlinearSolveIterations = 0
@@ -861,6 +910,10 @@ func (d *DoubleHead) couplingUsable() bool {
 func (d *DoubleHead) tickCoupled(forceN float64) DoubleHeadOutput {
 	timeStep := 1 / d.config.SampleRateHz
 
+	if d.flowLoad.enabled {
+		d.cavityFlows(d.velocity, d.flowLoad.flowM3PerS)
+	}
+
 	batterStrain, resonantStrain, diverged := d.solveNonlinearStep(
 		forceN,
 		d.couplingUsable(),
@@ -936,6 +989,24 @@ func (d *DoubleHead) tickCoupled(forceN float64) DoubleHeadOutput {
 		// Index-only: CavityMode is 64 bytes and the value form would copy one
 		// per iteration to read a single field.
 		cavityModes := d.cavityModes
+
+		// The pressures the solve returns are what acts on the heads, the load on
+		// the shared flows included. The enclosed air's own share follows from the
+		// flow through its spring.
+		if d.flowLoad.enabled {
+			d.cavityFlows(d.velocity, d.flowLoad.nextFlowM3PerS)
+			d.flowLoad.commit(timeStep)
+
+			for index, flow := range d.flowLoad.nextFlowM3PerS[:cavityCount] {
+				mode := &cavityModes[index]
+				cavityMidpointPa[index] = (2*sampleRate*cavityPressurePa[index] +
+					mode.AngularFrequency*cavityFlowPa[index] +
+					mode.StiffnessPaPerM3*flow) /
+					(2*sampleRate + d.config.Cavity.LossPerSecond +
+						0.5*mode.AngularFrequency*mode.AngularFrequency*timeStep)
+			}
+		}
+
 		for index := range cavityModes {
 			midpoint := cavityMidpointPa[index]
 			cavityPressurePa[index] = 2*midpoint - cavityPressurePa[index]
@@ -1102,6 +1173,11 @@ func (d *DoubleHead) observe(channelTrialCurrent bool) DoubleHeadOutput {
 
 	output.TotalMechanicalEnergyJ = output.HeadMechanicalEnergyJ +
 		output.CavityMechanicalEnergyJ
+	if d.flowLoad.enabled {
+		output.AirFlowEnergyJ = d.flowLoad.energy()
+		output.TotalMechanicalEnergyJ += output.AirFlowEnergyJ
+	}
+
 	output.CavityPressurePa = d.cavityPressurePa[0]
 	output.BatterRawRadiated = d.batterRadiatedM3PerS2
 	output.ResonantRawRadiated = d.resonantRadiatedM3PerS2

@@ -90,7 +90,13 @@ type SingleHead struct {
 // NewSingleHead precomputes the circular modes, exact damped state-transition
 // matrices, strike projection, pickup weights, and maximum contact storage.
 func NewSingleHead(config PhysicalDrum) (*SingleHead, error) {
-	modes, err := GenerateModes(config)
+	// One head and no cavity: the air on its far side leaves through an open shell.
+	bankConfig := config
+	if config.AirLoad.active() {
+		bankConfig.Cavity.Enabled = false
+	}
+
+	modes, err := GenerateModes(bankConfig)
 	if err != nil {
 		return nil, err
 	}

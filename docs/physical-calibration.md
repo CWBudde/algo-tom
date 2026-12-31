@@ -18,7 +18,11 @@ d_\mathrm{rad} R_i^2 +
 - \(d_0\), \(d_1\) and \(d_2\) are the three structural-loss parameters stored
   on `Head`.
 - \(R_i\) is the mode's radiation amplitude described below.
-- \(d_\mathrm{rad}\) keeps radiation loss distinct from structural loss.
+- \(d_\mathrm{rad}\) keeps radiation loss distinct from structural loss. It is a
+  fitted stand-in. `AirLoad.RadiationScale` computes the radiation loss from the
+  geometry instead, and most of the axisymmetric modes' share acts on both heads
+  together; see [`physical-cavity.md`](physical-cavity.md#radiation-belongs-to-the-pair).
+  With it on, \(d_\mathrm{rad}\) and the \((0,1)\) correction below should be zero.
 - \(\Delta_i\) is an optional correction keyed by azimuthal and radial mode
   order. It is zero unless a measured fit supplies a residual.
 
@@ -74,15 +78,28 @@ then holds \(\zeta\) between 0.73 % and 0.80 %.
 absolute constant, so \(\zeta\) drifted as the tuning knob moved, and 0.72 % is
 what it happened to reach at the tuning that was reported as sounding right.
 
+**Recorded toms lose about a third of that.** Over 15 tunings in the local 8, 10
+and 12 inch packs, the 611 partials above 1 kHz with a clean decay have a median
+\(\zeta\) of 0.21 %, and the largest is 0.62 %. \(\zeta = 0.25\,\%\), which is
+\(d_1 \approx 0.15\) m/s with \(d_0 = d_2 = 0\), is the value they support.
+
 The batter's \((0,1)\) carries a \(\Delta = 24.6\) /s correction and the
 resonant head's \(26.4\) /s, putting both near \(\zeta = 3.4\,\%\) at the
 default tuning — a \(T_{60}\) of 213 ms, which is the number the correction is
-actually anchored to. This is the
-one mode whose loss is not a membrane property: the axisymmetric fundamental is
-the shape that compresses the cavity and drives the opposite head, so it sheds
-energy into the coupled system far faster than its neighbours. Measured
-two-headed drums show it as the shortest partial in the low band, not the
-longest.
+actually anchored to.
+
+**That correction is misplaced.** It was justified by the fundamental losing
+energy "into the cavity and the opposite head", but the cavity is an explicit
+conservative coupling and passes energy on without losing any. The number comes
+from a snare drum (Skrodzka et al. 2006, 5.07 % at 224 Hz). Real toms ring at the
+fundamental: 2.5 s at 116 Hz (Gärder 2005, 14-inch, on a stand) and 3.2 s at 118 and
+134 Hz in the local 12-inch pack. What a two-headed drum does lose quickly is the
+_other_ (0,1) branch, the one with both heads moving inward, which radiates as a
+monopole. The correction damps both. With `AirLoad` on and the correction gone,
+the lower branch of a 12-inch drum with \(d_1 = 0.15\) rings 2.9, 2.3, 1.2 and 1.0 s
+at 118, 134, 177 and 189 Hz, where the recordings give 3.2, 3.2, 0.7–0.9 and 0.5 s,
+and the upper branch 0.1–0.3 s. On the committed 8-inch set the model gives 0.75–0.96
+s for the 240 Hz fundamental, against 1.1 s measured.
 
 The default 12-inch head's lowest mode is 150.10 Hz with a 0.21 s analytic
 amplitude \(T_{60}\); its highest retained mode, at 1310 Hz once the reclaimed
@@ -101,14 +118,11 @@ is already past the ceiling a smooth \(\gamma(k)\) imposes, and adding terms to
 the polynomial is not the way forward.
 
 The missing freedom is **structured, not free-per-mode**. A two-headed drum
-splits each head-pair mode into an in-phase and an out-of-phase member: the
-squeezing member pumps the cavity and is heavily damped, the sliding member is
-not. The model has that mechanism, but only for \(m = 0\), and only as the
-\(\Delta\) correction above. Extending it is
-[P10/N3](PLAN.md), which also states the check that keeps the extension
-honest — a fitted per-mode damping vector is physics if its sign pattern
-reproduces the predicted pairwise alternation, and fitted noise if it is
-structureless.
+splits each head-pair mode into an in-phase and an out-of-phase member, and for
+\(m = 0\) the squeezing member is heavily damped by radiation where the sliding one
+is not. `AirLoad` carries that as a loss on the net flow of the pair. For \(m > 0\)
+the two members radiate nearly alike and the same mechanism gives no alternation.
+A fitted per-mode damping vector stays rejected.
 
 The 0.25 gate is itself not a reachable target, for a reason that has nothing to
 do with the loss law: the objective disagrees with itself by more than that when
@@ -130,6 +144,16 @@ each of them is proportional to the wave speed:
 `RadiationLossPerSecond` also stays put, because its frequency dependence lives
 in the radiation amplitude it multiplies rather than in the coefficient.
 
+**Real toms do not hold \(\zeta\) constant.** Above 1 kHz it falls as the drum is
+tuned up, from 0.245 to 0.185 % over three 8-inch tunings and from 0.31 to 0.14–0.23 %
+over four 12-inch ones, close to \(1/c\). That is a fixed \(d_1\): the loss at a given
+\(k\) does not grow with the tension, which fits tension storing energy without
+dissipating any. What does grow is radiation, for \((0,n)\) in proportion to \(T\), and
+`AirLoad` computes it. The rule that belongs with `AirLoad` is therefore to change
+the tension and leave every loss coefficient alone. The evidence is thin (the pitch
+of the lowest partial stands in for the tension, and three high 8-inch tunings do
+not follow), and the scaling below is what ships.
+
 Without this the tuning control is secretly a sustain control. Measured on the
 coefficients the model shipped with, tuning the batter head across `B.TUNE`'s
 range gave:
@@ -147,7 +171,10 @@ range, and `TestRetuningMovesPitchAndNotMuchElse` states the same property the
 way a player would: four times the tension is twice the pitch and half the
 \(T_{60}\), so the number of cycles the drum rings for does not change.
 
-The default tension moved with it, from 600 N/m to 1250. At 600 the 12-inch
+The default tension moved with it, from 600 N/m to 1250. (Both pitches quoted here
+are those of a membrane without air. With `AirLoad.MassScale` at 1 and a rigid
+cavity, 1250 N/m gives 120 Hz, inside the 98–131 Hz the Tune-Bot guide lists for a
+12-inch tom, and 150 Hz takes 1950 N/m.) At 600 the 12-inch
 batter head's fundamental is 104 Hz, which is a floor tom rather than a rack
 tom; the drum only began to read correctly near the old ceiling of 1400. The
 range is now 300–3500 N/m, or 75–251 Hz, so the usable pitch sits mid-travel
@@ -158,7 +185,8 @@ because tension is otherwise the parameter with the least external anchoring.
 Fletcher & Rossing Fig. 18.11 gives **351 N/m** for a 33 cm tom head "at the low
 end of the normal playing range", and an independent derivation for a 13-inch
 10-mil head gives **420 N/m**. Both are consistent with a shipped 1250 N/m at a
-tuning well above the low end — a factor of three in tension is a fifth in pitch.
+tuning well above the low end — a factor of three in tension is
+\(\sqrt 3\) in frequency, about nine and a half semitones.
 Neither is a measurement of this drum, so they bound the default rather than set
 it.
 
@@ -337,7 +365,10 @@ R_i =
 \left(\frac{ka}{\sqrt{1+(ka)^2}}\right)^{m_i+1}
 \]
 
-remains, but only to apportion **radiation damping** across the mode series. It
+remains, but only to apportion **radiation damping** across the mode series, and
+there its size is wrong: 0.22 /s for the default batter's (0,1) and 0.14 /s for the
+(1,1), where a boundary-element solution of the drum gives 17.4 and 1.8 /s for one
+head moving alone. `AirLoad.RadiationScale` replaces it. It
 is deliberately not the output weight. As an amplitude ratio against modal
 velocity it already contains one factor of \(ka\), so using it beside the
 volume-acceleration observable would count that factor twice — about +10 dB of
