@@ -2248,6 +2248,41 @@ velocity, 125 at 0.6 and 149 at a full strike. At 3 m/s it grew up to the last s
 regenerated on an amd64 runner, and algo-drum has to be checked against the new
 defaults, because a stored preset keeps its knobs and changes its sound.
 
+## Result 25 — a tom struck alike sounds alike, mode by mode
+
+`PLAN.md` N10 would shift every mode by a random amount at each hit. It waits for 36
+stereo hits at three strengths. Until then there is one open recording that bears on
+it: Castro 2026, [doi:10.5281/zenodo.22783800](https://doi.org/10.5281/zenodo.22783800),
+CC BY 4.0, thirty hits on one 12" × 10" tom with a felt mallet on a released
+pendulum, one microphone, 32-bit float, about 55 dB above the noise. It is not
+committed here; the archive's MD5 is `6c3e7eb8da09e2ae0fd59849c1d06cc1`.
+
+_Run 2026-12-31_, `go run ./scripts/mode-jitter TR*.wav`. There was no protocol
+written beforehand: a throwaway script had already shown the numbers. The threshold
+is N10's own, set in August: a median of at least 1 cent.
+
+| Window after the onset | All modes together | One mode on its own, median | Largest |
+| ---------------------- | -----------------: | --------------------------: | ------: |
+| 0.1–0.5 s              |             2.19 ¢ |                  **0.27 ¢** |    3.68 |
+| 0.1–0.3 s              |             2.06 ¢ |                      0.27 ¢ |    7.85 |
+| 0.3–0.6 s              |             2.33 ¢ |                      0.37 ¢ |    1.39 |
+
+Standard deviations over the thirty hits, fourteen modes from 115 to 761 Hz. The
+largest value is not one mode: at 761 and 768 Hz stand two partials of equal level,
+closer than the reader separates. Without them the largest is 0.65 in the first
+window. The first version of the tool lost half of the modes to fixed 4 Hz bins and
+read a median of 0.20. With
+synthetic takes at the same noise that only drift together, the tool reads less than
+0.03 ¢ of a mode's own.
+
+- **The drum itself does not jitter by an amount N10 would model**: about a quarter of
+  the threshold, and that still includes the estimator's error.
+- The modes drift together by about 2 ¢, ten times as much. Tuning, temperature or
+  strength would all do that, and the recording cannot tell them apart.
+- **It does not close N10.** One strength, one microphone, a felt mallet, and a
+  machine that always hits the same spot. What a player adds by varying strength and
+  place is a change of strike, which the model already has parameters for.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
