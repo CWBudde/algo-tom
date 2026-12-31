@@ -83,8 +83,23 @@ func TestSingleHeadDiagnosticOutput(t *testing.T) {
 func TestSingleHeadLosslessEnergyIsBounded(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	for name, config := range map[string]PhysicalDrum{
+		"v0.2.0":  earlierDrum(),
+		"default": DefaultPhysicalDrum(),
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assertSingleHeadKeepsItsEnergy(t, config)
+		})
+	}
+}
+
+func assertSingleHeadKeepsItsEnergy(t *testing.T, config PhysicalDrum) {
+	t.Helper()
+
 	silenceLosses(&config.Batter)
+	config.AirLoad.RadiationScale = 0
+
 	model, err := NewSingleHead(config)
 	if err != nil {
 		t.Fatal(err)

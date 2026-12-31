@@ -36,11 +36,12 @@ func TestConfigRoundTrip(t *testing.T) {
 
 // An omitted cavity loss used to decode as an intentional lossless cavity,
 // even though every encoder writes the field and every shipped schema used the
-// lossy default. Absence and an explicit zero are different persisted choices.
+// lossy default of its time, 5 /s, which is not today's. Absence and an explicit zero
+// are different persisted choices.
 func TestDecodeConfigDefaultsOnlyAnAbsentCavityLoss(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	config := earlierDrum()
 	encoded, err := EncodeConfig(config)
 	if err != nil {
 		t.Fatal(err)
@@ -65,7 +66,7 @@ func TestDecodeConfigDefaultsOnlyAnAbsentCavityLoss(t *testing.T) {
 		t.Fatalf("DecodeConfig(without lossPerSecond) error = %v", err)
 	}
 	if decoded.Cavity.LossPerSecond != config.Cavity.LossPerSecond {
-		t.Fatalf("absent cavity loss decoded as %v, want default %v",
+		t.Fatalf("absent cavity loss decoded as %v, want the old default %v",
 			decoded.Cavity.LossPerSecond, config.Cavity.LossPerSecond)
 	}
 
@@ -99,7 +100,7 @@ func TestConfigRejectsUnsupportedVersion(t *testing.T) {
 func TestDecodeConfigMigratesVersionOne(t *testing.T) {
 	t.Parallel()
 
-	legacy := DefaultPhysicalDrum()
+	legacy := earlierDrum()
 	legacy.Version = legacyConfigVersion
 	legacy.Batter.RadiationLossPerSecond = 0
 	legacy.Resonant.RadiationLossPerSecond = 0
@@ -116,7 +117,7 @@ func TestDecodeConfigMigratesVersionOne(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DecodeConfig(v1) error = %v", err)
 	}
-	defaults := DefaultPhysicalDrum()
+	defaults := earlierDrum()
 	if decoded.Version != ConfigVersion ||
 		decoded.Batter.RadiationLossPerSecond != defaults.Batter.RadiationLossPerSecond ||
 		decoded.Pickup.DistanceM != defaults.Pickup.DistanceM ||
@@ -130,7 +131,7 @@ func TestDecodeConfigMigratesVersionOne(t *testing.T) {
 func TestDecodeConfigMigratesLinearDoubleHeadWithoutChangingSound(t *testing.T) {
 	t.Parallel()
 
-	legacy := DefaultPhysicalDrum()
+	legacy := earlierDrum()
 	legacy.Version = linearDoubleHeadConfigVersion
 	legacy.Nonlinearity = Nonlinearity{}
 	encoded, err := json.Marshal(legacy)
@@ -156,7 +157,7 @@ func TestDecodeConfigMigratesLinearDoubleHeadWithoutChangingSound(t *testing.T) 
 func TestDecodeConfigMigratesVersionThreeWithFullCavityCoupling(t *testing.T) {
 	t.Parallel()
 
-	legacy := DefaultPhysicalDrum()
+	legacy := earlierDrum()
 	legacy.Version = nonlinearConfigVersion
 	legacy.Cavity.Coupling01 = 0
 	encoded, err := json.Marshal(legacy)
@@ -177,7 +178,7 @@ func TestDecodeConfigMigratesVersionThreeWithFullCavityCoupling(t *testing.T) {
 func TestDecodeConfigMigratesVersionFourWithoutAddingAsymmetry(t *testing.T) {
 	t.Parallel()
 
-	legacy := DefaultPhysicalDrum()
+	legacy := earlierDrum()
 	legacy.Version = fullCouplingConfigVersion
 	legacy.Batter.TensionAsymmetry = TensionAsymmetry{}
 	legacy.Resonant.TensionAsymmetry = TensionAsymmetry{}
@@ -208,7 +209,7 @@ func TestDecodeConfigMigratesVersionFourWithoutAddingAsymmetry(t *testing.T) {
 func TestDecodeConfigMigratesVersionSixToTheRigidCavity(t *testing.T) {
 	t.Parallel()
 
-	legacy := DefaultPhysicalDrum()
+	legacy := earlierDrum()
 	legacy.Version = tiltedDampingConfigVersion
 	encoded, err := json.Marshal(legacy)
 	if err != nil {
@@ -250,7 +251,7 @@ func TestDecodeConfigMigratesVersionSixToTheRigidCavity(t *testing.T) {
 func TestDecodeConfigMigratesVersionEightKeepsItsTuning(t *testing.T) {
 	t.Parallel()
 
-	legacy := DefaultPhysicalDrum()
+	legacy := earlierDrum()
 	legacy.Version = radiatedAccelerationVersion
 	legacy.Batter.TensionNPerM = 600
 	legacy.Batter.Loss1MPerSecond = 0.4554
@@ -386,10 +387,12 @@ func TestConfigRejectsInvalidMicrophoneBand(t *testing.T) {
 	}
 }
 
+// Only a configured limit can be unsafe. TensionLimitRetainedModes, the default, takes
+// the safe one from the modes and does not read MaximumTensionRatio.
 func TestConfigRejectsUnsafeNonlinearTensionBound(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	config := earlierDrum()
 	config.Nonlinearity.MaximumTensionRatio =
 		maximumSafeTensionRatio(config.Batter) + 1e-6
 
@@ -438,7 +441,7 @@ func TestQualityModeLimits(t *testing.T) {
 func TestDecodeConfigMigratesVersionNineToThePrescribedContact(t *testing.T) {
 	t.Parallel()
 
-	legacy := DefaultPhysicalDrum()
+	legacy := earlierDrum()
 	legacy.Version = multiBandAttackConfigVersion
 	legacy.Strike.Contact = Contact{}
 	encoded, err := json.Marshal(legacy)

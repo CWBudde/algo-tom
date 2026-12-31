@@ -25,7 +25,9 @@ func anchoredEvaluator(t *testing.T, truth float64) *evaluator {
 	base.references, base.referencePaths = nil, nil
 	base.bank[tomparams.ParamBatterTension] = truth
 
-	for _, velocity := range []float64{0.25, 0.5} {
+	// Soft strokes. This head is slack, and half a full strike bends it by more than the
+	// 100 cents within which takes count as sharing a pitch.
+	for _, velocity := range []float64{0.1, 0.2} {
 		samples, err := base.render(velocity)
 		if err != nil {
 			t.Fatal(err)
@@ -40,7 +42,7 @@ func anchoredEvaluator(t *testing.T, truth float64) *evaluator {
 		base.referencePaths = append(base.referencePaths, "take")
 	}
 
-	base.velocityGrid = []float64{0.25, 0.5}
+	base.velocityGrid = []float64{0.1, 0.2}
 	base.bank[tomparams.ParamBatterTension] = tomparams.Specs()[tomparams.ParamBatterTension].Default
 
 	anchored, err := anchorPitch(base, assignmentFlag{}, io.Discard)

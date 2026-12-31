@@ -152,7 +152,7 @@ func reportCoefficient() {
 		fmt.Println("  at 40, 50, 60 Hz")
 	}
 
-	drum := physical.DefaultPhysicalDrum()
+	drum := frozenDrum()
 
 	for _, head := range []struct {
 		name          string
@@ -319,7 +319,7 @@ func reportSound(directory string) error {
 	loudest := 0.0
 
 	for _, speed := range fullStrikes {
-		config := physical.DefaultPhysicalDrum()
+		config := frozenDrum()
 		config.Strike.VelocityMPerS = speed
 		config.Pickup.OutputGain = studyOutputGain
 

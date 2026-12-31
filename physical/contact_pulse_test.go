@@ -148,17 +148,19 @@ func TestTheZeroValuePulseIsTheHalfSine(t *testing.T) {
 	}
 }
 
-func TestTheNewStrikeFieldsAreAbsentFromADefaultDocument(t *testing.T) {
+// A document that does not use the two fields must not carry them: files written
+// before they existed stay what they were when they are read and written again.
+func TestTheNewStrikeFieldsAreAbsentFromAnEarlierDocument(t *testing.T) {
 	t.Parallel()
 
-	document, err := json.Marshal(DefaultPhysicalDrum())
+	document, err := json.Marshal(earlierDrum())
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	for _, key := range []string{`"pulse"`, `"restitution01"`} {
 		if strings.Contains(string(document), key) {
-			t.Errorf("a default document carries %s", key)
+			t.Errorf("an earlier document carries %s", key)
 		}
 	}
 }
@@ -267,17 +269,12 @@ func TestMeasuredPulseNarrowsTowardTheRim(t *testing.T) {
 	}
 }
 
-// TestRecommendedFullStrikeIsWagnersForte checks that mass, speed, rebound and
-// impulse can be physical together: a quarter of a 52 g stick at 10 m/s.
-func TestRecommendedFullStrikeIsWagnersForte(t *testing.T) {
+// TestTheFullStrikeIsWagnersForte checks that mass, speed, rebound and impulse of the
+// default are physical together: a quarter of a 52 g stick at 10 m/s.
+func TestTheFullStrikeIsWagnersForte(t *testing.T) {
 	t.Parallel()
 
-	config := measuredPulseDrum()
-	config.Strike.MalletMassKg = 0.013
-	config.Strike.VelocityMPerS = 10
-	config.Strike.Restitution01 = 0.8
-
-	report, err := MeasureStrike(config, 1)
+	report, err := MeasureStrike(DefaultPhysicalDrum(), 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -359,22 +356,16 @@ func TestMeasuredPulseKeepsTheHardnessRange(t *testing.T) {
 }
 
 // TestMeasuredPulseLeavesNoZeroOnTheSecondMode is the audible point of the change.
-// The half-sine's zero at 1.5/tau crosses the (1,1) mode at velocity 0.69.
+// The half-sine's zero at 1.5/tau crosses the (1,1) mode.
 func TestMeasuredPulseLeavesNoZeroOnTheSecondMode(t *testing.T) {
 	t.Parallel()
 
 	worst := func(config PhysicalDrum) float64 {
-		modes, err := generateHeadModes(config, config.Batter)
+		// Where the drum sounds it, with the enclosed air. The head's own mode is 3 %
+		// higher and drives nothing there.
+		secondHz, err := LowestHeardHz(config, 1, 20)
 		if err != nil {
 			t.Fatal(err)
-		}
-
-		var secondHz float64
-
-		for _, mode := range modes {
-			if mode.AzimuthalOrder == 1 && mode.RadialOrder == 1 {
-				secondHz = mode.FrequencyHz
-			}
 		}
 
 		lowest := 0.0

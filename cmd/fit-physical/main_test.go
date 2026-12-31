@@ -849,11 +849,10 @@ func TestModeCorrectionAddsAnEntryToBothHeads(t *testing.T) {
 		}
 	}
 
-	// The shipped (0,1) entry is a separate mode and must survive untouched,
-	// or the flag would be silently replacing the model's one calibrated
-	// correction with the experiment's uncalibrated one.
-	if rate, found := correctionFor(config.Batter, 0, 1); !found || rate == 0 {
-		t.Errorf("the shipped (0,1) correction is gone: %v, %v", rate, found)
+	// The shipped drum has no correction of its own any more, so the flag's is the
+	// only one. Another would be a loss nobody asked for.
+	if count := len(config.Batter.ModeDecayCorrections); count != 1 {
+		t.Errorf("the batter carries %d corrections, want the one from the flag", count)
 	}
 }
 

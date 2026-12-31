@@ -153,9 +153,16 @@ type PhysicalDrum struct {
 // γ(k) = Loss0 + Loss1·k + Loss2·k², evaluated by ModalDecayRatePerSecond. The
 // k¹ term is the one that expresses constant Q: with ω ≈ c·k on a membrane,
 // Loss1 = ζ·c holds the fraction of critical damping ζ fixed across the mode
-// series, which is the measured behaviour above the fundamental. Loss0 is a
-// frequency-independent floor and Loss2 an excess high-frequency loss; neither
-// can produce constant Q on its own, so both stay small.
+// series. That is the loss inside the film, and the recorded toms show it above
+// 1 kHz, where little else is left. Loss0 is a frequency-independent floor and Loss2
+// an excess high-frequency loss; no measurement identifies either.
+//
+// The coefficients belong to the film and not to the tuning: a tighter head keeps
+// them. What it does lose faster is sound, and AirLoad computes that.
+//
+// RadiationLossPerSecond is the older, fitted way to state the radiated part, about
+// 80 times too small for the axisymmetric modes. It stays for the documents that
+// carry it; with AirLoad.RadiationScale set it should be 0, or the loss counts twice.
 //
 // AxisymmetricOnly retains only the modes the enclosed air can reach. On the
 // resonant head that is free rather than approximate: nothing can excite a
@@ -198,8 +205,11 @@ type TensionAsymmetry struct {
 	PrincipalAxisAngleRad float64 `json:"principalAxisAngleRad"`
 }
 
-// ModeDecayCorrection adds a measured residual to the two-parameter loss law.
-// A correction applies to both orientations of a non-axisymmetric mode.
+// ModeDecayCorrection adds a rate to the loss law for one mode of one head, in both
+// orientations. The default has none. Version 0.2.0 used it to hold the (0,1) at a
+// T60 of 0.21 s, a number that came from a snare: recorded 12-inch toms ring for 1 to
+// 3 s there. A table per head cannot express the real effect either, because the two
+// branches of the coupled (0,1) radiate very differently and share both heads' modes.
 type ModeDecayCorrection struct {
 	AzimuthalOrder     int     `json:"azimuthalOrder"`
 	RadialOrder        int     `json:"radialOrder"`
@@ -461,11 +471,10 @@ const (
 func DefaultNonlinearCoupling() NonlinearCoupling {
 	return NonlinearCoupling{
 		Enabled: true,
-		// beta * A at the shipped batter coefficient and radius. This is the
-		// value the Berger channel already carries, applied to the channels
-		// Berger drops, so it is not a new free parameter — it is the same one
-		// spent on the part of the potential that was being projected away.
-		CoefficientNPerM: 7.0e5,
+		// A film with a held edge, whose stiffness is the one the uniform tension
+		// already has: zero takes it from there, so this is no parameter of its own.
+		Form:             CouplingVonKarman,
+		CoefficientNPerM: 0,
 		// Four, because the measured ranking is not monotone in frequency and
 		// three would drop the (2,1); eight is the validated ceiling and costs
 		// 37 channels instead of 11.
@@ -473,23 +482,24 @@ func DefaultNonlinearCoupling() NonlinearCoupling {
 		// The band the P8 excitation gap sits above. Pumps above it are already
 		// inside the band the coupling exists to reach.
 		PumpMaxFrequencyHz: 700,
-		// Measured on the radiated spectrum of a velocity-1 hit: 128
-		// coefficients cost 4.2 dB against the full table in 476-700 Hz, 256
-		// cost 0.9 dB, and 512 is indistinguishable from the full table.
-		MaxCoefficients: 256,
+		// The table cut to 128 is 41 dB from the full one on a full strike's output.
+		MaxCoefficients: 128,
 		AliasFraction:   0.45,
 	}
 }
 
-// inertNonlinearCoupling returns the coupling every migrated document gets: the
-// shipped shape, switched off and with a zero coefficient, so a persisted
-// configuration renders exactly as it did before this field existed.
+// inertNonlinearCoupling returns the coupling every migrated document gets, switched
+// off and with a zero coefficient, so a persisted configuration renders exactly as it
+// did before this field existed. Its shape is the one shipped when the field arrived
+// and not the current default: under CouplingVonKarman a zero coefficient means the
+// film's own stiffness, so switching it on would no longer add nothing.
 func inertNonlinearCoupling() NonlinearCoupling {
-	coupling := DefaultNonlinearCoupling()
-	coupling.Enabled = false
-	coupling.CoefficientNPerM = 0
-
-	return coupling
+	return NonlinearCoupling{
+		PumpCount:          4,
+		PumpMaxFrequencyHz: 700,
+		MaxCoefficients:    256,
+		AliasFraction:      0.45,
+	}
 }
 
 // Attack is the stochastic high-band layer that stands in for the modes this
@@ -572,6 +582,7 @@ type Pickup struct {
 func DefaultContact() Contact {
 	return Contact{
 		Model: ContactPrescribed,
+		Pulse: ContactPulseMeasured,
 		// Chosen for the shipped 15 g mallet, against which it predicts a 7.4 ms
 		// contact — inside the 5.5-8 ms Dahl and Wagner measure, and predicted
 		// rather than prescribed.
@@ -609,42 +620,29 @@ func DefaultContact() Contact {
 // DefaultPhysicalDrum returns a conservative 12-inch double-headed tom
 // configuration.
 func DefaultPhysicalDrum() PhysicalDrum {
+	// Every number below that has a published or computed source is that number, and
+	// docs/physical-objective-validation.md, Results 27 and 28, says which. The ones
+	// chosen by ear or for the product say so here.
 	head := Head{
-		Enabled:               true,
-		RadiusM:               0.1524,
+		Enabled: true,
+		RadiusM: 0.1524,
+		// 10 mil polyester film, 1390 kg/m³.
 		SurfaceDensityKgPerM2: 0.35,
-		// 1250 N/m, not the 600 this shipped with. At 600 the 12-inch batter
-		// head's fundamental is 104.00 Hz, which is a floor tom; the drum only
-		// began to read as a rack tom near the old ceiling of 1400. This puts
-		// the fundamental at 150.08 Hz, and the range around it now runs
-		// 300-3500 N/m (75-251 Hz) so that pitch sits mid-travel instead of
-		// against the stop. See RetuneTension for the other half of that fix.
-		TensionNPerM: 1250,
+		// Chosen for the product: with the air it carries, the drum sounds at 150 Hz,
+		// a high rack tom. Tuning guides put a 12-inch tom at 98-131 Hz.
+		TensionNPerM: 1953,
 		TensionAsymmetry: TensionAsymmetry{
 			SplitRatio:            0.004,
 			PrincipalAxisAngleRad: 0,
 		},
-		BendingStiffnessNM: 0.001,
-		// ζ = 0.72 % at c = √(T/σ) = 59.76 m/s. Loss0 is a small floor rather
-		// than the dominant term it used to be: it flattens ζ toward low
-		// frequencies, which is the shape the measurements contradict.
-		//
-		// 0.72 %, not the 1.1 % this shipped with, because 0.72 % is what the
-		// old coefficients happened to give at the old ceiling of 1400 N/m —
-		// the tuning that sounded right. See RetuneTension: ζ used to drift
-		// with the tuning knob, so "high B.TUNE sounds better" was partly a
-		// report about decay length rather than pitch.
-		Loss0PerSecond:         0.8,
-		Loss1MPerSecond:        0.4303,
-		Loss2M2PerSecond:       1.9e-5,
-		RadiationLossPerSecond: 1.5,
-		// The (0,1) loses energy fastest of all, into the cavity and the
-		// opposite head. Held at the rate that keeps its T60 at 0.21 s, the
-		// value the retuned default inherits from the point that sounded
-		// right.
-		ModeDecayCorrections: []ModeDecayCorrection{
-			{AzimuthalOrder: 0, RadialOrder: 1, DecayRatePerSecond: 24.6},
-		},
+		// Eh³/(12(1-nu²)) of the same film, E = 4.5 GPa.
+		BendingStiffnessNM: 0.007,
+		// The loss inside the film, zeta = 0.2 % at this tension, read off recorded
+		// toms above 1 kHz. Radiation is not in it: AirLoad computes that, and at the
+		// fundamental it is the larger part. Loss0 is not identified by any
+		// measurement; it keeps D.TILT at zero from making the film lossless.
+		Loss0PerSecond:           0.5,
+		Loss1MPerSecond:          0.15,
 		FrequencyLimitFraction:   0.45,
 		InactiveEnergyThresholdJ: 1e-12,
 	}
@@ -659,48 +657,35 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			Enabled: true,
 			// Free: see the note on Head. The 44 oscillators this reclaims are
 			// what pays for the batter head's wider band.
-			AxisymmetricOnly:      true,
-			RadiusM:               head.RadiusM,
+			AxisymmetricOnly: true,
+			RadiusM:          head.RadiusM,
+			// 7 mil film, and its bending stiffness below.
 			SurfaceDensityKgPerM2: 0.25,
-			// Retuned by the same factor as the batter head, so the two heads
-			// keep the relationship the cavity fit was made against.
-			TensionNPerM: 1040,
+			// 0.83 of the batter's, the relationship the default has always had.
+			TensionNPerM: 1625,
 			TensionAsymmetry: TensionAsymmetry{
 				SplitRatio:            0.003,
 				PrincipalAxisAngleRad: 0,
 			},
-			BendingStiffnessNM: 0.0007,
-			// Same ζ, but the thinner, slacker head carries waves at
-			// c = 64.50 m/s, so its k¹ coefficient and its (0,1) correction
-			// both differ from the batter's.
-			Loss0PerSecond:         1.0,
-			Loss1MPerSecond:        0.4644,
-			Loss2M2PerSecond:       1.9e-5,
-			RadiationLossPerSecond: 1.5,
-			ModeDecayCorrections: []ModeDecayCorrection{
-				{AzimuthalOrder: 0, RadialOrder: 1, DecayRatePerSecond: 26.4},
-			},
+			BendingStiffnessNM:       0.0025,
+			Loss0PerSecond:           0.5,
+			Loss1MPerSecond:          0.16,
 			FrequencyLimitFraction:   head.FrequencyLimitFraction,
 			InactiveEnergyThresholdJ: head.InactiveEnergyThresholdJ,
 		},
 		Strike: Strike{
-			// 0.30 of the radius, not the near-centre 0.12 it shipped with. A
-			// centre hit excites the axisymmetric modes and very little else, so
-			// it is a tuned thump rather than a tom; at 0.30 the (1,1) family is
-			// properly excited (J1(1.15) = 0.47) while the fundamental still is
-			// (J0(0.72) = 0.87). Off-centre is also where a tom is actually
-			// struck.
+			// 0.30 of the radius: off centre, where the (1,1) is excited
+			// (J1(1.15) = 0.47) and the fundamental still is (J0(0.72) = 0.87).
 			Radius01:       0.30,
 			AngleRad:       0.2,
 			ContactRadiusM: 0.01,
-			MalletMassKg:   0.015,
-			// How fast the stick lands at velocity 1. With the mallet mass and no
-			// rebound it is 0.150 Ns, inside the 0.114-0.172 Ns measured on seven real
-			// strokes; the 3 m/s this shipped with was 0.045 and could not bend the
-			// pitch as far as a hard hit does. Those seven strokes were mezzo-forte. A
-			// forte is about 0.23 Ns, which 13 g reach at this speed with a rebound of
-			// 0.8. See docs/physical-contact.md, "The impulse of a full strike".
+			// A quarter of a 53 g stick, which is what a rod pivoted at a third of
+			// its length has at the tip.
+			MalletMassKg: 0.013,
+			// How fast the stick lands at velocity 1, and how much of that it leaves
+			// with. Together 0.234 Ns, a forte stroke of 90 N (Wagner 2006).
 			VelocityMPerS: 10,
+			Restitution01: 0.8,
 			Hardness01:    0.7,
 			Contact:       DefaultContact(),
 		},
@@ -708,131 +693,67 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			Enabled:    true,
 			DepthM:     0.20,
 			Coupling01: 1,
-			// Fitted, not derived, and fitted to the wrong instrument. The rigid
-			// formula puts the stiffened (0,1) branch at 219.5 Hz against an
-			// unstiffened 107.5 — a doublet ratio of 2.04. This scale was chosen
-			// to bring that to ~1.16, but 1.16 is a *snare* measurement, and a
-			// snare is a leakier enclosure than a tom: vent, snare beds and
-			// throw-off slots. Published toms separate their (0,1) branches far
-			// more — Bork & Meyer's 32 cm tom gives 101/191 Hz, a ratio of 1.891.
-			// Every explanation offered for the resulting factor of twelve below
-			// the rigid ceiling has now been eliminated, so the ceiling was right
-			// and the target was wrong. See docs/physical-cavity.md and PLAN.md
-			// P10/N4, which recomputes this against a drum of known geometry.
-			// The absolute frequencies this comment used to quote were from a
-			// pre-retune default and are not reinstated here; the doc carries the
-			// current ones.
-			StiffnessScale:    0.083,
+			// The enclosed air as it is. With the mass of the air in the model the
+			// published tunings of two toms push this to its ceiling; the 0.083 it
+			// used to be was fitted to one head against two on a snare.
+			StiffnessScale:    1,
 			AirDensityKgPerM3: 1.204,
 			SoundSpeedMPerS:   343,
-			LossPerSecond:     5,
+			// Between the viscothermal minimum of a smooth closed shell, 5, and the 20
+			// that a cavity mode measured inside a tom allows. Not measured itself.
+			LossPerSecond: 10,
 			// Six states: the uniform compliance, the (1,1) and (2,1)
 			// transverse pairs, and the axisymmetric (0,1). On the shipped
-			// 12-inch shell those sit at 0, 660, 1094 and 1373 Hz — the same
-			// j'_11, j'_21, j'_01 series docs/physical-excitation-gap.md states
-			// its hypothesis at, evaluated here at the shipped radius rather
-			// than the reference recording's unknown one. The count stops there
-			// because the next candidate, (3,1) at 1505 Hz, is above the top
-			// retained head mode and costs two more states to reach nothing.
-			// 1 reproduces the lumped model this replaced, exactly.
+			// 12-inch shell those sit at 0, 660, 1094 and 1373 Hz. The count stops
+			// there because the next candidate, (3,1) at 1505 Hz, costs two more
+			// states and couples to modes near the top of the bank.
 			ModeCount: 6,
 		},
+		AirLoad: AirLoad{MassScale: 1, RadiationScale: 1},
 		Nonlinearity: Nonlinearity{
 			Enabled: true,
-			// Four times the coefficients this shipped with. Every published tom
-			// analysis treats the downward glide as the characteristic feature,
-			// and at the old value it was 38 cents on the loudest hit — real, but
-			// below what anyone hears as a bend. Measured against the multiplier:
-			//
-			//	x1   37.9 cents loud, 1.5 quiet
-			//	x2   65.7 cents loud, 2.3 quiet
-			//	x4  102.8 cents loud, 3.0 quiet
-			//	x8  135.7 cents loud, 7.5 quiet
-			//	x16 152.0 cents loud, 14.3 quiet
-			//
-			// x4 is an audible semitone that still leaves the tanh cap well
-			// clear: past x8 the loud hit sits on the plateau, which flattens the
-			// glide into a hold-then-drop and erodes the velocity dependence that
-			// makes it expressive. The discretization error against a 4x
-			// oversampled reference goes 0.0773 % to 0.0833 % against a 1.5 %
-			// ceiling, and the solve costs nothing extra — see the note in
-			// nonlinear.go.
+			// Eh/(2(1-nu²)A) of the two films; 7.1-11.1e6 over the published range
+			// of Young's modulus for the batter.
 			BatterTensionCoefficientNPerM3:   9.6e6,
 			ResonantTensionCoefficientNPerM3: 6.4e6,
-			// 0.15 holds the isolated drum at 149 cents. It was set to meet a bend of
-			// 130 to 165 cents that was taken for the range of published toms and is
-			// not: 133 comes from a drum without a resonant head and 165 is a bass
-			// drum's. Toms bend by 290 to 360 cents at 110 to 130 Hz, and a tight one
-			// by less. The cap also bends the wrong way in time, holding the pitch and
-			// then dropping it. See docs/physical-nonlinearity.md, "How far a tom
-			// bends", and TensionLimitRetainedModes, which replaces it.
+			// Only read by TensionLimitConfigured.
 			MaximumTensionRatio: 0.15,
+			TensionLimit:        TensionLimitRetainedModes,
 			Coupling:            DefaultNonlinearCoupling(),
 		},
 		Attack: Attack{
 			Enabled: true,
-			// Fitted by spectral balance, like the near-field scale. Measured in
-			// the 43 ms attack window, against the strongest low partial:
-			//
-			//	level   1-2 kHz   2-5 kHz   5-10 kHz
-			//	0        -66.9     -83.9     -99.8
-			//	0.05     -38.3     -33.0     -33.9
-			//	0.1      -32.3     -27.0     -27.9
-			//	0.2      -26.3     -20.9     -21.9
-			//
-			// The first row is the defect: with modal synthesis alone there is
-			// nothing above 1 kHz at all.
-			//
-			// Refitted for the three-band layer, which sums three envelopes where
-			// there used to be one, and against the retuned head. Measured in the
-			// 43 ms attack window, against the strongest low partial:
-			//
-			//	level   1-2 kHz   2-5 kHz   5-10 kHz   peak
-			//	0        -45.5     -77.7     -94.5     0.435
-			//	0.02     -37.9     -39.1     -40.6     0.503
-			//	0.05     -31.6     -31.1     -32.7     0.616
-			//	0.10     -26.1     -25.0     -26.6     0.803
-			//
-			// 0.05 is a stick clearly present and still well under the low band.
-			LevelRelative: 0.05,
-			// 4 kHz, not 3: the bands sit at 0.4, 1 and 2.5 times this, and at
-			// 3 kHz the lowest of them landed at 1.2 kHz — *below* the top retained
-			// mode, which the wider Standard budget now puts at 1310 Hz. Noise
-			// where the model already has resolved modes is both a double count and
-			// the wrong texture: that region is heard as pitch, not as hiss. At
-			// 4 kHz the group spans 1.6-10 kHz and starts just above the modal
-			// ceiling.
-			CentreHz: 4000,
-			// Broad on purpose. This band stands in for a dense thicket of
-			// unresolved modes, so a resonant peak would be a worse lie than a
-			// gentle hump. At Q = 0.7 each band is 1.9 octaves wide against a
-			// spacing of 1.3, so they overlap; Q = 1 would tile them exactly.
-			QualityFactor: 0.7,
-			// 1: take the loss law at its word. The releases it produces are much
-			// shorter than any resolved mode's, because what this layer stands for
-			// genuinely decays faster — constant Q means the absolute rate rises
-			// with frequency.
+			// Level, slope and growth with strength are set so that 1-10 kHz stands
+			// against 60-1000 Hz as it does in recorded 12-inch toms. Over the first
+			// 0.7 s of a hard hit that is -12 to -19, -16 to -21 and -22 to -27 dB at
+			// 1-2, 2-5 and 5-10 kHz, and this gives -15 to -17, -16 to -18 and -20 to
+			// -23. The modes themselves grow brighter too, because a harder strike is
+			// shorter.
+			LevelRelative:    0.008,
+			StrengthExponent: 0.3,
+			TiltDBPerOctave:  -8,
+			// The bands sit at 0.4, 1 and 2.5 times this and start where the modes
+			// end, at 1.6 kHz. At Q = 1 they would just meet; narrower ones leak less
+			// of the loud lowest band into the others.
+			CentreHz:      4000,
+			QualityFactor: 1.5,
+			// 1: the releases follow the head's own loss law.
 			DecayScale: 1,
 		},
 		Pickup: Pickup{
-			// A tom microphone is a close one, a few centimetres off the head
-			// and out toward the rim, and this model is unusually sensitive to
-			// that: the far-field term alone leaves every m > 0 mode at least
-			// 23 dB down, because a 12-inch head below 600 Hz really is nearly a
-			// monopole. Fitted here, the partial structure is (0,1) 0 dB, (1,1)
-			// -7.1 and -10.4, (0,2) -8.5, (2,1) -9.3 and -17.5, falling to
-			// -34.5 dB at the top of the retained band.
-			Radius01:       0.65,
-			AngleRad:       0.6,
-			DistanceM:      0.03,
+			// A close tom microphone, a few centimetres off the head and out
+			// toward the rim. The weight of every mode follows from this position.
+			Model:     PickupRayleigh,
+			Radius01:  0.65,
+			AngleRad:  0.6,
+			DistanceM: 0.03,
+			// Only read by PickupTwoTerm.
 			NearFieldScale: 1,
 			HighpassHz:     35,
 			LowpassHz:      12_000,
 			// Fitted so a velocity-1 hit peaks at 0.9 with no compensating gain
-			// in the voice, with the attack layer included. Small because the
-			// radiated sum is now a volume acceleration in m³/s² rather than a
-			// bare modal velocity.
-			OutputGain: 0.00128,
+			// in the voice, with the attack layer included.
+			OutputGain: 0.00156,
 		},
 	}
 }
@@ -859,7 +780,7 @@ func DecodeConfig(data []byte) (PhysicalDrum, error) {
 	// value cannot carry that history: an omitted field and an explicitly chosen
 	// lossless cavity both otherwise decode to 0. Preserve the latter, which is a
 	// valid configuration used by the energy tests, and move only an absent field
-	// onto the documented default.
+	// onto the value that was the default when those documents were written.
 	var fields struct {
 		Cavity map[string]json.RawMessage `json:"cavity"`
 	}
@@ -868,7 +789,7 @@ func DecodeConfig(data []byte) (PhysicalDrum, error) {
 	}
 
 	if _, present := fields.Cavity["lossPerSecond"]; !present {
-		config.Cavity.LossPerSecond = DefaultPhysicalDrum().Cavity.LossPerSecond
+		config.Cavity.LossPerSecond = earlierCavityLossPerSecond
 	}
 
 	if config.Version == legacyConfigVersion {
@@ -923,12 +844,19 @@ func DecodeConfig(data []byte) (PhysicalDrum, error) {
 // when the default moved to a harder one.
 const softStrikeOutputGain = 0.0048
 
+// What an absent field meant when the documents without it were written. The current
+// defaults have moved on; an old drum must not move with them.
+const (
+	earlierRadiationLossPerSecond = 1.5
+	earlierCavityLossPerSecond    = 5
+)
+
 func migrateV1Config(config *PhysicalDrum) {
 	defaults := DefaultPhysicalDrum()
 
 	config.Version = linearDoubleHeadConfigVersion
-	config.Batter.RadiationLossPerSecond = defaults.Batter.RadiationLossPerSecond
-	config.Resonant.RadiationLossPerSecond = defaults.Resonant.RadiationLossPerSecond
+	config.Batter.RadiationLossPerSecond = earlierRadiationLossPerSecond
+	config.Resonant.RadiationLossPerSecond = earlierRadiationLossPerSecond
 	config.Pickup.DistanceM = defaults.Pickup.DistanceM
 	config.Pickup.HighpassHz = defaults.Pickup.HighpassHz
 	config.Pickup.LowpassHz = defaults.Pickup.LowpassHz
@@ -1009,8 +937,12 @@ func migrateV7Config(config *PhysicalDrum) {
 	// whose centre frequency does not validate. Absence meant there was no layer,
 	// so it stays switched off, at settings that work if somebody enables it.
 	if config.Attack == (Attack{}) {
-		config.Attack = DefaultPhysicalDrum().Attack
-		config.Attack.Enabled = false
+		config.Attack = Attack{
+			LevelRelative: 0.05,
+			CentreHz:      4000,
+			QualityFactor: 0.7,
+			DecayScale:    1,
+		}
 	}
 }
 
@@ -1044,6 +976,7 @@ func migrateV9Config(config *PhysicalDrum) {
 	config.Version = selectableContactVersion
 	config.Strike.Contact = DefaultContact()
 	config.Strike.Contact.Model = ContactPrescribed
+	config.Strike.Contact.Pulse = ContactPulseHalfSine
 }
 
 // migrateV10Config carries a version-10 document onto the modal cavity.

@@ -389,7 +389,9 @@ func TestDecodeConfigMigratesVersionTenWithoutChangingSound(t *testing.T) {
 func TestOneModeCavityMatchesTheRankOneElimination(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	// Without an air load: shared air mass is a second coupling between the heads, and
+	// the elimination is of higher rank with it.
+	config := earlierDrum()
 	config.Cavity.ModeCount = 1
 	// The reference below is the linear rank-one elimination written out. The
 	// tension modulation would put an amplitude-dependent term in the same
@@ -465,7 +467,20 @@ func TestOneModeCavityMatchesTheRankOneElimination(t *testing.T) {
 func TestTransverseCavityIsPassive(t *testing.T) {
 	t.Parallel()
 
-	config := losslessDoubleHeadConfig()
+	for name, config := range shippedAndEarlier() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			checkCavityPassivity(t, config)
+		})
+	}
+}
+
+func checkCavityPassivity(t *testing.T, drum PhysicalDrum) {
+	t.Helper()
+
+	config := withoutLosses(drum)
+	config.Nonlinearity.Enabled = false
+
 	if config.Cavity.ModeCount < 2 {
 		t.Fatalf("this test needs transverse modes; ModeCount = %d",
 			config.Cavity.ModeCount)
@@ -521,7 +536,7 @@ func TestTransverseCavityIsPassive(t *testing.T) {
 	t.Logf("peak transverse cavity energy %.4g J of %.4g J total",
 		transverseEnergy, referenceEnergy)
 
-	lossy, err := NewDoubleHead(DefaultPhysicalDrum())
+	lossy, err := NewDoubleHead(drum)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -622,7 +637,9 @@ func TestTransverseResonanceTracksShellAndAir(t *testing.T) {
 	t.Parallel()
 
 	peak := func(mutate func(*PhysicalDrum)) float64 {
-		config := DefaultPhysicalDrum()
+		// The weak air spring of the earlier drum. At its full stiffness the air mode
+		// mixes with the head modes around it and follows neither law by itself.
+		config := earlierDrum()
 		config.Nonlinearity.Enabled = false
 		mutate(&config)
 		model, err := NewDoubleHead(config)
@@ -657,7 +674,7 @@ func TestTransverseResonanceTracksShellAndAir(t *testing.T) {
 		config.Resonant.RadiusM = config.Batter.RadiusM
 	})
 	tighterHead := peak(func(config *PhysicalDrum) {
-		RetuneTension(&config.Batter, config.Batter.TensionNPerM*1.4)
+		retuneTension(&config.Batter, config.Batter.TensionNPerM*1.4)
 	})
 	t.Logf("(1,1) transverse resonance: base %.2f Hz, faster air %.2f Hz, "+
 		"wider shell %.2f Hz, tighter head %.2f Hz",

@@ -12,40 +12,46 @@ import (
 func TestMeasureStrikeReportsThePrescribedContact(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	for name, config := range map[string]PhysicalDrum{
+		"default": DefaultPhysicalDrum(),
+		"v0.2.0":  earlierDrum(),
+	} {
+		report, err := MeasureStrike(config, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
 
-	report, err := MeasureStrike(config, 1)
-	if err != nil {
-		t.Fatal(err)
-	}
+		// The stick arrives with m*v and leaves with a part of it.
+		wantNS := config.Strike.MalletMassKg * config.Strike.VelocityMPerS *
+			(1 + config.Strike.Restitution01)
+		if math.Abs(report.Contact.ImpulseNS/wantNS-1) > 1e-9 {
+			t.Errorf("%s: impulse = %v N·s, want %v", name, report.Contact.ImpulseNS, wantNS)
+		}
 
-	// The pulse is normalised to the stick's own momentum.
-	wantNS := config.Strike.MalletMassKg * config.Strike.VelocityMPerS
-	if math.Abs(report.Contact.ImpulseNS/wantNS-1) > 1e-9 {
-		t.Errorf("impulse = %v N·s, want %v", report.Contact.ImpulseNS, wantNS)
-	}
+		wantSeconds := float64(report.PulseSamples) / config.SampleRateHz
+		if math.Abs(report.Contact.DwellSeconds-wantSeconds) > 1e-12 ||
+			report.Contact.FirstLobeSeconds != report.Contact.DwellSeconds {
+			t.Errorf(
+				"%s: first lobe %v s and dwell %v s, want both %v",
+				name, report.Contact.FirstLobeSeconds, report.Contact.DwellSeconds, wantSeconds,
+			)
+		}
 
-	wantSeconds := float64(report.PulseSamples) / config.SampleRateHz
-	if math.Abs(report.Contact.DwellSeconds-wantSeconds) > 1e-12 ||
-		report.Contact.FirstLobeSeconds != report.Contact.DwellSeconds {
-		t.Errorf(
-			"first lobe %v s and dwell %v s, want both %v",
-			report.Contact.FirstLobeSeconds, report.Contact.DwellSeconds, wantSeconds,
-		)
-	}
+		if report.Contact.TouchCount != 1 {
+			t.Errorf("%s: touch count = %d, want 1", name, report.Contact.TouchCount)
+		}
 
-	if report.Contact.TouchCount != 1 {
-		t.Errorf("touch count = %d, want 1", report.Contact.TouchCount)
-	}
+		// A half sine's peak is pi/2 times its mean. The measured pulse's peak is
+		// checked against Wagner's in TestTheFullStrikeIsWagnersForte.
+		wantPeakN := wantNS / wantSeconds * math.Pi / 2
+		if config.Strike.Contact.Pulse == ContactPulseHalfSine &&
+			math.Abs(report.Contact.PeakForceN/wantPeakN-1) > 0.01 {
+			t.Errorf("%s: peak = %v N, want about %v", name, report.Contact.PeakForceN, wantPeakN)
+		}
 
-	// A half sine's peak is pi/2 times its mean.
-	wantPeakN := wantNS / wantSeconds * math.Pi / 2
-	if math.Abs(report.Contact.PeakForceN/wantPeakN-1) > 0.01 {
-		t.Errorf("peak = %v N, want about %v", report.Contact.PeakForceN, wantPeakN)
-	}
-
-	if report.CouplingDivergedSteps != 0 {
-		t.Errorf("the shipped drum diverged %d times", report.CouplingDivergedSteps)
+		if report.CouplingDivergedSteps != 0 {
+			t.Errorf("%s: diverged %d times", name, report.CouplingDivergedSteps)
+		}
 	}
 }
 
@@ -105,20 +111,28 @@ func TestMeasureStrikeRejectsWhatTheEngineRejects(t *testing.T) {
 	}
 }
 
-// TestAFullStrikeCarriesAMeasuredImpulse holds the default to the seven strokes of
-// Dahl & Altenmueller 2008, Table 1 (objective-validation Result 24).
-func TestAFullStrikeCarriesAMeasuredImpulse(t *testing.T) {
+// TestDynamicLevelsCarryMeasuredImpulses holds two points of the velocity range to
+// measured strokes. The seven of Dahl & Altenmueller 2008, Table 1, carry 0.114 to
+// 0.172 Ns. They were taken for full strikes (objective-validation Result 24), but
+// Dahl's slides call them mezzo-forte. Wagner 2006 has a forte at 0.228 Ns.
+func TestDynamicLevelsCarryMeasuredImpulses(t *testing.T) {
 	t.Parallel()
 
-	const softestNS, hardestNS = 0.114, 0.172
+	for _, level := range []struct {
+		name                 string
+		velocity01, low, top float64
+	}{
+		{"mezzo-forte", 0.6, 0.114, 0.172},
+		{"forte", 1, 0.95 * wagnerForteImpulseNS, 1.05 * wagnerForteImpulseNS},
+	} {
+		report, err := MeasureStrike(DefaultPhysicalDrum(), level.velocity01)
+		if err != nil {
+			t.Fatal(err)
+		}
 
-	report, err := MeasureStrike(DefaultPhysicalDrum(), 1)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if got := report.Contact.ImpulseNS; got < softestNS || got > hardestNS {
-		t.Errorf("impulse = %.3f Ns, want %.3f to %.3f", got, softestNS, hardestNS)
+		if got := report.Contact.ImpulseNS; got < level.low || got > level.top {
+			t.Errorf("%s: impulse = %.3f Ns, want %.3f to %.3f", level.name, got, level.low, level.top)
+		}
 	}
 }
 

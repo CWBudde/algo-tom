@@ -81,7 +81,7 @@ func (head film) riseAt(hz, deflectionM float64) float64 {
 // rototom is the single-headed drum of both Dahl papers, struck by an integrated
 // stick rather than the prescribed pulse.
 func rototom(tuningHz, massKg float64) physical.PhysicalDrum {
-	drum := physical.DefaultPhysicalDrum()
+	drum := frozenDrum()
 	head := film{radiusM: rototomRadiusM, densityKgPerM2: rototomDensity}
 
 	drum.Resonant.Enabled = false
@@ -93,7 +93,7 @@ func rototom(tuningHz, massKg float64) physical.PhysicalDrum {
 	drum.Strike.Radius01 = rototomStrikeM / rototomRadiusM
 	drum.Strike.MalletMassKg = massKg
 	drum.Strike.Contact.Model = physical.ContactHertzian
-	physical.RetuneTension(&drum.Batter, head.tensionAt(tuningHz))
+	retune(&drum.Batter, head.tensionAt(tuningHz))
 
 	return drum
 }

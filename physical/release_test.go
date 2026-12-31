@@ -106,9 +106,9 @@ func TestAZeroInactivityThresholdStillReleases(t *testing.T) {
 func TestTheReleaseBoundIsInertOnTheShippedVoice(t *testing.T) {
 	t.Parallel()
 
-	// The shipped voice releases at about 1.5 s. Requiring a factor of two of
-	// clearance leaves the calibration room to move without silently arming
-	// this, and fails loudly if it ever moves far enough to matter.
+	// The shipped voice releases at about 3.1 s; the drum of v0.2.0 did at 2.8. Requiring
+	// a factor of two of clearance leaves the calibration room to move without silently
+	// arming this.
 	const wantClearance = 2.0
 
 	model, err := NewDoubleHead(DefaultPhysicalDrum())

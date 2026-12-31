@@ -11,10 +11,13 @@ import (
 
 // The rendered damping shape.
 //
-// TestDefaultDampingHoldsConstantQ already pins the shape of the *mode table*:
-// every retained mode's zeta lands inside a factor of 1.5, which fixes any band
-// statistic of gamma arithmetically. Restating that here would look like
+// TestLoss1HoldsConstantQAcrossTheBank and TestDefaultDampingFallsWithFrequencyAsRecorded
+// already pin the shape of the *mode table*, of the v0.2.0 drum and of the default, which
+// fixes any band statistic of gamma arithmetically. Restating that here would look like
 // evidence without being any.
+//
+// The constant-Q claim, and the tolerance derived from it, belong to the v0.2.0 drum. The
+// default is held to what recorded toms do.
 //
 // What has never been asserted is the claim about the *audio*. Between a mode's
 // gamma and the band envelope a listener hears sit the radiation weights and
@@ -25,8 +28,9 @@ import (
 // gamma table says -1.
 
 const (
-	// bandRenderSeconds is 3.4x the slowest band's expected ring, which is what
-	// keeps the Schroeder integral off the end of the buffer.
+	// bandRenderSeconds is 3.7x the slowest band's ring on the v0.2.0 drum and 1.2x on
+	// the default, which still falls 72 dB inside it. That is what keeps the Schroeder
+	// integral, whose fit ends well above that, off the end of the buffer.
 	//
 	// The 8 s release bound cannot truncate this: Render loops Tick
 	// unconditionally and never consults IsActive. That coupling is not obvious
@@ -207,13 +211,12 @@ func TestTheBandT60EstimatorIsCalibrated(t *testing.T) {
 
 // bandSlopeTolerance is the whole allowance, and it has exactly two parts.
 //
-// Component 1 is the shape budget the loss law already ships: every retained
+// Component 1 is the shape budget the v0.2.0 loss law has: every retained
 // mode's zeta is held inside [targetZetaLowFactor, targetZetaHighFactor], and
 // since T60 = ln(1000)/(zeta*omega), zeta drifting by that ratio from one end of
 // the measured span to the other tilts the log-log slope by
 // log10(ratio)/span-in-decades. Computed here from the same constants
-// TestDefaultDampingHoldsConstantQ enforces, so it cannot be hand-tuned: widening
-// it means widening the shipped calibration, in the open.
+// TestLoss1HoldsConstantQAcrossTheBank enforces, so it cannot be hand-tuned.
 //
 // Component 2 is the estimator's own floor, measured in
 // TestTheBandT60EstimatorIsCalibrated at 0.04 % relative on a known exponential.
@@ -237,23 +240,59 @@ func bandSlopeTolerance(centres []float64) float64 {
 // measures on a known exponential. It is pinned there, and read here.
 const bandEstimatorFloor = 0.0005
 
-// TestTheRenderedDampingFallsWithFrequency is the claim itself: the audible band
-// envelope, not the mode table, falls as 1/f.
+// TestTheDefaultRendersTheRecordedDampingSlope is the claim about the product: what the
+// audible bands do lies within what the partials of recorded 12-inch toms do.
 //
-// Measured 2026-08-02 on the shipped default at 48 kHz, third-octave bands from
-// 250 to 1260 Hz:
+//	250.0 Hz  1.337 s      630.0 Hz  0.748 s
+//	315.0 Hz  1.669 s      793.7 Hz  0.357 s
+//	396.9 Hz  1.470 s     1000.0 Hz  0.401 s
+//	500.0 Hz  0.762 s     1259.9 Hz  0.383 s
 //
-//	250.0 Hz  0.661 s      630.0 Hz  0.743 s
-//	315.0 Hz  0.428 s      793.7 Hz  0.426 s
-//	396.9 Hz  0.366 s     1000.0 Hz  0.119 s
-//	500.0 Hz  0.291 s     1259.9 Hz  0.107 s
-//
-// Slope -0.917 against the -1 constant zeta predicts, inside a tolerance of
-// about 0.25 that is almost entirely the shipped zeta window.
-func TestTheRenderedDampingFallsWithFrequency(t *testing.T) {
+// The dip below 315 Hz is the (0,1) in which the heads move against each other, at 266 Hz
+// and 0.18 s; the bands above 700 Hz hold the radiating (0,n) and (1,n) beside modes that
+// do not radiate, so they do not fall evenly.
+func TestTheDefaultRendersTheRecordedDampingSlope(t *testing.T) {
 	t.Parallel()
 
 	config := DefaultPhysicalDrum()
+
+	centres, times, slope := bandSlope(t, config)
+	for index, centre := range centres {
+		t.Logf("%7.1f Hz: T60 %.4f s", centre, times[index])
+	}
+
+	t.Logf("rendered log-log slope %.4f", slope)
+
+	if slope < recordedDecaySlopeSteep || slope > recordedDecaySlopeFlat {
+		t.Errorf("rendered band T60 falls as f^%.4f, recorded 12-inch toms as f^%.2f to f^%.2f",
+			slope, recordedDecaySlopeFlat, recordedDecaySlopeSteep)
+	}
+
+	// The control: with the film damped at one flat rate the same bands must not pass.
+	setUniformLoss(&config.Batter, 5)
+	setUniformLoss(&config.Resonant, 5)
+
+	if _, _, flat := bandSlope(t, config); flat < recordedDecaySlopeFlat {
+		t.Errorf("a uniformly damped film renders f^%.4f, which the recordings would allow", flat)
+	}
+}
+
+// TestTheRenderedDampingFollowsTheConstantQLaw: the audible band envelope of the v0.2.0
+// drum, not the mode table, falls as 1/f.
+//
+// Measured at 48 kHz, third-octave bands from 250 to 1260 Hz:
+//
+//	250.0 Hz  0.540 s      630.0 Hz  0.718 s
+//	315.0 Hz  0.317 s      793.7 Hz  0.199 s
+//	396.9 Hz  0.383 s     1000.0 Hz  0.123 s
+//	500.0 Hz  0.205 s     1259.9 Hz  0.112 s
+//
+// Slope -0.848 against the -1 constant zeta predicts, inside a tolerance of
+// about 0.25 that is almost entirely the zeta window of that drum.
+func TestTheRenderedDampingFollowsTheConstantQLaw(t *testing.T) {
+	t.Parallel()
+
+	config := earlierDrum()
 	config.SampleRateHz = 48_000
 
 	centres, times, slope := bandSlope(t, config)
@@ -287,29 +326,28 @@ func TestTheRenderedDampingFallsWithFrequency(t *testing.T) {
 // TestTheRenderedDampingIsNotMonotoneAndTheCavityIsWhy records what the
 // measurement above found and could not assert.
 //
-// Band T60 is *not* monotone across the span: 630 Hz rings 0.743 s where its
-// neighbours at 500 and 794 Hz ring 0.291 s and 0.426 s. This test is the
+// Band T60 is *not* monotone across the span: 630 Hz rings 0.718 s where its
+// neighbours at 500 and 794 Hz ring 0.205 s and 0.199 s. This test is the
 // diagnosis, pinned so the explanation cannot quietly stop being true.
 //
-// It is the enclosed air. Disabling the cavity drops that band to 0.225 s and
-// takes the whole-span slope from -0.917 to -1.115 — i.e. without it the render
-// tracks the head loss law more closely than with it. Disabling the *resonant
-// head* instead makes it far worse, 1.494 s, because the air is then driven by
-// the batter alone and damped by one head instead of two.
+// It is the enclosed air. Disabling the cavity drops that band to 0.139 s and
+// takes the whole-span slope from -0.848 to -1.241. Disabling the *resonant
+// head* instead made it far worse when this was written, 1.494 s, because the air
+// is then driven by the batter alone and damped by one head instead of two.
 //
 // So in the 630-800 Hz region the least-damped element in the instrument is the
 // cavity, and it rather than the head loss law sets what a listener hears decay.
 // That is a statement about the model, not about the estimator: it survives
-// turning off the tension asymmetry (0.764 s), so it is not doublet beating
+// turning off the tension asymmetry (0.764 s then), so it is not doublet beating
 // stretching a Schroeder integral, which was the first and wrong guess.
 //
-// Whether the cavity should be that lightly damped is a calibration question
-// nobody has asked; cavity.lossPerSecond is a free field with a validated range
-// of [0, 10 000] and no measurement behind its default.
+// This is the v0.2.0 drum, with a cavity loss of 5 /s, the viscothermal minimum of a
+// smooth closed shell. In the default the loss is 10 and the heads' own modes ring
+// longer, so the air stands out far less: 0.75 s with it against 0.65 s without.
 func TestTheRenderedDampingIsNotMonotoneAndTheCavityIsWhy(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	config := earlierDrum()
 	config.SampleRateHz = 48_000
 
 	centres, withCavity, _ := bandSlope(t, config)
@@ -358,12 +396,12 @@ func TestTheRenderedDampingIsNotMonotoneAndTheCavityIsWhy(t *testing.T) {
 // shipped. If the band measurement could not tell that apart from the real one,
 // it would be measuring the filters rather than the drum.
 //
-// Measured at slope +0.150 against the shipped bank's -0.917, i.e. on the far
+// Measured at slope +0.173 against the v0.2.0 bank's -0.848, i.e. on the far
 // side of -1 by more than four tolerances.
 func TestAUniformlyDampedBankIsRejectedByTheBandMeasurement(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	config := earlierDrum()
 	config.SampleRateHz = 48_000
 
 	// The radiation-weighted mean rate of the shipped bank, so the control has
@@ -418,7 +456,7 @@ func TestAUniformlyDampedBankIsRejectedByTheBandMeasurement(t *testing.T) {
 func TestTheAttackLayerDoesNotSetTheRenderedDampingSlope(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	config := earlierDrum()
 	config.SampleRateHz = 48_000
 	// The uniform air mode only. The transverse ones ring for 2.8 s at a loss nobody
 	// has measured (PLAN.md N19), and at a full strike the coupling drives them far
@@ -453,5 +491,22 @@ func TestTheAttackLayerDoesNotSetTheRenderedDampingSlope(t *testing.T) {
 				"want -1 within %.4f",
 			withoutAttack, tolerance,
 		)
+	}
+}
+
+// TestTheDefaultAttackLayerDoesNotSetItsDampingSlope is the same control for the default,
+// with its whole cavity: the slope has to be the recorded one with and without the noise.
+func TestTheDefaultAttackLayerDoesNotSetItsDampingSlope(t *testing.T) {
+	t.Parallel()
+
+	quiet := DefaultPhysicalDrum()
+	quiet.Attack.Enabled = false
+
+	_, _, slope := bandSlope(t, quiet)
+	t.Logf("slope %.4f without the attack layer", slope)
+
+	if slope < recordedDecaySlopeSteep || slope > recordedDecaySlopeFlat {
+		t.Errorf("without the attack layer the modes render f^%.4f, recorded toms f^%.2f to f^%.2f",
+			slope, recordedDecaySlopeFlat, recordedDecaySlopeSteep)
 	}
 }

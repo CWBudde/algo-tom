@@ -267,6 +267,36 @@ func validatedScalarFields() []validatedScalarField {
 func TestValidatedEndpointsRenderFinite(t *testing.T) {
 	t.Parallel()
 
+	// A rejected endpoint is coverage this test silently stops providing, and
+	// the count is asserted because that silence is exactly how a tightened
+	// ceiling deletes a case without anyone noticing. If this number moves,
+	// either a bound moved or a combination that used to validate no longer
+	// does, and both are things to look at rather than absorb.
+	//
+	// Every one of them is the same joint constraint: the anti-alias limit on the
+	// nonlinearity. Driving the batter radius to its floor, or the batter tension or
+	// bending stiffness to its ceiling, moves the top of the modal bank far enough that
+	// the coupling's sum frequencies cross the alias bound, and Validate rejects the
+	// pair rather than the field. That is the validator doing its job — but it does
+	// mean these single-field endpoints are *not* covered by the render check.
+	//
+	// The default has the sample-rate floor on top, because its modes reach 1.6 kHz.
+	// The earlier drum has the two frequencyLimitFraction ceilings instead, because its
+	// tension limit is a ratio; the default's follows from the bank.
+	renderEndpoints(t, DefaultPhysicalDrum(), 1, 4)
+}
+
+// TestEarlierDrumEndpointsRenderFinite is the same sweep around the drum stored
+// documents carry. A quarter of a second holds the strike and is where they differ.
+func TestEarlierDrumEndpointsRenderFinite(t *testing.T) {
+	t.Parallel()
+
+	renderEndpoints(t, earlierDrum(), 0.25, 5)
+}
+
+func renderEndpoints(t *testing.T, base PhysicalDrum, seconds float64, wantSkipped int) {
+	t.Helper()
+
 	type endpoint struct {
 		name  string
 		apply func(*PhysicalDrum)
@@ -376,30 +406,10 @@ func TestValidatedEndpointsRenderFinite(t *testing.T) {
 		}
 	}
 
-	// A rejected endpoint is coverage this test silently stops providing, and
-	// the count is asserted because that silence is exactly how a tightened
-	// ceiling deletes a case without anyone noticing. If this number moves,
-	// either a bound moved or a combination that used to validate no longer
-	// does, and both are things to look at rather than absorb.
-	//
-	// Six today, and every one of them is the same joint constraint: the
-	// anti-alias limit on the nonlinearity. Driving sampleRateHz to its floor,
-	// the batter radius to its floor, the batter tension or bending stiffness to
-	// its ceiling, or either head's frequencyLimitFraction to its ceiling moves
-	// the top of the modal bank far enough that the coupling's sum frequencies
-	// or the Berger tension ratio cross the alias bound, and Validate rejects
-	// the pair rather than the field. That is the validator doing its job — but
-	// it does mean these six single-field endpoints are *not* covered by the
-	// render check below, which nothing said until now.
-	//
-	// Five since the tension cap came down to 0.15: the smaller detune lets the
-	// sample-rate floor pass the alias bound, so that endpoint is rendered now.
-	const wantSkipped = 5
-
 	skipped := make([]string, 0, len(endpoints))
 
 	for _, testCase := range endpoints {
-		config := DefaultPhysicalDrum()
+		config := base
 		testCase.apply(&config)
 
 		if err := config.Validate(); err != nil {
@@ -421,7 +431,7 @@ func TestValidatedEndpointsRenderFinite(t *testing.T) {
 			continue
 		}
 
-		buffer := make([]float64, int(config.SampleRateHz))
+		buffer := make([]float64, int(seconds*config.SampleRateHz))
 		model.Render(buffer)
 
 		if index := firstNonFinite(buffer); index >= 0 {

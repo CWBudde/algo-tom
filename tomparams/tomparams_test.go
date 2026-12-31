@@ -3,6 +3,7 @@ package tomparams
 import (
 	"errors"
 	"math"
+	"math/rand"
 	"reflect"
 	"testing"
 
@@ -251,14 +252,9 @@ func TestConfigAtDefaultsIsTheShippedModel(t *testing.T) {
 	want := physical.DefaultPhysicalDrum()
 	want.SampleRateHz = sampleRate
 
-	// Two departures exist and are enumerated here rather than tolerated by a
-	// loose comparison, so that a third one fails this test.
+	// One departure exists and is stated here rather than tolerated by a loose
+	// comparison, so that a second one fails this test.
 	//
-	// MIC.R: the bank ships 0.32 where the model's fitted close-microphone
-	// geometry is 0.65 of the radius (docs/physical-calibration.md). The
-	// difference is audible — it is the partial structure the near-field term
-	// was fitted at — so it is recorded, not quietly corrected here.
-	want.Pickup.Radius01 = specs[ParamPickupRadius].Shipped
 	// MIC.A: the knob is in degrees, so the shipped 0.6 rad round-trips through
 	// a division and a multiplication by 180/π and lands one ulp away.
 	want.Pickup.AngleRad = specs[ParamPickupAngle].Shipped * math.Pi / 180
@@ -360,6 +356,234 @@ func TestTensionCoefficientFollowsTheHeadArea(t *testing.T) {
 	} {
 		if math.Abs(head.got-head.want) > 1e-9*head.want {
 			t.Errorf("%s coefficient = %.4g N/m3, want %.4g", head.name, head.got, head.want)
+		}
+	}
+}
+
+// TestDecayKnobScalesTheRingItself holds the strip DEC to what it promises on every
+// voice: 0.5 to 1.5 times the ring of its base sound. Most of what the lowest modes lose
+// goes into the air, so a DEC that reached the film alone moved the fundamental by 0.70
+// to 1.16. The drum is linear here because a bend
+// moves the partial off the frequency it is read at.
+func TestDecayKnobScalesTheRingItself(t *testing.T) {
+	t.Parallel()
+
+	for _, order := range []int{0, 1} {
+		neutral := ringSeconds(t, NeutralDecayAmount, order)
+
+		for _, decay := range []float64{0, 1} {
+			want := DecayScaleMin + decay
+			if got := ringSeconds(t, decay, order) / neutral; math.Abs(got-want) > 0.02*want {
+				t.Errorf("order %d at DEC %v rings %.3f times as long, want %.1f", order, decay, got, want)
+			}
+		}
+	}
+}
+
+// ringSeconds is the T60 of the default drum's lowest mode of one azimuthal order, from
+// its level in two windows 0.1 s apart.
+func ringSeconds(t *testing.T, decay float64, order int) float64 {
+	t.Helper()
+
+	const (
+		sampleRate = 48_000
+		window     = 14_400
+		apart      = 4800
+	)
+
+	config, err := Config(Defaults(), decay, sampleRate)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	config.Nonlinearity.Enabled = false
+	config.Attack.Enabled = false
+	// One line per pair: two would beat.
+	config.Batter.TensionAsymmetry.SplitRatio = 0
+	config.Resonant.TensionAsymmetry.SplitRatio = 0
+
+	modes, err := physical.CoupledModes(config, order)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	model, err := physical.NewDoubleHead(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := model.Trigger(1); err != nil {
+		t.Fatal(err)
+	}
+
+	samples := make([]float64, 2*apart+window)
+	model.Render(samples)
+
+	level := func(from int) float64 {
+		var real, imaginary float64
+
+		for index := range window {
+			hann := 0.5 - 0.5*math.Cos(2*math.Pi*float64(index)/window)
+			phase := 2 * math.Pi * modes[0].FrequencyHz * float64(index) / sampleRate
+			real += hann * samples[from+index] * math.Cos(phase)
+			imaginary += hann * samples[from+index] * math.Sin(phase)
+		}
+
+		return 20 * math.Log10(math.Hypot(real, imaginary))
+	}
+
+	return 60 * apart / sampleRate / (level(apart) - level(2*apart))
+}
+
+// TestDampingKnobIsTheFilms separates DAMP from DEC: a pad on the head changes what the
+// film loses and leaves the air as the geometry says.
+func TestDampingKnobIsTheFilms(t *testing.T) {
+	t.Parallel()
+
+	values := Defaults()
+	values[ParamDamping] = 1
+
+	got, err := Config(values, NeutralDecayAmount, 48_000)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := physical.DefaultPhysicalDrum()
+	if got.Batter.Loss1MPerSecond != 4*want.Batter.Loss1MPerSecond {
+		t.Errorf("batter loss %v at full DAMP, want four times %v",
+			got.Batter.Loss1MPerSecond, want.Batter.Loss1MPerSecond)
+	}
+
+	if got.AirLoad != want.AirLoad || got.Cavity.LossPerSecond != want.Cavity.LossPerSecond {
+		t.Errorf("DAMP moved the air: %+v, cavity %v /s", got.AirLoad, got.Cavity.LossPerSecond)
+	}
+}
+
+// TestTuningLeavesTheFilmsLossesAlone: what a film loses at a given wavenumber does
+// not depend on its tension. What does, radiation, the model computes itself.
+func TestTuningLeavesTheFilmsLossesAlone(t *testing.T) {
+	t.Parallel()
+
+	shipped := physical.DefaultPhysicalDrum()
+
+	for _, position := range []float64{0, 1} {
+		values := Defaults()
+		values[ParamBatterTension] = position
+		values[ParamResonantTension] = position
+
+		config, err := Config(values, NeutralDecayAmount, 48_000)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if want := specs[ParamBatterTension].Map(position); config.Batter.TensionNPerM != want {
+			t.Errorf("B.TUNE at %v gives %v N/m, want %v", position, config.Batter.TensionNPerM, want)
+		}
+
+		for name, heads := range map[string][2]physical.Head{
+			"batter":   {config.Batter, shipped.Batter},
+			"resonant": {config.Resonant, shipped.Resonant},
+		} {
+			got, want := heads[0], heads[1]
+			if got.Loss0PerSecond != want.Loss0PerSecond ||
+				got.Loss1MPerSecond != want.Loss1MPerSecond ||
+				got.Loss2M2PerSecond != want.Loss2M2PerSecond {
+				t.Errorf("%s at %v N/m: losses %v, %v, %v, want %v, %v, %v",
+					name, got.TensionNPerM,
+					got.Loss0PerSecond, got.Loss1MPerSecond, got.Loss2M2PerSecond,
+					want.Loss0PerSecond, want.Loss1MPerSecond, want.Loss2M2PerSecond)
+			}
+		}
+	}
+}
+
+// peakOf renders one full strike and returns its largest sample, or NaN if any sample
+// is not finite.
+func peakOf(t *testing.T, bank []float64, decay, seconds float64) float64 {
+	t.Helper()
+
+	config, err := Config(bank, decay, 48_000)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	model, err := physical.NewDoubleHead(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := model.Trigger(1); err != nil {
+		t.Fatal(err)
+	}
+
+	peak := 0.0
+
+	for range int(seconds * config.SampleRateHz) {
+		sample := math.Abs(model.Tick().Radiated)
+		if math.IsNaN(sample) || math.IsInf(sample, 0) {
+			return math.NaN()
+		}
+
+		peak = max(peak, sample)
+	}
+
+	return peak
+}
+
+// TestTheLoudestKnobPositionsAreBounded holds the level over all knobs at once. The
+// combination below is the loudest that twelve searches over all eighteen knobs and DEC
+// found: a big slack head without tension nonlinearity, struck and heard at its centre
+// with hardly any loss, and the attack layer at its end. It peaks at +17.2 dBFS.
+//
+// This is ahead of the mix headroom and the limiter, so being above 0 dBFS is no fault.
+// The bound leaves a factor of 1.2.
+func TestTheLoudestKnobPositionsAreBounded(t *testing.T) {
+	t.Parallel()
+
+	const boundDBFS = 18.8
+
+	loudest := Defaults()
+	for index, value := range map[int]float64{
+		ParamDiameter:        0.48566,
+		ParamBatterTension:   470,
+		ParamResonantTension: 5470,
+		ParamDamping:         0.25,
+		ParamStrikeRadius:    0,
+		ParamStrikeAngle:     88.38,
+		ParamHardness:        1,
+		ParamShellDepth:      0.05874,
+		ParamCavityCoupling:  0.66476,
+		ParamNonlinearity:    0,
+		ParamPickupRadius:    0,
+		ParamPickupAngle:     25.12,
+		ParamAsymmetry:       1.7789,
+		ParamAsymmetryAxis:   -73.81,
+		ParamDampingTilt:     0,
+		ParamAttackLevel:     0.04,
+		ParamAttackTone:      8000,
+	} {
+		loudest[index] = specs[index].Unmap(value)
+	}
+
+	level := 20 * math.Log10(peakOf(t, loudest, 1, 2))
+	t.Logf("loudest combination %+.2f dBFS", level)
+
+	if !(level <= boundDBFS) {
+		t.Errorf("loudest combination peaks at %+.2f dBFS, want at most %+.1f", level, boundDBFS)
+	}
+
+	// Corners of the knob space, where a drum is most likely to misbehave.
+	random := rand.New(rand.NewSource(1))
+
+	for range 60 {
+		bank := make([]float64, len(specs))
+		for index := range bank {
+			bank[index] = float64(random.Intn(2))
+		}
+
+		decay := float64(random.Intn(2))
+		if level := 20 * math.Log10(peakOf(t, bank, decay, 0.15)); !(level <= boundDBFS) {
+			t.Errorf("knobs %v, DEC %v: %+.2f dBFS, want at most %+.1f", bank, decay, level, boundDBFS)
 		}
 	}
 }

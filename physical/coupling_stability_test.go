@@ -9,8 +9,7 @@ import (
 // couplingStressConfig is the tier the coefficient ceiling was measured against:
 // the quality and pump budget whose divergence threshold came out lowest, at the
 // sample rate the engine actually runs at.
-func couplingStressConfig() PhysicalDrum {
-	config := DefaultPhysicalDrum()
+func couplingStressConfig(config PhysicalDrum) PhysicalDrum {
 	config.Quality = QualityHigh
 	config.Nonlinearity.Coupling.PumpCount = 8
 	config.Nonlinearity.Coupling.MaxCoefficients = 4096
@@ -72,13 +71,14 @@ func firstNonFinite(samples []float64) int {
 func TestCouplingCoefficientCeilingIsEnforced(t *testing.T) {
 	t.Parallel()
 
-	if DefaultNonlinearCoupling().CoefficientNPerM >=
-		maxCouplingCoefficientNPerM {
-		t.Fatalf(
-			"shipped coefficient %v is not below the ceiling %v",
-			DefaultNonlinearCoupling().CoefficientNPerM,
-			maxCouplingCoefficientNPerM,
-		)
+	// Off the built drum: the shipped configuration says zero, which takes the film's
+	// stiffness from the tension coefficient.
+	for name, config := range shippedAndEarlier() {
+		got := buildDrum(t, config).coupling.coefficientNPerM
+		if got <= 0 || got >= maxCouplingCoefficientNPerM {
+			t.Fatalf("%s: coefficient %v is not between zero and the ceiling %v",
+				name, got, maxCouplingCoefficientNPerM)
+		}
 	}
 
 	config := DefaultPhysicalDrum()
@@ -103,8 +103,19 @@ func TestCouplingCoefficientCeilingIsEnforced(t *testing.T) {
 func TestCouplingAtCeilingRendersFinite(t *testing.T) {
 	t.Parallel()
 
-	config := couplingStressConfig()
-	config.Nonlinearity.Coupling.CoefficientNPerM = maxCouplingCoefficientNPerM
+	for name, config := range shippedAndEarlier() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			config = couplingStressConfig(config)
+			config.Nonlinearity.Coupling.CoefficientNPerM = maxCouplingCoefficientNPerM
+			checkCeilingRender(t, config)
+		})
+	}
+}
+
+func checkCeilingRender(t *testing.T, config PhysicalDrum) {
+	t.Helper()
 
 	for _, velocity := range []float64{0.25, 0.5, 1} {
 		model, buffer := renderCoupled(t, config, velocity, 0)
@@ -167,10 +178,13 @@ func TestCouplingGuardIsInertOnShippedConfigurations(t *testing.T) {
 // peak of 3.0e9. It is now outside the validated range, so the only way to reach
 // it is the way a caller that skips Validate would — which is exactly the case
 // the guard exists for.
+//
+// The earlier drum, because the solver of the free tension shortens its step instead
+// of giving up; TestVonKarmanDrumsNeverGainEnergyInARoll holds that one to it.
 func TestCouplingDivergenceFallsBackToTheBergerLaw(t *testing.T) {
 	t.Parallel()
 
-	config := couplingStressConfig()
+	config := couplingStressConfig(earlierDrum())
 
 	model, buffer := renderCoupled(t, config, 1, 7e8)
 
@@ -268,7 +282,10 @@ func TestCouplingKnobExtremesRenderFinite(t *testing.T) {
 // drum: a 16 cm head and a 50 g stick at 10 m/s. Its peak was 2.2e3 against 4.7
 // without the coupling.
 func hardHitSmallDrumConfig() PhysicalDrum {
-	config := DefaultPhysicalDrum()
+	return hardHitSmallDrum(DefaultPhysicalDrum())
+}
+
+func hardHitSmallDrum(config PhysicalDrum) PhysicalDrum {
 	config.Batter.RadiusM = 0.08
 	config.Resonant.RadiusM = 0.08
 	config.Strike.VelocityMPerS = 10
@@ -316,13 +333,20 @@ func TestCouplingNeverCreatesEnergy(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			config := hardHitSmallDrumConfig()
-			testCase.apply(&config)
+			for name, config := range shippedAndEarlier() {
+				config = hardHitSmallDrum(config)
+				testCase.apply(&config)
 
-			capped, _, rise := strikeEnergies(t, config, 0)
-			if steps := capped.CouplingDivergedSteps(); steps != 0 || rise > couplingResidualLimit {
-				t.Errorf("as shipped: the guard fired %d times, energy rose by %.2g", steps, rise)
+				model, _, rise := strikeEnergies(t, config, 0)
+				if steps := model.CouplingDivergedSteps(); steps != 0 || rise > couplingResidualLimit {
+					t.Errorf("%s drum: the guard fired %d times, energy rose by %.2g", name, steps, rise)
+				}
 			}
+
+			// The guard itself, which only the capped solver of the earlier drum has to
+			// fall back on.
+			config := hardHitSmallDrum(earlierDrum())
+			testCase.apply(&config)
 
 			coupled, coupledEnergyJ, rise := strikeEnergies(t, config, noChannelCap)
 			t.Logf("without the cap: guard fired %d times, largest rise %.2g", coupled.CouplingDivergedSteps(), rise)

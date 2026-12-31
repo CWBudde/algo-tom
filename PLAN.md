@@ -1578,7 +1578,8 @@ than the item described. The number is kept because things point at it.
 - [ ] **N19: the cavity is the least-damped element in 630–800 Hz.** _Narrowed
       2026-12-31:_ the loss lies between 5 /s, the viscothermal minimum, and about 25,
       measured inside a tom with the heads' share included (Result 27c). Read the band
-      again after N23, which removes most of the peak. _Found by
+      again after N23, which removes most of the peak. **Read 2026-12-31: the peak is gone**
+      (Result 28a). What is left open is the loss itself, now 10 /s inside that bracket. _Found by
       N11, 2026-08-02._ On the shipped default the 630 Hz third-octave band rings
       **0.743 s** where its neighbours at 500 and 794 Hz ring 0.291 s and 0.426 s.
       Disabling the cavity drops it to **0.225 s** and takes the whole-span decay
@@ -1897,7 +1898,7 @@ than the item described. The number is kept because things point at it.
       have a median of 9 ¢. Result 17's reader is now committed as
       `scripts/glide-curve`, with a test against its table. No default changed.
 
-- [ ] **N22: let a full strike bend the pitch as far as a real one does.** _Found by
+- [x] **N22: let a full strike bend the pitch as far as a real one does.** _Found by
       N21, 2026-12-30._ Either the tension coefficients or the 3 m/s of a full strike
       are too small. Raising either closes the gap (Result 23c), for half of the
       drums at 16 times the coefficients of the knob's end, or at 4 times the speed
@@ -1926,28 +1927,39 @@ than the item described. The number is kept because things point at it.
       a 12" tom by 150 to 450 cents at 20 ms, depending on its tuning, and falls fastest
       at the start, where the limit makes the model hold and then drop. The limit goes
       with N26, the strength of a full strike with N25.
+      _Done 2026-12-31, Result 28._ The limit is out of reach and a full strike is
+      a forte stroke. On seven recorded toms the bend has the recorded shape and 0.6 to
+      1.6 times its size.
 
 _Found by the literature review, 2026-12-31. Evidence for all of them:
 [`physical-objective-validation.md`](docs/physical-objective-validation.md) Result 27.
 N23 to N27 change the shipped sound and belong in one release, because each moves the
 numbers the others are set by._
 
-- [ ] **N23: a realistic air spring and the mass of the air.** `StiffnessScale` 0.083
+- [x] **N23: a realistic air spring and the mass of the air.** `StiffnessScale` 0.083
       was fitted to a misread snare; published tom tunings want at least 0.5, and 1 if
       the air has mass. Done when published single-headed drums come out from their
       (1,1) alone and the 12" default still sits at its pitch. Two-headed toms may stay
       2 to 4 % low; nothing explains that yet.
-- [ ] **N24: losses from radiation and film, not from a snare table.** The two heads
+      _Done 2026-12-31, Result 28._ Eight single-headed drums within 34 cents.
+- [x] **N24: losses from radiation and film, not from a snare table.** The two heads
       radiate through their common volume flow, the (0,1) correction goes, and ζ drops to
       what the recordings show. Done when the 8" set's 1.1 s fundamental comes out
       without a correction entry.
-- [ ] **N25: the measured strike.** Pulse of 6.6 to 4.25 ms at 0.30 R, a rebound, and
+      _Done 2026-12-31, Result 28._ 0.93 s for the 8", and within a factor of 1.5 on
+      all seven recorded toms.
+- [x] **N25: the measured strike.** Pulse of 6.6 to 4.25 ms at 0.30 R, a rebound, and
       a full strike of about 0.23 Ns.
-- [ ] **N26: mode coupling with a fixed edge, and a tension limit that is only a safety
+      _Done 2026-12-31, Result 28._ Left over: a contact that reacts to the head,
+      without which a soft stroke puts up to 13 % too much energy into it.
+- [x] **N26: mode coupling with a fixed edge, and a tension limit that is only a safety
       net.** The bound comes from the highest retained mode instead of 0.45 of the rate.
       Done when the bend follows the curves of Result 27b in size and in time.
-- [ ] **N27: what the microphone hears.** The near-field term gets its missing 1/z, and
+      _Done 2026-12-31, Result 28._ In time it does. In size it is
+      too small at high tunings and too large on a very slack head.
+- [x] **N27: what the microphone hears.** The near-field term gets its missing 1/z, and
       the attack layer gets brighter with strength as the recordings do.
+      _Done 2026-12-31, Result 28._
 - [ ] **N28: keep the search off the wrong mode.** Most withheld-take fits put the
       second mode on the recording's fundamental (Result 26).
 - [ ] **N29: a pitch term in the objective.** The frequency term reads 52 cents between

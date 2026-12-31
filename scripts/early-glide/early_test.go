@@ -136,3 +136,23 @@ func TestReadCurveRefusesAShortTake(t *testing.T) {
 		t.Fatal("a hundred samples were read as a drum")
 	}
 }
+
+// TestTheShippedDrumRingsLikeTheRecordedToms holds the shipped losses against seven
+// drums, none of which they were fitted to. A factor of 1.5 is wider than the spread
+// between two recorded tunings of one pitch range and far from the 0.21 s that every
+// tuning rang for before.
+func TestTheShippedDrumRingsLikeTheRecordedToms(t *testing.T) {
+	const factor = 1.5
+
+	for _, drum := range toms {
+		shipped, err := strikeShipped(drum.inches, drum.hertz)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if ratio := shipped.t60Seconds / drum.recorded.t60Seconds; ratio < 1/factor || ratio > factor {
+			t.Errorf("%.0f\" at %.1f Hz rings %.2f s, recorded %.2f",
+				drum.inches, drum.hertz, shipped.t60Seconds, drum.recorded.t60Seconds)
+		}
+	}
+}

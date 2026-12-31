@@ -72,7 +72,7 @@ func TestSpeedForForceFindsThatForce(t *testing.T) {
 // TestThePrescribedStrikeCarriesMassTimesSpeed pins the number Result 24 starts
 // from, at the 3 m/s that shipped then.
 func TestThePrescribedStrikeCarriesMassTimesSpeed(t *testing.T) {
-	drum := physical.DefaultPhysicalDrum()
+	drum := frozenDrum()
 	drum.Strike.VelocityMPerS = 3
 
 	report, err := physical.MeasureStrike(drum, 1)

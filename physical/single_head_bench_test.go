@@ -169,9 +169,9 @@ const (
 )
 
 // couplingBudget is one column of the §Cost table in
-// docs/physical-nonlinearity.md. 408 is the full candidate table the shipped
-// geometry produces — TestCoupledRenderIsBitExact asserts exactly that count at
-// MaxCoefficients = 4096 — so any cap at or above it retains the whole table.
+// docs/physical-nonlinearity.md. 408 is the full candidate table of the v0.2.0
+// drum — TestCoupledRenderIsBitExact asserts exactly that count at MaxCoefficients =
+// 4096. The default's film leaves 343, so there too that cap retains the whole table.
 type couplingBudget struct {
 	name            string
 	enabled         bool

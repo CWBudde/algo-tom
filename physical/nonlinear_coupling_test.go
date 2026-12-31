@@ -66,7 +66,9 @@ const (
 func TestCouplingUniformChannelReproducesBergerStrain(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	// A head without air: the closed form takes the integral of the squared shape from
+	// the modal mass, which is the film's alone only there.
+	config := earlierDrum()
 
 	modes, err := generateHeadModes(config, config.Batter)
 	if err != nil {
@@ -135,7 +137,9 @@ func TestCouplingUniformChannelReproducesBergerStrain(t *testing.T) {
 func TestCouplingSelectionRuleHoldsStructurallyAndNumerically(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	// The local quartic's rule, with the pumps it was stated for. The shipped drum's
+	// include the sine member of the (1,1).
+	config := earlierDrum()
 	config.Nonlinearity.Coupling.MaxCoefficients = maxCouplingCoefficients
 
 	modes, err := generateHeadModes(config, config.Batter)
@@ -279,13 +283,24 @@ func TestCouplingSelectionRuleHoldsStructurallyAndNumerically(t *testing.T) {
 func TestCouplingDiscreteGradientIsExact(t *testing.T) {
 	t.Parallel()
 
-	model, err := NewDoubleHead(DefaultPhysicalDrum())
+	for name, config := range shippedAndEarlier() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			checkDiscreteGradient(t, config)
+		})
+	}
+}
+
+func checkDiscreteGradient(t *testing.T, config PhysicalDrum) {
+	t.Helper()
+
+	model, err := NewDoubleHead(config)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	if !model.couplingActive {
-		t.Fatal("the shipped default did not build a coupling table")
+		t.Fatal("the drum did not build a coupling table")
 	}
 
 	if err := model.Trigger(1); err != nil {
@@ -370,13 +385,18 @@ func TestCouplingDiscreteGradientIsExact(t *testing.T) {
 func TestCouplingLosslessEnergyIsConserved(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
-	setUniformLoss(&config.Batter, 0)
-	setUniformLoss(&config.Resonant, 0)
-	config.Batter.RadiationLossPerSecond = 0
-	config.Resonant.RadiationLossPerSecond = 0
-	config.Cavity.LossPerSecond = 0
-	config.Attack.Enabled = false
+	for name, config := range shippedAndEarlier() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			config.Attack.Enabled = false
+			checkCoupledConservation(t, withoutLosses(config))
+		})
+	}
+}
+
+func checkCoupledConservation(t *testing.T, config PhysicalDrum) {
+	t.Helper()
 
 	model, err := NewDoubleHead(config)
 	if err != nil {
@@ -434,8 +454,18 @@ func TestCouplingLosslessEnergyIsConserved(t *testing.T) {
 func TestCouplingDissipatesWithShippedLosses(t *testing.T) {
 	t.Parallel()
 
+	for name, config := range shippedAndEarlier() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			checkDissipation(t, config)
+		})
+	}
+}
+
+func checkDissipation(t *testing.T, config PhysicalDrum) {
+	t.Helper()
+
 	for _, velocity := range []float64{0.2, 0.6, 1} {
-		config := DefaultPhysicalDrum()
 		config.Attack.Enabled = false
 
 		model, err := NewDoubleHead(config)
@@ -554,7 +584,9 @@ func TestCouplingExcitesModesTheStrikeCannotReach(t *testing.T) {
 func couplingModalPeaks(t *testing.T, coupled bool) ([]float64, []Mode, map[int]bool) {
 	t.Helper()
 
-	config := DefaultPhysicalDrum()
+	// The weak air spring again. With the full one the air carries the pumps' m = 1 into
+	// every other m = 1 mode, and "only the coupling reaches it" is no longer true there.
+	config := earlierDrum()
 	config.Attack.Enabled = false
 	config.Nonlinearity.Coupling.Enabled = coupled
 
@@ -696,7 +728,9 @@ func linearSlope(inputs, outputs []float64) float64 {
 func couplingAttackCentroid(t *testing.T, coupled bool, velocity float64) float64 {
 	t.Helper()
 
-	config := DefaultPhysicalDrum()
+	// The half-sine and the local quartic, for which the claim was made. On the shipped
+	// drum the free tension brightens the attack as much by itself.
+	config := earlierDrum()
 	config.Attack.Enabled = false
 	config.Nonlinearity.Coupling.Enabled = coupled
 
@@ -884,11 +918,11 @@ func TestCouplingSolveIterationsStayBounded(t *testing.T) {
 	}
 }
 
-// softStrikeDrum is the default drum as it was when the digests of the pre-coupling
+// softStrikeDrum is the earlier default drum as it was when the digests of the pre-coupling
 // tree were captured: struck at 3 m/s, with that strike's gain and tension cap.
 // Taking new digests at the new defaults would leave this code agreeing with itself.
 func softStrikeDrum() PhysicalDrum {
-	config := DefaultPhysicalDrum()
+	config := earlierDrum()
 	config.Strike.VelocityMPerS = 3
 	config.Nonlinearity.MaximumTensionRatio = 0.2
 	config.Pickup.OutputGain = softStrikeOutputGain
@@ -990,7 +1024,7 @@ func TestCouplingDisabledMatchesTheShippedEngine(t *testing.T) {
 
 // TestCoupledRenderIsBitExact pins the coupled audio path itself.
 //
-// The shipped default retains 256 of the candidate coefficients; raising
+// The earlier default, which the digests were taken on, retains 256 of the candidate coefficients; raising
 // MaxCoefficients past the candidate count retains all 408, which is a longer
 // walk over a different table and so must be a different render. The counts are
 // asserted rather than assumed, because two equal digests here would otherwise
@@ -999,45 +1033,42 @@ func TestCouplingDisabledMatchesTheShippedEngine(t *testing.T) {
 func TestCoupledRenderIsBitExact(t *testing.T) {
 	t.Parallel()
 
-	shipped := DefaultPhysicalDrum()
-	if !shipped.Nonlinearity.Coupling.Enabled {
-		t.Fatal("the shipped default no longer enables the coupling")
-	}
+	capped := earlierDrum()
 
-	shippedModel, shippedDigest := couplingRenderDigest(t, shipped)
-	shippedCount := shippedModel.CouplingCoefficientCount()
-	t.Logf("shipped: %d coefficients, digest %s", shippedCount, shippedDigest)
+	cappedModel, cappedDigest := couplingRenderDigest(t, capped)
+	cappedCount := cappedModel.CouplingCoefficientCount()
+	t.Logf("capped: %d coefficients, digest %s", cappedCount, cappedDigest)
 
-	if shippedCount != shipped.Nonlinearity.Coupling.MaxCoefficients {
+	if cappedCount != capped.Nonlinearity.Coupling.MaxCoefficients {
 		t.Fatalf(
-			"the shipped table holds %d coefficients, want the %d cap",
-			shippedCount,
-			shipped.Nonlinearity.Coupling.MaxCoefficients,
+			"the capped table holds %d coefficients, want the %d cap",
+			cappedCount,
+			capped.Nonlinearity.Coupling.MaxCoefficients,
 		)
 	}
 
 	// Any cap above the candidate count retains the whole table, and 4096 is
 	// both the validator's ceiling and an order of magnitude past the 408
 	// candidates the shipped geometry produces.
-	full := DefaultPhysicalDrum()
+	full := earlierDrum()
 	full.Nonlinearity.Coupling.MaxCoefficients = 4096
 
 	fullModel, fullDigest := couplingRenderDigest(t, full)
 	fullCount := fullModel.CouplingCoefficientCount()
 	t.Logf("full table: %d coefficients, digest %s", fullCount, fullDigest)
 
-	if fullCount <= shippedCount {
+	if fullCount <= cappedCount {
 		t.Fatalf(
-			"the uncapped table holds %d coefficients, not more than the shipped %d",
+			"the uncapped table holds %d coefficients, not more than the capped %d",
 			fullCount,
-			shippedCount,
+			cappedCount,
 		)
 	}
 
-	if shippedDigest != coupledRenderDigest {
+	if cappedDigest != coupledRenderDigest {
 		t.Fatalf(
 			"coupled render digest %s, want %s",
-			shippedDigest,
+			cappedDigest,
 			coupledRenderDigest,
 		)
 	}
@@ -1191,11 +1222,20 @@ func TestObserveReusesCurrentChannelValues(t *testing.T) {
 //
 // The kernel cannot read the 144-byte Mode struct — a vector load needs
 // contiguous float64 — so the mirrors are not an optimisation that can be
-// dropped. Exact equality, because they are copies, not computations.
+// dropped. Exact equality, because both sides are the same arithmetic.
 func TestModeArraysMirrorTheBank(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	for name, config := range shippedAndEarlier() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			checkModeMirrors(t, config)
+		})
+	}
+}
+
+func checkModeMirrors(t *testing.T, config PhysicalDrum) {
+	t.Helper()
 
 	model, err := NewDoubleHead(config)
 	if err != nil {
@@ -1205,8 +1245,11 @@ func TestModeArraysMirrorTheBank(t *testing.T) {
 	for index := range model.modes {
 		mode := &model.modes[index]
 
-		if got := model.modeWavenumberPerM[index]; got != mode.WavenumberPerM {
-			t.Fatalf("mode %d wavenumber mirror %g, bank %g", index, got, mode.WavenumberPerM)
+		// The one mirror that is not a plain copy: the kernel forms T k²/sigma with the
+		// film's sigma, and the air the mode carries is put into k.
+		wavenumber := mode.WavenumberPerM / math.Sqrt(1+mode.AddedMassRatio)
+		if got := model.modeWavenumberPerM[index]; got != wavenumber {
+			t.Fatalf("mode %d wavenumber mirror %g, bank %g", index, got, wavenumber)
 		}
 
 		want := mode.AngularFrequency * mode.AngularFrequency
@@ -1275,13 +1318,12 @@ func TestSingleHeadModeArraysMirrorTheBank(t *testing.T) {
 }
 
 // TestChannelTensionsStayBelowTheirCap holds the coupling to the same bound as the
-// uniform tension. Without it the coupling takes over at a hard strike, and the
-// default drum bends by 324 cents where real toms reach 130 to 165
-// (objective-validation Result 24c).
+// uniform tension where that one is configured, as every drum before the free tension
+// has it: a channel that outgrows it would carry the bend alone.
 func TestChannelTensionsStayBelowTheirCap(t *testing.T) {
 	t.Parallel()
 
-	config := isolatedNonlinearConfig()
+	config := isolatedNonlinear(earlierDrum())
 	config.Strike.VelocityMPerS = 14
 
 	model, err := NewDoubleHead(config)

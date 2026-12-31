@@ -7,12 +7,22 @@ import (
 	algofft "github.com/cwbudde/algo-fft"
 )
 
-// Measured two-headed drums separate the two (0,1) branches by 10–20 %: Fischer
-// (Modal Analysis of a Snare Drum, Illinois 2014) found 186 Hz with one head and
-// 215 Hz once the resonant head was added at unchanged tuning, a ratio of 1.16.
+// What two-headed drums measure, as ratios of their own lines, which no assumption
+// about film or geometry enters.
+//
+// The two (0,1) branches: 240 and 366 Hz, 1.53 (Wagner 2006, Table 4.3, 14x5 in snare);
+// 182 and 330, 1.81 (Rossing's snare, in Gough 2007, Fig. 15.119); 101 and 191, 1.89
+// (Bork & Meyer's 32 cm tom, in Fletcher & Rossing). The 1.16 this file used to ask for
+// is Fischer's 186 and 215 Hz, one head against two and not two branches of one drum.
+//
+// The (1,1) line over the lower (0,1): the ten tunings of a 12x9 in tom in Richardson
+// 2010, Table 6.5, run from 1.32 to 1.76 for the batter head.
 const (
-	minimumCavitySplitRatio = 1.10
-	maximumCavitySplitRatio = 1.20
+	smallestBranchRatio = 1.53
+	largestBranchRatio  = 1.89
+
+	smallestDipoleRatio = 1.32
+	largestDipoleRatio  = 1.76
 )
 
 // spectralPeak is one local maximum of a rendered spectrum, in dB relative to
@@ -91,114 +101,64 @@ func centreHitPeaks(t *testing.T, config PhysicalDrum, limitHz float64) []spectr
 	return peaks
 }
 
-// firstOvertoneFamilyHz is just below the lowest uncoupled (0,2), which at the
-// retuned default is 344.5 Hz on the batter and 371.8 Hz on the resonant head.
-// Cavity stiffening only ever raises an axisymmetric branch, so no member of the
-// (0,2) family can appear below this and anything that does belongs to the (0,1)
-// doublet.
-//
-// This has to follow the tuning. It was 235 Hz against the old 600 N/m default,
-// where the (0,2) sat at 238.9 Hz — below the retuned drum's *stiffened*
-// fundamental branch, so the rigid-cavity comparison stopped finding anything at
-// all rather than failing on its own terms.
-const firstOvertoneFamilyHz = 340.0
-
-// axisymmetricDoublet returns the unstiffened and stiffened (0,1) branches. The
-// unstiffened one is the lowest peak — interlacing keeps it between the two
-// heads' uncoupled (0,1) frequencies whatever the stiffness is — and the
-// stiffened one is the loudest peak above it that still belongs to the family.
-func axisymmetricDoublet(t *testing.T, peaks []spectralPeak) (spectralPeak, spectralPeak) {
-	t.Helper()
-
-	if len(peaks) == 0 {
-		t.Fatal("no spectral peaks found")
-	}
-	lower := peaks[0]
-
-	upper := spectralPeak{levelDB: math.Inf(-1)}
-	for _, peak := range peaks[1:] {
-		if peak.frequencyHz > firstOvertoneFamilyHz {
-			break
-		}
-		if peak.levelDB > upper.levelDB {
-			upper = peak
-		}
-	}
-	if math.IsInf(upper.levelDB, -1) {
-		t.Fatalf(
-			"no stiffened (0,1) branch between %.1f and %.1f Hz; peaks were %v",
-			lower.frequencyHz, firstOvertoneFamilyHz, peaks,
-		)
-	}
-	return lower, upper
-}
-
-// TestDefaultCavitySplitMatchesMeasuredDrums is the S3 exit condition: the
-// fitted stiffness has to put the (0,1) doublet where measurements do.
-func TestDefaultCavitySplitMatchesMeasuredDrums(t *testing.T) {
+// TestTheShippedDoubletIsThatOfATwoHeadedDrum holds the shipped drum to those ratios.
+// air_load_drums_test.go predicts the published drums themselves; this says the default
+// is a drum of their kind. It also has the (1,1) between the two branches, as Wagner's
+// and Bork & Meyer's do.
+func TestTheShippedDoubletIsThatOfATwoHeadedDrum(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
-	lower, upper := axisymmetricDoublet(t, centreHitPeaks(t, config, 700))
-	ratio := upper.frequencyHz / lower.frequencyHz
-	t.Logf(
-		"(0,1) doublet %.1f Hz / %.1f Hz (%.1f dB), ratio %.4f",
-		lower.frequencyHz, upper.frequencyHz, upper.levelDB, ratio,
-	)
+	branches := func(stiffnessScale float64) (lower, upper, dipole float64) {
+		config := DefaultPhysicalDrum()
+		config.Cavity.StiffnessScale = stiffnessScale
+		model := buildDrum(t, config)
+		doublet := linearModes(t, model, 0, 2)
 
-	if ratio < minimumCavitySplitRatio || ratio > maximumCavitySplitRatio {
-		t.Fatalf(
-			"(0,1) doublet ratio %.4f (%.1f / %.1f Hz), want [%.2f, %.2f]",
-			ratio, lower.frequencyHz, upper.frequencyHz,
-			minimumCavitySplitRatio, maximumCavitySplitRatio,
-		)
+		return doublet[0].hz, doublet[1].hz, linearModes(t, model, 1, 1)[0].hz
+	}
+
+	lower, upper, dipole := branches(DefaultPhysicalDrum().Cavity.StiffnessScale)
+	t.Logf("(0,1) at %.1f and %.1f Hz, ratio %.3f; (1,1) at %.1f Hz, ratio %.3f",
+		lower, upper, upper/lower, dipole, dipole/lower)
+
+	if ratio := upper / lower; ratio < smallestBranchRatio || ratio > largestBranchRatio {
+		t.Errorf("branch ratio %.3f, measured drums have %.2f to %.2f",
+			ratio, smallestBranchRatio, largestBranchRatio)
+	}
+
+	if ratio := dipole / lower; ratio < smallestDipoleRatio || ratio > largestDipoleRatio {
+		t.Errorf("(1,1) at %.3f of the fundamental, the measured tom has %.2f to %.2f",
+			ratio, smallestDipoleRatio, largestDipoleRatio)
+	}
+
+	if dipole <= lower || dipole >= upper {
+		t.Errorf("(1,1) at %.1f Hz is not between the branches at %.1f and %.1f", dipole, lower, upper)
+	}
+
+	// The control: the spring the drum had while the target was 1.16.
+	if lower, upper, _ := branches(0.083); upper/lower >= smallestBranchRatio {
+		t.Errorf("a scale of 0.083 also gives a ratio of %.3f, so the ratio decides nothing", upper/lower)
 	}
 }
 
-// TestDefaultCavityLeavesNoPartialWhereTom2Belongs guards the audible
-// consequence of getting the split wrong, which is not visible in the ratio
-// alone. The rigid stiffness drove the upper branch to 219.7 Hz at −3 dB,
-// landing a loud partial on top of the (2,1) at 221.8 Hz. Correcting the split
-// has to clear that region, not merely narrow the doublet.
-func TestDefaultCavityLeavesNoPartialWhereTom2Belongs(t *testing.T) {
+// TestACentreStrokeLeavesTheTwoOneRegionClear guards the audible side: a centre stroke
+// cannot excite the (2,1), so a loud partial in its place would be a branch of the
+// doublet or of the (0,2) that masks it in every other stroke.
+func TestACentreStrokeLeavesTheTwoOneRegionClear(t *testing.T) {
 	t.Parallel()
 
 	config := DefaultPhysicalDrum()
+	pair := linearModes(t, buildDrum(t, config), 2, 2)
+
 	for _, peak := range centreHitPeaks(t, config, 700) {
-		if peak.frequencyHz < 200 || peak.frequencyHz > 235 {
+		if peak.frequencyHz < 0.95*pair[0].hz || peak.frequencyHz > 1.05*pair[1].hz {
 			continue
 		}
+
 		if peak.levelDB > -10 {
-			t.Fatalf(
-				"partial at %.1f Hz is only %.1f dB down, want more than 10 dB "+
-					"below the fundamental so it does not mask the (2,1)",
-				peak.frequencyHz, peak.levelDB,
-			)
+			t.Errorf("partial at %.1f Hz is only %.1f dB down beside the (2,1) at %.1f and %.1f Hz",
+				peak.frequencyHz, peak.levelDB, pair[0].hz, pair[1].hz)
 		}
-	}
-}
-
-// TestRigidCavityStiffnessOverpredictsTheSplit records why
-// Cavity.StiffnessScale exists at all. Deriving the bulk stiffness from
-// rho*c^2/V — a rigid, sealed, piston-driven enclosure — more than doubles the
-// (0,1) instead of raising it by a sixth, so the scale is a required correction
-// rather than a spare knob left at a round number.
-func TestRigidCavityStiffnessOverpredictsTheSplit(t *testing.T) {
-	t.Parallel()
-
-	config := DefaultPhysicalDrum()
-	config.Cavity.StiffnessScale = 1
-	lower, upper := axisymmetricDoublet(t, centreHitPeaks(t, config, 700))
-	ratio := upper.frequencyHz / lower.frequencyHz
-	t.Logf("rigid-cavity doublet %.1f / %.1f Hz, ratio %.4f",
-		lower.frequencyHz, upper.frequencyHz, ratio)
-
-	if ratio <= maximumCavitySplitRatio {
-		t.Fatalf(
-			"rigid stiffness gave ratio %.4f, expected it to exceed the measured "+
-				"ceiling %.2f — if it no longer does, the fitted scale is obsolete",
-			ratio, maximumCavitySplitRatio,
-		)
 	}
 }
 

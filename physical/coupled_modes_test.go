@@ -9,8 +9,13 @@ import (
 
 // smallTom is an 8" x 8" drum, where the air spring is stiff against the heads and
 // the single-membrane formula is furthest from the pitch the model sounds.
-func smallTom() PhysicalDrum {
-	config := DefaultPhysicalDrum()
+func smallTom() PhysicalDrum { return shrunk(DefaultPhysicalDrum()) }
+
+// smallEarlierTom is the same size without the air the heads carry and with a softer
+// spring, where the single-head formulas hold.
+func smallEarlierTom() PhysicalDrum { return shrunk(earlierDrum()) }
+
+func shrunk(config PhysicalDrum) PhysicalDrum {
 	config.Quality = QualityDraft
 	config.Batter.RadiusM = 0.1016
 	config.Resonant.RadiusM = 0.1016
@@ -24,7 +29,7 @@ func smallTom() PhysicalDrum {
 func TestCoupledModesAreTheHeadsAloneWithoutTheAir(t *testing.T) {
 	t.Parallel()
 
-	config := smallTom()
+	config := smallEarlierTom()
 	config.Cavity.Coupling01 = 0
 
 	zero, err := BesselZero(0, 1)
@@ -60,7 +65,7 @@ func TestCoupledModesAreTheHeadsAloneWithoutTheAir(t *testing.T) {
 func TestIdenticalHeadsMoveTogetherWithoutCompressingTheAir(t *testing.T) {
 	t.Parallel()
 
-	config := smallTom()
+	config := smallEarlierTom()
 	config.Cavity.ModeCount = 1
 	config.Resonant = config.Batter
 	config.Resonant.AxisymmetricOnly = true
@@ -119,16 +124,25 @@ func TestIdenticalHeadsMoveTogetherWithoutCompressingTheAir(t *testing.T) {
 func TestCoupledModesSitOnTheModelsOwnResonances(t *testing.T) {
 	t.Parallel()
 
-	config := smallTom()
-	config.Cavity.LossPerSecond = 0
-
-	for _, head := range []*Head{&config.Batter, &config.Resonant} {
-		head.Loss0PerSecond = 0.01
-		head.Loss1MPerSecond = 0
-		head.Loss2M2PerSecond = 0
-		head.RadiationLossPerSecond = 0
-		head.ModeDecayCorrections = nil
+	for name, config := range map[string]PhysicalDrum{
+		"v0.2.0":  smallEarlierTom(),
+		"default": smallTom(),
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assertCoupledModesResonate(t, config)
+		})
 	}
+}
+
+func assertCoupledModesResonate(t *testing.T, config PhysicalDrum) {
+	t.Helper()
+
+	config.Cavity.LossPerSecond = 0
+	config.AirLoad.RadiationScale = 0
+
+	setUniformLoss(&config.Batter, 0.01)
+	setUniformLoss(&config.Resonant, 0.01)
 
 	model, err := NewDoubleHead(config)
 	if err != nil {

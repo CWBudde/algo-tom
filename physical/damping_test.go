@@ -2,14 +2,16 @@ package physical
 
 import (
 	"math"
+	"slices"
 	"testing"
 )
 
-// silenceLosses removes every loss channel from a head. Tests that check the
+// silenceLosses removes every loss channel a head has. Tests that check the
 // conservative core — exact state transitions, energy exchange, the passive
 // cavity solve, the discrete-gradient nonlinear update — need a genuinely
-// lossless configuration, so this must cover all four channels. Missing one
-// turns an energy-conservation assertion into an unexplained slow drift.
+// lossless configuration, and missing one channel turns an energy-conservation
+// assertion into an unexplained slow drift. Two channels are not the head's and
+// must be silenced beside this: AirLoad.RadiationScale and Cavity.LossPerSecond.
 func silenceLosses(head *Head) {
 	head.Loss0PerSecond = 0
 	head.Loss1MPerSecond = 0
@@ -42,7 +44,7 @@ func t60Milliseconds(decayRatePerSecond float64) float64 {
 	return 1000 * math.Log(1000) / decayRatePerSecond
 }
 
-// The constant-Q window the shipped loss law is calibrated to hold.
+// The constant-Q window the v0.2.0 loss law was calibrated to hold.
 //
 // Package-level rather than local to the test below, because
 // damping_band_test.go derives its own tolerance from this window: the shape
@@ -54,27 +56,21 @@ const (
 	targetZetaHighFactor = 1.35
 )
 
-// TestDefaultDampingHoldsConstantQ pins the *shape* of the decay law, not only
-// its scale. A bank damped at one uniform rate satisfies every other assertion
-// in this package while sounding like a struck sine bank rather than a drum,
-// which is how the flat law shipped: T60 has to fall with frequency.
-func TestDefaultDampingHoldsConstantQ(t *testing.T) {
+// TestLoss1HoldsConstantQAcrossTheBank pins what the k¹ term does to a whole bank:
+// one fraction of critical damping for every mode. The drum of v0.2.0 was built on
+// that law alone, but for the (0,1), which it corrected separately.
+//
+// It is not how a tom decays. See TestDefaultDampingAboveOneKilohertzIsARecordedToms
+// for the size and TestDefaultFundamentalRingsAsLongAsRecordedOnes for the (0,1).
+func TestLoss1HoldsConstantQAcrossTheBank(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	config := earlierDrum()
 	modes, err := generateHeadModes(config, config.Batter)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	// The (0,1) is deliberately over-damped relative to the series by the
-	// two-head correction, so the constant-Q band starts above it.
-	//
-	// 0.72 %, not the 1.1 % this was written against: the retuned default holds
-	// the ζ the old coefficients happened to produce at the top of B.TUNE's old
-	// range, which is the tuning that sounded right. RetuneTension now keeps this
-	// number fixed across the knob's whole travel, where it used to run from
-	// 2.20 % to 0.72 %.
 	for _, mode := range modes {
 		if mode.AzimuthalOrder == 0 && mode.RadialOrder == 1 {
 			continue
@@ -96,128 +92,166 @@ func TestDefaultDampingHoldsConstantQ(t *testing.T) {
 	}
 }
 
-// TestDefaultDampingDecaysFasterWithFrequency is the coarse, law-independent
-// version of the same property: the highest retained mode must die much sooner
-// than the lowest. Under the former flat law this ratio was 1.0.
-func TestDefaultDampingDecaysFasterWithFrequency(t *testing.T) {
+// Slopes of T60 against frequency in the six recorded sets of one 12-inch tom, four
+// tunings and two strike positions, as the median over all pairs of partials.
+const (
+	recordedDecaySlopeSteep = -1.15
+	recordedDecaySlopeFlat  = -0.73
+)
+
+// TestDefaultDampingAboveOneKilohertzIsARecordedToms holds the size of the film loss.
+// Radiation is small up there, so it shows on its own: 611 recorded partials above
+// 1 kHz have a median zeta of 0.21 % and none exceeds 0.62 %, and the medians of the
+// 12-inch sets run from 0.14 to 0.31 % (Result 27a).
+func TestDefaultDampingAboveOneKilohertzIsARecordedToms(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
-	modes, err := generateHeadModes(config, config.Batter)
+	modes, err := GenerateModes(DefaultPhysicalDrum())
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	lowest, highest := modes[0], modes[0]
+	var zetas []float64
+
 	for _, mode := range modes {
-		if mode.AzimuthalOrder == 0 && mode.RadialOrder == 1 {
-			continue
-		}
-		if lowest.AzimuthalOrder == 0 && lowest.RadialOrder == 1 {
-			lowest, highest = mode, mode
-		}
-		if mode.FrequencyHz < lowest.FrequencyHz {
-			lowest = mode
-		}
-		if mode.FrequencyHz > highest.FrequencyHz {
-			highest = mode
+		if mode.FrequencyHz > 1000 {
+			zetas = append(zetas, 100*mode.DecayRatePerSecond/mode.AngularFrequency)
 		}
 	}
 
-	frequencyRatio := highest.FrequencyHz / lowest.FrequencyHz
-	decayRatio := highest.DecayRatePerSecond / lowest.DecayRatePerSecond
-	t.Logf(
-		"%.1f Hz T60 %.0f ms -> %.1f Hz T60 %.0f ms (frequency x%.2f, decay x%.2f)",
-		lowest.FrequencyHz,
-		t60Milliseconds(lowest.DecayRatePerSecond),
-		highest.FrequencyHz,
-		t60Milliseconds(highest.DecayRatePerSecond),
-		frequencyRatio,
-		decayRatio,
-	)
+	slices.Sort(zetas)
 
-	// Constant Q would make the two ratios equal; the frequency-independent
-	// floor keeps the decay ratio slightly below that.
-	if decayRatio < 0.8*frequencyRatio {
-		t.Errorf(
-			"decay rate grew x%.2f across a x%.2f frequency span, want near-proportional",
-			decayRatio,
-			frequencyRatio,
-		)
+	median, largest := zetas[len(zetas)/2], zetas[len(zetas)-1]
+	t.Logf("%d modes above 1 kHz: median zeta %.3f %%, largest %.3f %%", len(zetas), median, largest)
+
+	if median < 0.14 || median > 0.31 {
+		t.Errorf("median zeta %.3f %%, the recorded 12-inch sets have 0.14 to 0.31", median)
+	}
+
+	if largest > 0.62 {
+		t.Errorf("largest zeta %.3f %%, no recorded partial exceeds 0.62", largest)
 	}
 }
 
-// TestDefaultFundamentalDecaysFastest covers S2 directly. A two-headed drum
-// loses the axisymmetric fundamental fastest, into the cavity and the opposite
-// head; the shipped model had it ringing longest of every mode, which is the
-// single most audible defect of the voice.
-func TestDefaultFundamentalDecaysFastest(t *testing.T) {
+// TestDefaultDampingFallsWithFrequencyAsRecorded reads the shape of the decay the way
+// it was read off the recordings, over all partials and with the fundamental in. A bank
+// damped at one uniform rate has slope 0.
+func TestDefaultDampingFallsWithFrequencyAsRecorded(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
-	for name, head := range map[string]Head{
-		"batter":   config.Batter,
-		"resonant": config.Resonant,
-	} {
-		modes, err := generateHeadModes(config, head)
-		if err != nil {
+	modes, err := GenerateModes(DefaultPhysicalDrum())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var slopes []float64
+
+	for first, low := range modes {
+		for _, high := range modes[first+1:] {
+			// The two members of a split pair say nothing about a slope.
+			if high.FrequencyHz > 1.01*low.FrequencyHz {
+				slopes = append(slopes, math.Log(low.DecayRatePerSecond/high.DecayRatePerSecond)/
+					math.Log(high.FrequencyHz/low.FrequencyHz))
+			}
+		}
+	}
+
+	slices.Sort(slopes)
+
+	slope := slopes[len(slopes)/2]
+	t.Logf("T60 falls as f^%.2f", slope)
+
+	if slope < recordedDecaySlopeSteep || slope > recordedDecaySlopeFlat {
+		t.Errorf("T60 falls as f^%.2f, recorded 12-inch sets as f^%.2f to f^%.2f",
+			slope, recordedDecaySlopeFlat, recordedDecaySlopeSteep)
+	}
+}
+
+// TestDefaultFundamentalRingsAsLongAsRecordedOnes replaces a claim that did not hold: a
+// fundamental that dies first, in 0.21 s, was measured on a snare. A 12-inch tom rings
+// at its fundamental for 2.8 s at 137 Hz and for 1.1 s at 177 Hz (Result 27b), and
+// the shipped 150 Hz lies between.
+//
+// What does die fast is the other (0,1). There the heads move against each other and
+// push the air out like a loudspeaker; the low partials of recorded toms that could be
+// it last 0.24 to 0.29 s.
+func TestDefaultFundamentalRingsAsLongAsRecordedOnes(t *testing.T) {
+	t.Parallel()
+
+	model := buildDrum(t, DefaultPhysicalDrum())
+	branches := linearModes(t, model, 0, 2)
+	fundamental, breathing := branches[0], branches[1]
+	t.Logf("%.1f Hz rings %.2f s, %.1f Hz rings %.2f s",
+		fundamental.hz, fundamental.t60(), breathing.hz, breathing.t60())
+
+	// Opposite signs of the flow out of the shell cancel when the heads move together.
+	if fundamental.batterFlow*fundamental.resonantFlow >= 0 ||
+		breathing.batterFlow*breathing.resonantFlow <= 0 {
+		t.Fatal("the lower (0,1) is not the one in which the heads move together")
+	}
+
+	if t60 := fundamental.t60(); t60 < 1 || t60 > 2.5 {
+		t.Errorf("the fundamental rings %.2f s, want 1 to 2.5", t60)
+	}
+
+	if t60 := breathing.t60(); t60 > 0.3 {
+		t.Errorf("the heads moving apart ring %.2f s, want at most 0.3", t60)
+	}
+
+	// And the engine renders what the eigenvalues say, at a full strike too.
+	for _, velocity := range []float64{0.05, 1} {
+		model.Reset()
+
+		if err := model.Trigger(velocity); err != nil {
 			t.Fatal(err)
 		}
 
-		fundamental, ok := modeByOrder(modes, 0, 1)
-		if !ok {
-			t.Fatalf("%s: no (0,1) mode retained", name)
-		}
+		signal := make([]float64, int(bandRenderSeconds*model.Config().SampleRateHz))
+		model.Render(signal)
 
-		// Constant Q means modes far above the fundamental legitimately decay
-		// faster in absolute terms, so the comparison is against the low band
-		// the fundamental competes with. Under the shipped flat law the (0,1)
-		// was the slowest mode of the whole bank.
-		lowBandCeilingHz := 3 * fundamental.FrequencyHz
-		for _, mode := range modes {
-			if mode.AzimuthalOrder == 0 && mode.RadialOrder == 1 {
-				continue
-			}
-			if mode.FrequencyHz > lowBandCeilingHz {
-				continue
-			}
-			if mode.DecayRatePerSecond >= fundamental.DecayRatePerSecond {
-				t.Errorf(
-					"%s: (%d,%d) at %.1f Hz decays at %.2f /s, "+
-						"faster than the (0,1) at %.2f /s",
-					name,
-					mode.AzimuthalOrder,
-					mode.RadialOrder,
-					mode.FrequencyHz,
-					mode.DecayRatePerSecond,
-					fundamental.DecayRatePerSecond,
-				)
-
-				break
-			}
-		}
-
-		// A thump, not a boing, and the number the anchor is stated in is the
-		// T60, not the ζ. The correction is set to hold the fundamental at about
-		// 210 ms, which is the length the drum had at the tuning that sounded
-		// right; ζ then follows from wherever the pitch is, and at the retuned
-		// 150 Hz default it comes out near 3.4 % rather than the 5 % that the
-		// 104 Hz default produced from the same rate.
-		//
-		// The property this file is about is the one asserted above: the
-		// fundamental is the shortest partial in the low band. At 3.4 % against
-		// the band's 0.72 % it still is, by a factor of nearly five.
-		zeta := fundamental.DecayRatePerSecond / fundamental.AngularFrequency
-		t60 := t60Milliseconds(fundamental.DecayRatePerSecond)
-		t.Logf("%s (0,1): %.2f Hz, zeta %.4f, T60 %.0f ms",
-			name, fundamental.FrequencyHz, zeta, t60)
-		if t60 < 150 || t60 > 300 {
-			t.Errorf("%s (0,1) T60 = %.0f ms, want near 210", name, t60)
-		}
-		if zeta < 0.025 || zeta > 0.05 {
-			t.Errorf("%s (0,1) zeta = %.4f, want near 0.034", name, zeta)
+		rendered := bandT60(t, signal, fundamental.hz, model.Config().SampleRateHz)
+		if math.Abs(rendered/fundamental.t60()-1) > 0.05 {
+			t.Errorf("velocity %.2f renders a fundamental of %.2f s, the linear drum has %.2f",
+				velocity, rendered, fundamental.t60())
 		}
 	}
+}
+
+// TestTheFrequencyTiltCannotMakeAModeRingForever covers D.TILT at 0, which removes the
+// k¹ and k² terms and leaves a mode that does not radiate with Loss0 alone. That is what
+// Loss0 is for: 0.5 /s is 13.8 s for the bare film, and the air the (3,1) and (4,1)
+// carry stretches it by a sixth, to 15.9 s.
+func TestTheFrequencyTiltCannotMakeAModeRingForever(t *testing.T) {
+	t.Parallel()
+
+	config := DefaultPhysicalDrum()
+	for _, head := range []*Head{&config.Batter, &config.Resonant} {
+		head.Loss1MPerSecond = 0
+		head.Loss2M2PerSecond = 0
+	}
+
+	model := buildDrum(t, config)
+	heads := make(map[int]int)
+
+	for _, mode := range model.modes {
+		if mode.Orientation == OrientationCosine {
+			heads[mode.AzimuthalOrder]++
+		}
+	}
+
+	longest := 0.0
+
+	for order, count := range heads {
+		for _, mode := range linearModes(t, model, order, count) {
+			longest = max(longest, mode.t60())
+
+			if mode.t60() > 16 {
+				t.Errorf("order %d at %.1f Hz rings %.1f s", order, mode.hz, mode.t60())
+			}
+		}
+	}
+
+	t.Logf("the longest mode rings %.1f s", longest)
 }
 
 // TestModalDecayLawIsSeparableByTerm keeps the three coefficients individually
@@ -248,13 +282,13 @@ func TestModalDecayLawIsSeparableByTerm(t *testing.T) {
 	}
 }
 
-// TestLoss1ProducesConstantQOnAnIdealMembrane checks the calibration identity
-// the defaults are derived from: on a membrane where ω = c·k, choosing
-// d1 = ζ·c makes ζ exactly frequency-independent.
+// TestLoss1ProducesConstantQOnAnIdealMembrane checks the identity behind Loss1: on a
+// membrane where ω = c·k, and with no air to carry, choosing d1 = ζ·c makes ζ exactly
+// frequency-independent.
 func TestLoss1ProducesConstantQOnAnIdealMembrane(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	config := earlierDrum()
 	head := config.Batter
 	silenceLosses(&head)
 
@@ -286,29 +320,21 @@ func TestLoss1ProducesConstantQOnAnIdealMembrane(t *testing.T) {
 	}
 }
 
-// TestTheLongestRingingModeIsTheLowestUncorrectedOne states the shape of the
-// loss law as a property rather than as a description, because that shape is
-// PLAN item N3's defect and the item named the wrong mode for it.
+// TestTheLongestRingingModeIsTheLowestUncorrectedOne states the shape of the v0.2.0
+// loss law as a property, because PLAN item N3 named the wrong mode for its defect.
 //
-// γ is monotone in k — d0 + d1k + d2k² plus a radiation term that is small
-// everywhere — with exactly one exception, the (0,1) correction. So the mode
-// that rings longest is forced: it is the lowest-wavenumber mode that the
-// correction table does not name, and today that is the (1,1). Nothing about
-// this is a tuning accident, and no value of DAMP or D.TILT moves it, because
-// both scale the whole law.
+// There γ is monotone in k — d0 + d1k + d2k² plus a radiation term that is small
+// everywhere — with exactly one exception, the (0,1) correction. So the mode that rings
+// longest is forced: it is the lowest-wavenumber mode the correction table does not
+// name, the (1,1), and no value of DAMP or D.TILT moves it, because both scale the
+// whole law. N3's instance, a mode at 186 Hz with a T60 of 1.81 s, is that (1,1) at a
+// fitted config, and not the (0,1) doublet it proposed to damp.
 //
-// The consequence for N3 is the reason this is pinned. Its instance — "a mode at
-// 186 Hz with T60 1.81 s, the longest-ringing thing the model produces" — is that
-// (1,1), seen at the fitted config where the law is scaled down by about 2.6x.
-// It is not the coupled (0,1) doublet, which is what N3 prescribed damping, and
-// which the correction table already damps by more than twice its structural
-// rate. Damping the doublet harder cannot move the longest mode. Anything that
-// does has to either put a second entry in the correction table or give the law
-// a shape it does not have.
+// The default has no correction, and with radiation computed the law is not monotone.
 func TestTheLongestRingingModeIsTheLowestUncorrectedOne(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	config := earlierDrum()
 
 	modes, err := generateHeadModes(config, config.Batter)
 	if err != nil {

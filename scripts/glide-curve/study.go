@@ -71,21 +71,21 @@ var scales = []float64{1, 2, 4, 8, 16, 32}
 var strikeSpeeds = []float64{3, 6, 9, 12}
 
 func index(label string) int {
-	return slices.IndexFunc(tomparams.Specs(), func(spec tomparams.Spec) bool { return spec.Label == label })
+	return slices.IndexFunc(frozenSpecs, func(spec tomparams.Spec) bool { return spec.Label == label })
 }
 
 func set(bank []float64, label string, value float64) {
 	at := index(label)
-	bank[at] = tomparams.Specs()[at].Unmap(value)
+	bank[at] = frozenSpecs[at].Unmap(value)
 }
 
 func drawBank(seed int64) []float64 {
 	random := rand.New(rand.NewSource(seed))
-	bank := tomparams.Defaults()
+	bank := frozenDefaults()
 
 	// In table order and past the parameters that are not kept, so that these are
 	// the drums known-drum calls random-N.
-	for position, spec := range tomparams.Specs() {
+	for position, spec := range frozenSpecs {
 		switch spec.Label {
 		case "SIZE", "DEPTH":
 			bank[position] = spec.Unmap(headMetres)
@@ -115,14 +115,7 @@ func render(bank []float64, velocity float64) ([]float64, error) {
 // set them, which reaches past the end of the NLIN knob, and sets how fast a
 // full strike is.
 func renderBeyond(bank []float64, velocity, scale, speed float64) ([]float64, error) {
-	config, err := tomparams.Config(bank, tomparams.NeutralDecayAmount, renderRateHz)
-	if err != nil {
-		return nil, err
-	}
-
-	// Results 23 and 24 were measured before tomparams scaled the coefficients with
-	// the head's area, so that factor comes out again.
-	scale *= math.Pow(config.Batter.RadiusM/physical.DefaultPhysicalDrum().Batter.RadiusM, 2)
+	config := frozenConfig(bank)
 	config.Nonlinearity.BatterTensionCoefficientNPerM3 *= scale
 	config.Nonlinearity.ResonantTensionCoefficientNPerM3 *= scale
 	config.Strike.VelocityMPerS = speed

@@ -22,7 +22,8 @@ const (
 )
 
 // paperCavityScales are the stiffness scales the cavity figure compares: the
-// uncoupled limit, the shipped fitted value, and the rigid-enclosure ceiling.
+// uncoupled limit, the value fitted to a snare that shipped until v0.2.0, and the rigid
+// enclosure, which ships now.
 var paperCavityScales = [...]float64{0, 0.083, 1}
 
 // paperAttackBandRatios mirrors attackBandRatios, which is unexported. It is

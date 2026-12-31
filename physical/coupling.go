@@ -636,8 +636,8 @@ type couplingCandidate struct {
 // audio path.
 //
 // The table depends only on the retained (m, n, orientation) list and on R, so it
-// is invariant under tension, surface density, bending stiffness, losses and
-// RetuneTension — but it is rebuilt with the bank anyway, because
+// is invariant under tension, surface density, bending stiffness and losses — but it
+// is rebuilt with the bank anyway, because
 // NewDoubleHead is the only thing that builds one.
 func buildCouplingTable(config PhysicalDrum, modes []Mode) couplingTable {
 	coupling := config.Nonlinearity.Coupling

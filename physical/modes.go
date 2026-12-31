@@ -497,23 +497,24 @@ func splitAngularFrequency(
 }
 
 // ModalDecayRatePerSecond evaluates the structural loss law
-// d(k) = d0 + d1*k + d2*k². Radiation loss and optional measured residuals
-// remain separate in Mode so calibration can distinguish their causes.
+// d(k) = d0 + d1*k + d2*k², the loss of the bare film. The air a mode carries slows
+// it, and radiation loss and an optional per-mode correction come on top; Mode keeps
+// the three apart so calibration can distinguish their causes.
 //
 // The k¹ term carries constant Q. Without it the law cannot express a fixed
 // fraction of critical damping at all: d0 alone gives T60 independent of
-// frequency and d2 alone gives T60 ∝ 1/f², where the measured membrane
-// behaviour is T60 ∝ 1/f.
+// frequency and d2 alone gives T60 ∝ 1/f², where recorded 12-inch toms show
+// exponents between -0.73 and -1.15 over their partials.
 func ModalDecayRatePerSecond(head Head, wavenumberPerM float64) float64 {
 	return head.Loss0PerSecond +
 		head.Loss1MPerSecond*wavenumberPerM +
 		head.Loss2M2PerSecond*wavenumberPerM*wavenumberPerM
 }
 
-// modalRadiationAmplitude is the older, fitted way to apportion radiation loss, and
-// against a field solution of the 12-inch default it has the wrong size for m = 0,
-// 0.2 /s where one head alone loses 17. AirLoad computes the loss instead; use one or
-// the other.
+// modalRadiationAmplitude is the older, fitted way to apportion radiation loss, scaled
+// by Head.RadiationLossPerSecond. Against a field solution of the v0.2.0 drum it has
+// the wrong size for m = 0, 0.2 /s where one head alone loses 17. AirLoad computes the
+// loss instead and is what the default uses; use one or the other.
 //
 // It is a radiation *efficiency*, used only to apportion
 // radiation damping across the mode series. It is deliberately not the output
@@ -736,46 +737,4 @@ func bisectBesselRoot(order int, left, right, leftValue float64) float64 {
 // whole mode series.
 func WaveSpeedMPerS(head Head) float64 {
 	return math.Sqrt(head.TensionNPerM / head.SurfaceDensityKgPerM2)
-}
-
-// RetuneTension sets a head's tension and rescales the loss terms that constant
-// Q makes proportional to the wave speed, so that the tuning knob changes the
-// drum's pitch and not its ring.
-//
-// The coefficients on Head are quoted at whatever tension the head carries when
-// this is called. Constant ζ means γ = ζω = ζ·c·k, so the k¹ coefficient *is*
-// ζc; the k² coefficient is the same statement one order out; and the (0,1)
-// correction stands for a coupling loss, which is a fraction of that mode's own
-// ω. All three are therefore proportional to c = √(T/σ). Loss0PerSecond is a
-// frequency-independent floor and by definition does not move.
-// RadiationLossPerSecond also stays put: its frequency dependence lives in the
-// radiation amplitude it multiplies, not in the coefficient.
-//
-// The rule is a choice for the product and not a law of drums. Recordings of real
-// toms at several tunings do not show a constant ζ: above 1 kHz it falls as the
-// pitch rises, about as 1/c, which means the loss at a given k does not grow with
-// the tension. With AirLoad.RadiationScale at 1 the part of the loss that does grow
-// with tension is computed, and d1 should then be left alone. See
-// docs/physical-calibration.md.
-//
-// Without this the tuning knob is secretly a sustain control. Measured on the
-// shipped coefficients, ζ ran from 2.20 % at the bottom of B.TUNE's range to
-// 0.72 % at the top, which stretched a 300 Hz partial's T60 from 0.166 s to
-// 0.423 s — so "it only sounds good at high B.TUNE" was in part a report about
-// decay length, not pitch.
-func RetuneTension(head *Head, tensionNPerM float64) {
-	if head.TensionNPerM <= 0 || tensionNPerM <= 0 {
-		head.TensionNPerM = tensionNPerM
-
-		return
-	}
-
-	speedRatio := math.Sqrt(tensionNPerM / head.TensionNPerM)
-	head.TensionNPerM = tensionNPerM
-	head.Loss1MPerSecond *= speedRatio
-	head.Loss2M2PerSecond *= speedRatio
-
-	for index := range head.ModeDecayCorrections {
-		head.ModeDecayCorrections[index].DecayRatePerSecond *= speedRatio
-	}
 }
