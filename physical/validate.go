@@ -274,6 +274,14 @@ func validateNonlinearity(config PhysicalDrum) error {
 		return err
 	}
 
+	switch nonlinearity.TensionLimit {
+	case TensionLimitConfigured, TensionLimitRetainedModes:
+	default:
+		return fmt.Errorf(
+			"%w: nonlinearity.tensionLimit=%q", ErrInvalidConfig, nonlinearity.TensionLimit,
+		)
+	}
+
 	if !nonlinearity.Enabled {
 		return nil
 	}
@@ -285,6 +293,11 @@ func validateNonlinearity(config PhysicalDrum) error {
 			"%w: enabled nonlinearity has no positive tension coefficient",
 			ErrInvalidConfig,
 		)
+	}
+
+	if nonlinearity.TensionLimit == TensionLimitRetainedModes {
+		// The limit follows from the bank, so there is no ratio to check.
+		return nil
 	}
 
 	if nonlinearity.MaximumTensionRatio == 0 {
@@ -336,6 +349,12 @@ func validateNonlinearCoupling(config PhysicalDrum) error {
 	// construction, so the settings below are not held to their live ranges.
 	if coupling == (NonlinearCoupling{}) {
 		return nil
+	}
+
+	if coupling.Form != CouplingLocalQuartic && coupling.Form != CouplingVonKarman {
+		return fmt.Errorf(
+			"%w: nonlinearity.coupling.form=%q", ErrInvalidConfig, coupling.Form,
+		)
 	}
 
 	if err := boundedRange(
@@ -394,7 +413,7 @@ func validateNonlinearCoupling(config PhysicalDrum) error {
 		return nil
 	}
 
-	if coupling.CoefficientNPerM == 0 {
+	if couplingCoefficientNPerM(config) == 0 {
 		return fmt.Errorf(
 			"%w: enabled nonlinearity.coupling has a zero coefficient",
 			ErrInvalidConfig,
@@ -435,7 +454,13 @@ func validateNonlinearCoupling(config PhysicalDrum) error {
 		}
 	}
 
-	detune := math.Sqrt(1 + config.Nonlinearity.MaximumTensionRatio)
+	// A retained-modes limit is far above any tension a strike reaches, so it says
+	// nothing about how far this force moves. The check is then made at rest.
+	detune := 1.0
+	if config.Nonlinearity.TensionLimit == TensionLimitConfigured {
+		detune = math.Sqrt(1 + config.Nonlinearity.MaximumTensionRatio)
+	}
+
 	worstHz := (pumpHz + 2*topHz) * detune
 
 	limitHz := coupling.AliasFraction * config.SampleRateHz

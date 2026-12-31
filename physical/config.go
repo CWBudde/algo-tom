@@ -343,7 +343,25 @@ type Nonlinearity struct {
 	ResonantTensionCoefficientNPerM3 float64           `json:"resonantTensionCoefficientNPerM3"`
 	MaximumTensionRatio              float64           `json:"maximumTensionRatio"`
 	Coupling                         NonlinearCoupling `json:"coupling"`
+	// TensionLimit selects where the limit on the tension increase comes from.
+	// Absent, it is MaximumTensionRatio.
+	TensionLimit TensionLimit `json:"tensionLimit,omitempty"`
 }
+
+// TensionLimit selects how the tension increase of a head is bounded.
+type TensionLimit string
+
+const (
+	// TensionLimitConfigured bends the law towards MaximumTensionRatio times the
+	// static tension, so that ratio shapes how a hard hit bends.
+	TensionLimitConfigured TensionLimit = ""
+	// TensionLimitRetainedModes leaves the law alone up to the largest tension the
+	// head's own retained modes can take at this sample rate, and holds the tension
+	// there beyond it. It is a safety net and not a part of the sound: a strike
+	// within the knob range uses 13 % of it at most. MaximumTensionRatio is not
+	// read. See retainedTensionRatio.
+	TensionLimitRetainedModes TensionLimit = "retainedModes"
+)
 
 // NonlinearCoupling adds the part of the geometric nonlinearity the Berger law
 // throws away: the mode-to-mode transfer.
@@ -359,8 +377,8 @@ type Nonlinearity struct {
 // CoefficientNPerM is beta_tilde, the local quartic's coefficient. At the
 // shipped bank beta*A = 7.0e5 N/m, against a material E*h/(2(1-nu^2)) of
 // 6.5e5 N/m — agreement to 8 %, which is a coincidence worth recording and not
-// a derivation: the local quartic is one bracket of the von Karman family and
-// Berger the other, and the coefficient is fitted either way.
+// a derivation. The local quartic is the film frozen in its plane, and the
+// strengths it gives to single mode pairs are far from a real film's: see Form.
 //
 // PumpCount and PumpMaxFrequencyHz choose the mode set P the channels are built
 // from; MaxCoefficients bounds the retained table; AliasFraction bounds where
@@ -372,7 +390,29 @@ type NonlinearCoupling struct {
 	PumpMaxFrequencyHz float64 `json:"pumpMaxFrequencyHz"`
 	MaxCoefficients    int     `json:"maxCoefficients"`
 	AliasFraction      float64 `json:"aliasFraction"`
+	// Form selects what the film does in its own plane. Absent, it is the local
+	// quartic.
+	Form CouplingForm `json:"form,omitempty"`
 }
+
+// CouplingForm selects the potential the mode coupling is derived from.
+type CouplingForm string
+
+const (
+	// CouplingLocalQuartic freezes the film where the deflection stretches it. It
+	// is the upper extreme of the von Karman family.
+	CouplingLocalQuartic CouplingForm = ""
+	// CouplingVonKarman lets the film settle into in-plane equilibrium with its
+	// edge held, for an isotropic film of Poisson ratio 0.38. See airy.go.
+	//
+	// The uniform tension and the channels are then two parts of one film, so two
+	// things follow. BatterTensionCoefficientNPerM3 keeps its meaning,
+	// Eh/(2(1-nu^2)A), and the model gives the uniform part the (1+nu)/2 = 0.69 of
+	// it that a held film has. And CoefficientNPerM may be zero, which takes the
+	// film's stiffness from that same coefficient, beta A; one that is not zero
+	// is used as it stands.
+	CouplingVonKarman CouplingForm = "vonKarman"
+)
 
 // DefaultNonlinearCoupling returns the shipped coupling settings.
 func DefaultNonlinearCoupling() NonlinearCoupling {
@@ -652,11 +692,13 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			// nonlinear.go.
 			BatterTensionCoefficientNPerM3:   9.6e6,
 			ResonantTensionCoefficientNPerM3: 6.4e6,
-			// 0.15, not the 0.2 it was fitted beside: a full strike reaches the cap
-			// now, so the cap sets how far a hard hit bends. At 0.2 the isolated drum
-			// bends by 192 cents and at 0.15 by 149, where published toms reach 130
-			// to 165. The multiplier table above is for a 3 m/s strike and the old
-			// cap. See docs/physical-objective-validation.md, Result 24.
+			// 0.15 holds the isolated drum at 149 cents. It was set to meet a bend of
+			// 130 to 165 cents that was taken for the range of published toms and is
+			// not: 133 comes from a drum without a resonant head and 165 is a bass
+			// drum's. Toms bend by 290 to 360 cents at 110 to 130 Hz, and a tight one
+			// by less. The cap also bends the wrong way in time, holding the pitch and
+			// then dropping it. See docs/physical-nonlinearity.md, "How far a tom
+			// bends", and TensionLimitRetainedModes, which replaces it.
 			MaximumTensionRatio: 0.15,
 			Coupling:            DefaultNonlinearCoupling(),
 		},
