@@ -77,6 +77,11 @@ var configBounds = map[string]struct{ low, high float64 }{
 	"cavity.soundSpeedMPerS":   {250, 400},
 	"cavity.lossPerSecond":     {0, 10_000},
 
+	// An infinite baffle doubles the radiation of a small drum and adds a fifth to
+	// its mass, so 2 covers every way of mounting one.
+	"airLoad.massScale":      {0, 2},
+	"airLoad.radiationScale": {0, 2},
+
 	"pickup.radius01":       {0, 1},
 	"pickup.angleRad":       {-2 * math.Pi, 2 * math.Pi},
 	"pickup.nearFieldScale": {0, 10},

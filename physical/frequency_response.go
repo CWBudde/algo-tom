@@ -39,6 +39,7 @@ type FrequencyResponse struct {
 //
 //	(I + Z M) P = Z S,   M_cb = sum_i C_ic C_ib / D_i,   S_c = sum_i C_ic u_i,
 //
+// where Z_c also takes the load on the shared flows, in series. It is
 // a k x k complex system whose k = 1 case is the Sherman-Morrison form this
 // replaced. Allocation here is deliberate: the routine is offline.
 func (d *DoubleHead) ReferenceFrequencyResponse(
@@ -64,6 +65,11 @@ func (d *DoubleHead) ReferenceFrequencyResponse(
 						imaginaryAngularFrequency +
 					complex(cavity.AngularFrequency*cavity.AngularFrequency, 0))
 		}
+	}
+
+	cavityImpedance := append([]complex128(nil), impedance...)
+	for index := range impedance {
+		impedance[index] += d.flowLoad.impedance(index, angularFrequency)
 	}
 
 	uncoupledDisplacement := make([]complex128, len(d.modes))
@@ -157,6 +163,16 @@ func (d *DoubleHead) ReferenceFrequencyResponse(
 
 	// The configured pickup is on the batter side; see DoubleHead.observe.
 	response.RawRadiated = response.BatterRawRadiated
+	// The load on the shared flows acts in series with the cavity modes, and the
+	// pressure of the enclosed air is their part.
+	if d.flowLoad.enabled {
+		for index := range pressure {
+			if impedance[index] != 0 {
+				pressure[index] *= cavityImpedance[index] / impedance[index]
+			}
+		}
+	}
+
 	response.CavityPressurePa = pressure[0]
 	response.CavityPressuresPa = pressure
 

@@ -36,11 +36,12 @@ const (
 // l = 0. Including axial order would mean pressure varying along the shell, and
 // then the two heads no longer see the same pressure: the coupling coefficient
 // would acquire a cos(l*pi*z/L) factor that is +1 at the batter and (-1)^l at the
-// resonant head, which is a different and larger change than this one. The first
-// axial mode also sits at c/2L = 858 Hz for the shipped 0.2 m depth, above the
-// two transverse modes this exists to add. Axially uniform only is therefore a
-// first cut rather than the complete cavity, and the uniform member of the family
-// is exactly the single lumped compliance the model had before.
+// resonant head. The first axial mode sits at c/2L = 858 Hz for the shipped 0.2 m
+// depth, but below its resonance the family is not absent: it is the mass of the air
+// column between the heads, which AirLoad adds. Without it the lower (0,1) branch of
+// the default is about 2.5 semitones sharp from this cause alone at full stiffness.
+// The uniform member of the family is exactly the single lumped compliance the model
+// had before.
 //
 // Shapes are Psi_mn(r,theta) = J_m(j'_mn r/a) * {cos m*theta, sin m*theta}, where
 // j'_mn is the n-th zero of J_m' — the derivative, because a rigid wall carries
@@ -310,10 +311,10 @@ func azimuthalOverlap(
 //
 //	integral_0^R J_m(z r/R) J_m(j' r/R) r dr
 //
-// by Gauss-Legendre quadrature. Unlike the swept area — where J_m(z) = 0 collapses
-// the Lommel integral to a closed form — the two Bessel functions here have
-// different arguments and different boundary conditions, so no clean closed form
-// exists. The integral is evaluated once per coupled mode pair when the model is
+// by Gauss-Legendre quadrature. A closed form exists, z J_{m+1}(z) J_m(j')/(z² - j'²),
+// because J_m(z) = 0 collapses the Lommel integral here too; lommelOverlap uses it.
+// The quadrature stays because it is what the committed renders were made with. The
+// integral is evaluated once per coupled mode pair when the model is
 // built and stored; nothing in Render touches it.
 func radialOverlapM2(azimuthalOrder int, headZero, cavityZero, radiusM float64) float64 {
 	rule := gaussLegendreUnit()

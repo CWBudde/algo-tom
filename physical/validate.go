@@ -104,6 +104,14 @@ func (d PhysicalDrum) Validate() error {
 		return err
 	}
 
+	if err := boundedRange("airLoad.massScale", "airLoad.massScale", d.AirLoad.MassScale); err != nil {
+		return err
+	}
+
+	if err := boundedRange("airLoad.radiationScale", "airLoad.radiationScale", d.AirLoad.RadiationScale); err != nil {
+		return err
+	}
+
 	if err := validateNonlinearity(d); err != nil {
 		return err
 	}
