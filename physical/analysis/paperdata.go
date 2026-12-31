@@ -230,6 +230,7 @@ func paperModes(config physical.PhysicalDrum) ([]PaperMode, int, error) {
 	// rate, and on nothing about the microphone — so the far-field bank retains
 	// exactly the same modes in the same order and can be paired by index.
 	farField := config
+	farField.Pickup.Model = physical.PickupTwoTerm
 	farField.Pickup.NearFieldScale = 0
 
 	distant, err := physical.GenerateDrumModes(farField)

@@ -225,6 +225,7 @@ func validatedScalarFields() []validatedScalarField {
 		{"strike.malletMassKg", func(c *PhysicalDrum, v float64) { c.Strike.MalletMassKg = v }},
 		{"strike.velocityMPerS", func(c *PhysicalDrum, v float64) { c.Strike.VelocityMPerS = v }},
 		{"strike.hardness01", func(c *PhysicalDrum, v float64) { c.Strike.Hardness01 = v }},
+		{"strike.restitution01", func(c *PhysicalDrum, v float64) { c.Strike.Restitution01 = v }},
 		{"cavity.depthM", func(c *PhysicalDrum, v float64) { c.Cavity.DepthM = v }},
 		{"cavity.coupling01", func(c *PhysicalDrum, v float64) { c.Cavity.Coupling01 = v }},
 		{"cavity.stiffnessScale", func(c *PhysicalDrum, v float64) { c.Cavity.StiffnessScale = v }},
@@ -233,8 +234,12 @@ func validatedScalarFields() []validatedScalarField {
 		}},
 		{"cavity.soundSpeedMPerS", func(c *PhysicalDrum, v float64) { c.Cavity.SoundSpeedMPerS = v }},
 		{"cavity.lossPerSecond", func(c *PhysicalDrum, v float64) { c.Cavity.LossPerSecond = v }},
+		{"airLoad.massScale", func(c *PhysicalDrum, v float64) { c.AirLoad.MassScale = v }},
+		{"airLoad.radiationScale", func(c *PhysicalDrum, v float64) { c.AirLoad.RadiationScale = v }},
 		{"attack.levelRelative", func(c *PhysicalDrum, v float64) { c.Attack.LevelRelative = v }},
 		{"attack.qualityFactor", func(c *PhysicalDrum, v float64) { c.Attack.QualityFactor = v }},
+		{"attack.strengthExponent", func(c *PhysicalDrum, v float64) { c.Attack.StrengthExponent = v }},
+		{"attack.tiltDbPerOctave", func(c *PhysicalDrum, v float64) { c.Attack.TiltDBPerOctave = v }},
 		{"attack.decayScale", func(c *PhysicalDrum, v float64) { c.Attack.DecayScale = v }},
 		{"pickup.radius01", func(c *PhysicalDrum, v float64) { c.Pickup.Radius01 = v }},
 		{"pickup.angleRad", func(c *PhysicalDrum, v float64) { c.Pickup.AngleRad = v }},
@@ -345,6 +350,11 @@ func TestValidatedEndpointsRenderFinite(t *testing.T) {
 	endpoints = append(endpoints, headEndpoints("resonant", func(c *PhysicalDrum) *Head {
 		return &c.Resonant
 	})...)
+
+	endpoints = append(endpoints, endpoint{
+		"strike.contact.pulse=measured",
+		func(c *PhysicalDrum) { c.Strike.Contact.Pulse = ContactPulseMeasured },
+	})
 
 	for _, contactModel := range []ContactModel{ContactPrescribed, ContactHertzian} {
 		contactFields := validatedContactFields()

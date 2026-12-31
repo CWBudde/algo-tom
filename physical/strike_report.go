@@ -14,6 +14,13 @@ type StrikeReport struct {
 	// CouplingDivergedSteps counts the samples solved without the nonlinear mode
 	// coupling. See DoubleHead.CouplingDivergedSteps.
 	CouplingDivergedSteps uint64
+	// StickEnergyJ is the kinetic energy the stick arrives with and HeadPeakEnergyJ the
+	// most the two heads and the air ever hold of it. A prescribed force does not know
+	// what the stick can afford, so a head that gives way more than a real one takes
+	// more energy from it than there is. Above StickEnergyJ the force and the head do
+	// not belong together; see docs/physical-contact.md, "What the force costs".
+	StickEnergyJ    float64
+	HeadPeakEnergyJ float64
 }
 
 // MeasureStrike strikes a fresh drum once and reports what happened.
@@ -35,11 +42,15 @@ func MeasureStrike(config PhysicalDrum, velocity01 float64) (StrikeReport, error
 	var (
 		pulse        ContactMetrics
 		touchSamples int
+		headPeakJ    float64
 	)
 
 	sampleCount := int(strikeReportSeconds * config.SampleRateHz)
 	for index := 0; index < sampleCount || model.contact.isActive(); index++ {
-		forceN := model.Tick().ContactForceN
+		output := model.Tick()
+		headPeakJ = max(headPeakJ, output.TotalMechanicalEnergyJ)
+
+		forceN := output.ContactForceN
 		if forceN <= 0 {
 			continue
 		}
@@ -49,14 +60,17 @@ func MeasureStrike(config PhysicalDrum, velocity01 float64) (StrikeReport, error
 		pulse.ImpulseNS += forceN / config.SampleRateHz
 	}
 
+	speedMPerS := config.Strike.VelocityMPerS * velocity01
 	report := StrikeReport{
 		Contact:               model.LastContact(),
 		PulseSamples:          model.PulseSamples(),
 		CouplingDivergedSteps: model.CouplingDivergedSteps(),
+		StickEnergyJ:          0.5 * config.Strike.MalletMassKg * speedMPerS * speedMPerS,
+		HeadPeakEnergyJ:       headPeakJ,
 	}
 
 	if config.Strike.Contact.Model == ContactPrescribed && touchSamples > 0 {
-		// One uninterrupted half sine, so the first touch is the whole of it.
+		// One uninterrupted pulse, so the first touch is the whole of it.
 		pulse.TouchCount = 1
 		pulse.FirstLobeSeconds = float64(touchSamples) / config.SampleRateHz
 		pulse.DwellSeconds = pulse.FirstLobeSeconds

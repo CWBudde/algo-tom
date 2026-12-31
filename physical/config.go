@@ -141,6 +141,7 @@ type PhysicalDrum struct {
 	Resonant          Head         `json:"resonant"`
 	Strike            Strike       `json:"strike"`
 	Cavity            Cavity       `json:"cavity"`
+	AirLoad           AirLoad      `json:"airLoad,omitzero"`
 	Nonlinearity      Nonlinearity `json:"nonlinearity"`
 	Attack            Attack       `json:"attack"`
 	Pickup            Pickup       `json:"pickup"`
@@ -237,15 +238,27 @@ type Mode struct {
 	DecayCorrectionPerSecond float64     `json:"decayCorrectionPerSecond"`
 	DecayRatePerSecond       float64     `json:"decayRatePerSecond"`
 	ModalMassKg              float64     `json:"modalMassKg"`
-	StrikeAccelerationPerN   float64     `json:"strikeAccelerationPerN"`
-	PickupShape              float64     `json:"pickupShape"`
-	RadiationWeight          float64     `json:"radiationWeight"`
-	RadiatingMomentM2        float64     `json:"radiatingMomentM2"`
-	RadiationDirectivity     float64     `json:"radiationDirectivity"`
-	SweptAreaM2              float64     `json:"sweptAreaM2"`
+	// AddedMassRatio is the air's share of ModalMassKg over the head's own.
+	AddedMassRatio         float64 `json:"addedMassRatio,omitempty"`
+	StrikeAccelerationPerN float64 `json:"strikeAccelerationPerN"`
+	PickupShape            float64 `json:"pickupShape"`
+	RadiationWeight        float64 `json:"radiationWeight"`
+	RadiatingMomentM2      float64 `json:"radiatingMomentM2"`
+	RadiationDirectivity   float64 `json:"radiationDirectivity"`
+	SweptAreaM2            float64 `json:"sweptAreaM2"`
 }
 
 // Strike describes the mallet and its finite contact footprint.
+//
+// Restitution01 is the rebound of the stick, its speed after the contact over the one
+// before it. The prescribed force then carries the whole momentum change,
+//
+//	I = MalletMassKg * VelocityMPerS * velocity01 * (1 + Restitution01)
+//
+// in Ns. At 0 the stick stops dead, which is what every document before this field
+// meant; a drumstick on a pad leaves with about 0.8 of its speed (Wagner 2006, Figs. A.5
+// and A.7). Without it a mass and a speed that are each right give just over half the
+// measured impulse. ContactHertzian ignores it, because there the rebound is a result.
 type Strike struct {
 	Radius01       float64 `json:"radius01"`
 	AngleRad       float64 `json:"angleRad"`
@@ -253,6 +266,7 @@ type Strike struct {
 	MalletMassKg   float64 `json:"malletMassKg"`
 	VelocityMPerS  float64 `json:"velocityMPerS"`
 	Hardness01     float64 `json:"hardness01"`
+	Restitution01  float64 `json:"restitution01,omitempty"`
 	Contact        Contact `json:"contact"`
 }
 
@@ -260,8 +274,9 @@ type Strike struct {
 type ContactModel string
 
 const (
-	// ContactPrescribed writes a half-sine of the measured contact duration
-	// into the force buffer at trigger time. The head never influences it.
+	// ContactPrescribed writes a pulse of the measured contact duration into the
+	// force buffer at trigger time. The head never influences it. ContactPulse
+	// selects which pulse.
 	ContactPrescribed ContactModel = "prescribed"
 	// ContactHertzian integrates the stick as a free mass against a
 	// Hunt-Crossley contact spring, so the force follows from where the head
@@ -269,20 +284,31 @@ const (
 	ContactHertzian ContactModel = "hertzian"
 )
 
+// ContactPulse selects the force ContactPrescribed writes.
+type ContactPulse string
+
+const (
+	// ContactPulseHalfSine is the shipped half-sine, 8 ms at velocity 0 and 5.5 ms at
+	// velocity 1 whatever the stick speed, the strike radius or the drum.
+	ContactPulseHalfSine ContactPulse = ""
+	// ContactPulseMeasured is the force measured on a drumhead 0.31 of the radius from
+	// the centre: asymmetric, 4.25 ms at 9.5 m/s and 6.7 ms at a twentieth of that, and
+	// shorter toward the rim. See contact_pulse.go.
+	ContactPulseMeasured ContactPulse = "measured"
+)
+
 // Contact parameterizes the stick/head interaction.
+//
+// Pulse shapes the prescribed force; the other fields belong to the Hertzian one.
 //
 // StiffnessNPerMAlpha is the tip's contact stiffness at the reference hardness,
 // in N/m^alpha — the units carry the exponent, which is why it cannot be read as
 // a spring constant. Exponent is Hertz's alpha.
 //
-// Exponent is fixed by measurement rather than assumed. A Hertzian contact time
-// scales as v^(-(alpha-1)/(alpha+1)), and Wagner's Fig. 4.7 crescendo runs
-// 7.5 ms at piano to 5.9 ms at forte; over the three- to fourfold striking
-// velocity that spans, the implied alpha is 1.42 to 1.56. So the canonical
-// spherical-contact 3/2 is not a convenient assumption here, it is what the
-// measured velocity dependence says — which is worth stating plainly, because it
-// means the prescribed model's velocity law is not discarded by this change but
-// reproduced by it.
+// Exponent is Hertz's 3/2 for a round tip, taken from theory. This comment used to call
+// it measured, by inverting the contact-time scaling v^(-(alpha-1)/(alpha+1)) on
+// Wagner's crescendo. That scaling holds for a rigid target, and here the head sets the
+// contact time: it shortens because the head stiffens. See docs/physical-contact.md.
 //
 // HysteresisSPerM is the Hunt-Crossley coefficient: the elastic force is scaled
 // by (1 + h*compression rate), so the loss vanishes with the compression instead
@@ -295,6 +321,7 @@ const (
 // head is allowed to rise back into the stick. Past it the player has lifted.
 type Contact struct {
 	Model               ContactModel `json:"model"`
+	Pulse               ContactPulse `json:"pulse,omitempty"`
 	StiffnessNPerMAlpha float64      `json:"stiffnessNPerMAlpha"`
 	Exponent            float64      `json:"exponent"`
 	HysteresisSPerM     float64      `json:"hysteresisSPerM"`
@@ -303,16 +330,13 @@ type Contact struct {
 
 // Cavity describes the lumped enclosed-air spring and its pressure loss.
 //
-// StiffnessScale multiplies the rigid-enclosure bulk stiffness rho*c^2/V. A real
-// shell is not rigid and its heads are not pistons, so the rigid formula badly
-// over-predicts how much the air stiffens the axisymmetric modes; the scale is
-// the one place that discrepancy is absorbed. The vent is a third candidate and a
-// small one: a port is a Helmholtz high-pass, and a 10 mm vent in this shell
-// tunes at 32 Hz and diverts under 5 % of the flow at the 150 Hz fundamental,
-// where the fitted scale is a factor of twelve. See docs/physical-cavity.md. It is a
-// fraction rather than a free gain because the rigid, sealed, piston-driven
-// enclosure is the stiffest case there is — 1 is the physical ceiling, not a
-// neutral setting. It multiplies every cavity mode's stiffness alike, so the
+// StiffnessScale multiplies the rigid-enclosure bulk stiffness rho*c^2/V. The
+// default 0.083 was fitted, on a model without the mass of the air, to a pair of
+// snare frequencies that are not the two branches they were taken for. Published
+// drums reject it: with AirLoad.MassScale at 1 they ask for 1 or slightly more. See
+// docs/physical-cavity.md. It is a fraction rather than a free gain because the
+// rigid, sealed enclosure is the stiffest case there is — 1 is the physical
+// ceiling, not a neutral setting. It multiplies every cavity mode's stiffness alike, so the
 // ceiling keeps its meaning once the air carries more than one state.
 //
 // ModeCount is how many enclosed-air pressure states the cavity carries, chosen
@@ -332,6 +356,25 @@ type Cavity struct {
 	ModeCount         int     `json:"modeCount"`
 }
 
+// AirLoad switches on the air that moves with the heads and the sound power they
+// give off. Both are computed from the geometry and the air constants of Cavity;
+// the fields are dimensionless scales on the computed values, 0 for none and 1
+// for the calculation as it stands. They leave room for what the calculation
+// omits: the hoops, an open edge, a room.
+//
+// MassScale multiplies the added mass of every head mode, outside and inside the
+// drum. RadiationScale multiplies the radiation resistance, which includes the one
+// on the net volume flow of the two heads together. A configuration that sets it
+// should set Head.RadiationLossPerSecond to 0 and drop a (0,1) decay correction,
+// which stand for the same loss.
+//
+// With Cavity.Enabled false or Coupling01 at 0 a head is taken to stand on an open
+// shell, and so is SingleHead's. See docs/physical-cavity.md.
+type AirLoad struct {
+	MassScale      float64 `json:"massScale"`
+	RadiationScale float64 `json:"radiationScale"`
+}
+
 // Nonlinearity controls the Berger-style tension increase shared by every
 // retained mode of each head. TensionCoefficientNPerM3 is the small-strain
 // slope dT/dS, where S is the integral of the squared head gradient in m².
@@ -343,7 +386,25 @@ type Nonlinearity struct {
 	ResonantTensionCoefficientNPerM3 float64           `json:"resonantTensionCoefficientNPerM3"`
 	MaximumTensionRatio              float64           `json:"maximumTensionRatio"`
 	Coupling                         NonlinearCoupling `json:"coupling"`
+	// TensionLimit selects where the limit on the tension increase comes from.
+	// Absent, it is MaximumTensionRatio.
+	TensionLimit TensionLimit `json:"tensionLimit,omitempty"`
 }
+
+// TensionLimit selects how the tension increase of a head is bounded.
+type TensionLimit string
+
+const (
+	// TensionLimitConfigured bends the law towards MaximumTensionRatio times the
+	// static tension, so that ratio shapes how a hard hit bends.
+	TensionLimitConfigured TensionLimit = ""
+	// TensionLimitRetainedModes leaves the law alone up to the largest tension the
+	// head's own retained modes can take at this sample rate, and holds the tension
+	// there beyond it. It is a safety net and not a part of the sound: a strike
+	// within the knob range uses 13 % of it at most. MaximumTensionRatio is not
+	// read. See retainedTensionRatio.
+	TensionLimitRetainedModes TensionLimit = "retainedModes"
+)
 
 // NonlinearCoupling adds the part of the geometric nonlinearity the Berger law
 // throws away: the mode-to-mode transfer.
@@ -359,8 +420,8 @@ type Nonlinearity struct {
 // CoefficientNPerM is beta_tilde, the local quartic's coefficient. At the
 // shipped bank beta*A = 7.0e5 N/m, against a material E*h/(2(1-nu^2)) of
 // 6.5e5 N/m — agreement to 8 %, which is a coincidence worth recording and not
-// a derivation: the local quartic is one bracket of the von Karman family and
-// Berger the other, and the coefficient is fitted either way.
+// a derivation. The local quartic is the film frozen in its plane, and the
+// strengths it gives to single mode pairs are far from a real film's: see Form.
 //
 // PumpCount and PumpMaxFrequencyHz choose the mode set P the channels are built
 // from; MaxCoefficients bounds the retained table; AliasFraction bounds where
@@ -372,7 +433,29 @@ type NonlinearCoupling struct {
 	PumpMaxFrequencyHz float64 `json:"pumpMaxFrequencyHz"`
 	MaxCoefficients    int     `json:"maxCoefficients"`
 	AliasFraction      float64 `json:"aliasFraction"`
+	// Form selects what the film does in its own plane. Absent, it is the local
+	// quartic.
+	Form CouplingForm `json:"form,omitempty"`
 }
+
+// CouplingForm selects the potential the mode coupling is derived from.
+type CouplingForm string
+
+const (
+	// CouplingLocalQuartic freezes the film where the deflection stretches it. It
+	// is the upper extreme of the von Karman family.
+	CouplingLocalQuartic CouplingForm = ""
+	// CouplingVonKarman lets the film settle into in-plane equilibrium with its
+	// edge held, for an isotropic film of Poisson ratio 0.38. See airy.go.
+	//
+	// The uniform tension and the channels are then two parts of one film, so two
+	// things follow. BatterTensionCoefficientNPerM3 keeps its meaning,
+	// Eh/(2(1-nu^2)A), and the model gives the uniform part the (1+nu)/2 = 0.69 of
+	// it that a held film has. And CoefficientNPerM may be zero, which takes the
+	// film's stiffness from that same coefficient, beta A; one that is not zero
+	// is used as it stands.
+	CouplingVonKarman CouplingForm = "vonKarman"
+)
 
 // DefaultNonlinearCoupling returns the shipped coupling settings.
 func DefaultNonlinearCoupling() NonlinearCoupling {
@@ -421,24 +504,47 @@ func inertNonlinearCoupling() NonlinearCoupling {
 // which was a fitted 20 ms — a 138 ms T60 held flat across 1-8 kHz, against a
 // loss law that puts that band between 75 ms and 18 ms. The scale exists at all
 // only because the law is being read past the range it was fitted in.
+//
+// StrengthExponent makes the layer grow faster than the strike: its level gains a
+// factor velocity^StrengthExponent, where velocity is the normalized strike
+// velocity, so a full strike keeps the level LevelRelative gives it. Zero leaves
+// the layer proportional to the contact force, which is what the modes are too.
+//
+// TiltDBPerOctave tilts the three bands against each other, in decibels per octave
+// of band centre, about the middle one. Negative is darker.
 type Attack struct {
-	Enabled       bool    `json:"enabled"`
-	LevelRelative float64 `json:"levelRelative"`
-	CentreHz      float64 `json:"centreHz"`
-	QualityFactor float64 `json:"qualityFactor"`
-	DecayScale    float64 `json:"decayScale"`
+	Enabled          bool    `json:"enabled"`
+	LevelRelative    float64 `json:"levelRelative"`
+	CentreHz         float64 `json:"centreHz"`
+	QualityFactor    float64 `json:"qualityFactor"`
+	DecayScale       float64 `json:"decayScale"`
+	StrengthExponent float64 `json:"strengthExponent,omitempty"`
+	TiltDBPerOctave  float64 `json:"tiltDbPerOctave,omitempty"`
 }
+
+// PickupModel selects how a mode's weight at the microphone is computed.
+type PickupModel string
+
+const (
+	// PickupTwoTerm adds a far-field term and an evanescent near-field term whose
+	// size is the fitted NearFieldScale. It is the zero value.
+	PickupTwoTerm PickupModel = ""
+	// PickupRayleigh evaluates the Rayleigh integral at the microphone, which
+	// holds both terms and has no fitted scale. See rayleighPickupM2.
+	PickupRayleigh PickupModel = "rayleigh"
+)
 
 // Pickup places the microphone and sets the balance of the two mechanisms it
 // hears. Radius01 and AngleRad locate it over the head and DistanceM sets its
 // height, and between them they decide both the observation direction used by
 // the far-field weight and how much of the non-propagating near field survives.
 //
-// NearFieldScale sets how much of that near field the microphone picks up. It is
-// fitted, not derived — the effective area of an evanescent patch is outside
-// what this reduced model can compute — and it matters more than any other
-// number here: in the far field a drum this size is nearly a monopole, so the
-// scale sets how much of the m > 0 families reach the output at all.
+// Model selects the weight. Under PickupTwoTerm, NearFieldScale sets how much of
+// that near field the microphone picks up. It was fitted, and it matters more than
+// any other number here: in the far field a drum this size is nearly a monopole,
+// so the scale sets how much of the m > 0 families reach the output at all. The
+// physical value is 1/z_mn, different for every mode, which no single scale can
+// express; PickupRayleigh computes it and ignores NearFieldScale.
 //
 // It does *not* silence them at zero, which this comment used to claim. Measured
 // on the shipped default with NearFieldScale = 0, the batter's own (1,1) still
@@ -447,13 +553,14 @@ type Attack struct {
 // not run through the near field at all. "Very nearly the axisymmetric modes
 // alone" was true of the model before the cavity carried transverse modes.
 type Pickup struct {
-	Radius01       float64 `json:"radius01"`
-	AngleRad       float64 `json:"angleRad"`
-	DistanceM      float64 `json:"distanceM"`
-	NearFieldScale float64 `json:"nearFieldScale"`
-	HighpassHz     float64 `json:"highpassHz"`
-	LowpassHz      float64 `json:"lowpassHz"`
-	OutputGain     float64 `json:"outputGain"`
+	Model          PickupModel `json:"model,omitempty"`
+	Radius01       float64     `json:"radius01"`
+	AngleRad       float64     `json:"angleRad"`
+	DistanceM      float64     `json:"distanceM"`
+	NearFieldScale float64     `json:"nearFieldScale"`
+	HighpassHz     float64     `json:"highpassHz"`
+	LowpassHz      float64     `json:"lowpassHz"`
+	OutputGain     float64     `json:"outputGain"`
 }
 
 // DefaultContact returns the calibrated stick contact.
@@ -478,8 +585,7 @@ func DefaultContact() Contact {
 		// coated head, and the reason to prefer it over any other point on a
 		// plateau the sound cannot distinguish.
 		StiffnessNPerMAlpha: 1e6,
-		// Hertz's 3/2, which here is a measured number rather than an assumed
-		// one: see the note on Contact.
+		// Hertz's 3/2 for a round tip: see the note on Contact.
 		Exponent: 1.5,
 		// Tip loss. It buys little here and that is itself informative: it takes
 		// the rebound from 0.91 of the striking speed to 0.90, because the tip
@@ -588,11 +694,12 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			AngleRad:       0.2,
 			ContactRadiusM: 0.01,
 			MalletMassKg:   0.015,
-			// How fast the stick lands at velocity 1. With the mallet mass it is
-			// 0.150 Ns, inside the 0.114-0.172 Ns measured on seven real strokes;
-			// the 3 m/s this shipped with was 0.045 and could not bend the pitch as
-			// far as a hard hit does. See docs/physical-objective-validation.md,
-			// Result 24.
+			// How fast the stick lands at velocity 1. With the mallet mass and no
+			// rebound it is 0.150 Ns, inside the 0.114-0.172 Ns measured on seven real
+			// strokes; the 3 m/s this shipped with was 0.045 and could not bend the
+			// pitch as far as a hard hit does. Those seven strokes were mezzo-forte. A
+			// forte is about 0.23 Ns, which 13 g reach at this speed with a rebound of
+			// 0.8. See docs/physical-contact.md, "The impulse of a full strike".
 			VelocityMPerS: 10,
 			Hardness01:    0.7,
 			Contact:       DefaultContact(),
@@ -652,11 +759,13 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			// nonlinear.go.
 			BatterTensionCoefficientNPerM3:   9.6e6,
 			ResonantTensionCoefficientNPerM3: 6.4e6,
-			// 0.15, not the 0.2 it was fitted beside: a full strike reaches the cap
-			// now, so the cap sets how far a hard hit bends. At 0.2 the isolated drum
-			// bends by 192 cents and at 0.15 by 149, where published toms reach 130
-			// to 165. The multiplier table above is for a 3 m/s strike and the old
-			// cap. See docs/physical-objective-validation.md, Result 24.
+			// 0.15 holds the isolated drum at 149 cents. It was set to meet a bend of
+			// 130 to 165 cents that was taken for the range of published toms and is
+			// not: 133 comes from a drum without a resonant head and 165 is a bass
+			// drum's. Toms bend by 290 to 360 cents at 110 to 130 Hz, and a tight one
+			// by less. The cap also bends the wrong way in time, holding the pitch and
+			// then dropping it. See docs/physical-nonlinearity.md, "How far a tom
+			// bends", and TensionLimitRetainedModes, which replaces it.
 			MaximumTensionRatio: 0.15,
 			Coupling:            DefaultNonlinearCoupling(),
 		},
@@ -696,8 +805,8 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			CentreHz: 4000,
 			// Broad on purpose. This band stands in for a dense thicket of
 			// unresolved modes, so a resonant peak would be a worse lie than a
-			// gentle hump. At Q = 0.7 each band is about an octave wide, so the
-			// three of them tile the group's 1-8 kHz span without a gap.
+			// gentle hump. At Q = 0.7 each band is 1.9 octaves wide against a
+			// spacing of 1.3, so they overlap; Q = 1 would tile them exactly.
 			QualityFactor: 0.7,
 			// 1: take the loss law at its word. The releases it produces are much
 			// shorter than any resolved mode's, because what this layer stands for

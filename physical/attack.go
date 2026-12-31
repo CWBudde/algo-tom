@@ -8,9 +8,9 @@ import (
 )
 
 // attackNoiseSeed fixes the noise sequence. Every render from a fresh or reset
-// model is therefore bit-identical, which the suite depends on, and repeated hits
-// within one render are identical to each other — deliberately. Per-trigger
-// variation is a separate mechanism (PLAN.md S7) with a separate justification.
+// model is therefore bit-identical, which the suite depends on. Repeated hits
+// within one render are not: a strike does not rewind the sequence, so each hit
+// draws the next stretch of it.
 const attackNoiseSeed = 0x9E3779B97F4A7C15
 
 // attackBandRatios place the layer's bands relative to Attack.CentreHz. At the
@@ -45,8 +45,8 @@ func attackRateGain(sampleRateHz float64) float64 {
 // attackLayer is the non-modal half of the voice.
 //
 // Modal synthesis cannot reach a drum's real bandwidth in a browser: a membrane's
-// mode count grows as f², so this head needs about 130 oscillators for 1 kHz,
-// 530 for 2 kHz and 3300 for 5 kHz, against a budget of 96. What lives up there
+// mode count grows as f², so this head needs about 55 oscillators for 1 kHz,
+// 240 for 2 kHz and 1570 for 5 kHz, against a budget of 96. What lives up there
 // is not individually resolvable anyway — it is a dense, fast-decaying band that
 // reads as the stick, not as pitch — so it is cheaper and more faithful to model
 // it as filtered noise driven by the same contact force that drives the modes.
@@ -55,13 +55,22 @@ func attackRateGain(sampleRateHz float64) float64 {
 // because the attack is a separate object.
 //
 // Driving it from the contact force rather than triggering it alongside the
-// strike means hardness and velocity carry into it for free: a harder stick has a
-// shorter contact and so a brighter, tighter burst, with no second set of
-// parameters to keep consistent.
+// strike gives it the strike's timing and size without a second set of
+// parameters. It does not give it the strike's colour: the bands are fixed
+// filters, so a harder or faster strike makes the same spectrum louder. See
+// strike for how the level grows with velocity.
 type attackLayer struct {
 	enabled bool
 	level   float64
 	bands   [len(attackBandRatios)]attackBand
+
+	// The strength law's gain on the contact force, and the two sums it is the
+	// ratio of. See strike.
+	strengthExponent float64
+	strikeGain       float64
+	contactStrength  float64
+	contactCharge    float64
+
 	// One source for all three bands. They barely overlap, so sharing it costs
 	// no audible correlation and keeps the reproducible state to one word.
 	noiseState uint64
@@ -71,7 +80,9 @@ type attackLayer struct {
 // between them. Each band models a slice of the unresolved mode thicket, so each
 // one gets that slice's own decay rate.
 type attackBand struct {
-	filter      biquad.Section
+	filter biquad.Section
+	// gain is the band's share of the spectral tilt, 1 without one.
+	gain        float64
 	decayFactor float64
 	envelope    float64
 }
@@ -97,9 +108,11 @@ func newAttackLayer(attack Attack, head Head, sampleRateHz float64) attackLayer 
 	}
 
 	layer := attackLayer{
-		enabled:    true,
-		level:      attack.LevelRelative * attackRateGain(sampleRateHz),
-		noiseState: attackNoiseSeed,
+		enabled:          true,
+		level:            attack.LevelRelative * attackRateGain(sampleRateHz),
+		strengthExponent: attack.StrengthExponent,
+		strikeGain:       1,
+		noiseState:       attackNoiseSeed,
 	}
 
 	speed := WaveSpeedMPerS(head)
@@ -113,6 +126,7 @@ func newAttackLayer(attack Attack, head Head, sampleRateHz float64) attackLayer 
 				attack.QualityFactor,
 				sampleRateHz,
 			)},
+			gain: math.Pow(10, attack.TiltDBPerOctave*math.Log2(ratio)/20),
 			decayFactor: decayFactorPerSample(
 				attackReleaseSeconds(attack.DecayScale, decayRate),
 				sampleRateHz,
@@ -184,6 +198,37 @@ func decayFactorPerSample(decaySeconds, sampleRateHz float64) float64 {
 	return samples / (samples + 1)
 }
 
+// strike sets the gain for the contact force that is about to arrive.
+//
+// A tom brightens as it is hit harder: relative to 60-1000 Hz, the band at
+// 5-10 kHz rises with playing strength in sixteen of the seventeen head-strike
+// series of the reference packs, by a median of 7 dB from the softest quarter of
+// each series to the hardest. Dahl (TMH-QPSR 38(1), 1997, Table 3) finds the same
+// as a slope that flattens from 25 to 16 dB per octave between pp and ff. A layer
+// proportional to the force cannot do that, because the modes are proportional to
+// the force too; it needs velocity^StrengthExponent on top.
+//
+// The gain is applied to the force and not to the output, so what an earlier
+// strike has left in the envelopes is untouched. Only strikes whose contacts
+// overlap share a gain, and then it is the mean of their own gains weighted by
+// their momenta: exactly the sum of the separate strikes if they land together,
+// and never outside the range of the two otherwise. contactPending says whether an
+// earlier contact is still acting.
+func (a *attackLayer) strike(velocity01 float64, contactPending bool) {
+	if !contactPending {
+		a.contactStrength = 0
+		a.contactCharge = 0
+	}
+
+	if velocity01 <= 0 {
+		return
+	}
+
+	a.contactStrength += velocity01
+	a.contactCharge += velocity01 * math.Pow(velocity01, a.strengthExponent)
+	a.strikeGain = a.contactCharge / a.contactStrength
+}
+
 // tick advances the layer by one sample and returns its contribution to the
 // radiated sum, in the same volume-acceleration units as the modal terms.
 func (a *attackLayer) tick(forceN float64) float64 {
@@ -195,6 +240,11 @@ func (a *attackLayer) tick(forceN float64) float64 {
 		forceN = -forceN
 	}
 
+	// The gain is exactly 1 without a strength law, and at a full strike with one.
+	// The conversion rounds the product, so that a compiler that fuses cannot fold
+	// it into the envelope update and change a render this law does not touch.
+	forceN = float64(forceN * a.strikeGain)
+
 	// One noise sample feeds every band, so the draw happens whether or not the
 	// envelopes have anything left: the sequence must not depend on the force.
 	noise := a.noise()
@@ -203,7 +253,7 @@ func (a *attackLayer) tick(forceN float64) float64 {
 	for index := range a.bands {
 		band := &a.bands[index]
 		band.envelope = band.envelope*band.decayFactor + forceN
-		sum += band.filter.ProcessSample(a.level * band.envelope * noise)
+		sum += band.filter.ProcessSample(a.level * band.gain * band.envelope * noise)
 	}
 
 	return sum
@@ -223,6 +273,9 @@ func (a *attackLayer) noise() float64 {
 
 func (a *attackLayer) reset() {
 	a.noiseState = attackNoiseSeed
+	a.strikeGain = 1
+	a.contactStrength = 0
+	a.contactCharge = 0
 
 	for index := range a.bands {
 		a.bands[index].envelope = 0

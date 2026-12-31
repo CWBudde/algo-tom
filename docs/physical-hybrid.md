@@ -10,8 +10,8 @@ fit are in that file and in [`physical-cavity.md`](physical-cavity.md).
 ## Why modal synthesis alone cannot do it
 
 A membrane's mode count grows as the square of frequency,
-\(N(f) \approx (ak)^2/4\), so the default 12-inch head needs roughly 130
-oscillators to reach 1 kHz, 530 for 2 kHz and **3300 for 5 kHz**. The voice
+\(N(f) \approx (ak)^2/4 - ak/2\), so the default 12-inch head at 1250 N/m needs 55
+oscillators to reach 1 kHz, 240 for 2 kHz and **1570 for 5 kHz**. The voice
 shipped with 48 per head and a top retained mode at 646 Hz — below the fourth
 partial of a snare drum's fundamental, and with nothing at all where a stick
 sounds like a stick.
@@ -205,13 +205,16 @@ does.
 
 ### How it works now
 
-- **Excitation** is the contact force sample the modes see, so mallet hardness
-  and velocity carry into the layer for free: a harder stick has a shorter
-  contact and so a tighter, brighter burst. There is no second trigger and no
-  second set of dynamics to keep consistent with the first.
+- **Excitation** is the contact force sample the modes see, so the layer has the
+  strike's timing and size without a second trigger. It does not have the strike's
+  colour. The bands are fixed filters, so force sets only their gain, and an
+  earlier version of this document was wrong to say that a harder stick gives a
+  brighter burst for free. See
+  [How the layer follows the strike](#how-the-layer-follows-the-strike).
 - **Bands** sit at 0.4, 1 and 2.5 times `Attack.CentreHz`, each a bandpass with
-  `Attack.QualityFactor` defaulting to 0.7 — about an octave wide, so the three
-  tile the group without a gap. Broad on purpose: this stands in for a dense
+  `Attack.QualityFactor` defaulting to 0.7. That is 1.9 octaves wide against a
+  spacing of 1.3 octaves, so the three overlap; at Q = 1 their edges would just
+  meet. Broad on purpose: this stands in for a dense
   thicket of unresolved modes, so a resonant peak would be a worse lie than a
   gentle hump.
 - **Envelopes** are one per band, a one-pole release charged by the contact force,
@@ -268,9 +271,80 @@ only appears sometimes. `TestAttackLayerIsDeterministic` pins it, including that
 `Reset` rewinds the sequence, so a second hit on one model matches a first hit on
 a new one.
 
-The consequence is that repeated hits within a render are identical to each
-other. That is deliberate. Per-trigger variation is a separate mechanism with a
-separate justification (PLAN.md N10).
+Repeated hits within one render are _not_ identical, which this document used to
+claim. A strike does not rewind the sequence, only `Reset` does, so each hit draws
+the next stretch of it.
+
+### How the layer follows the strike
+
+Two fields shape the layer's level. Both are zero by default, which is the sound
+described above.
+
+| Field              | Unit      | Meaning                                                                               |
+| ------------------ | --------- | ------------------------------------------------------------------------------------- |
+| `StrengthExponent` | none      | the layer gains a factor \(v^p\), with \(v\) the normalized strike velocity           |
+| `TiltDBPerOctave`  | dB/octave | tilts the three bands against each other about the middle one; negative is the darker |
+
+**Why a strength law.** A tom brightens as it is hit harder. Measured on the
+seventeen head-strike series of the local reference packs (8, 10 and 12 inch, all
+tunings; first 43 ms, energy relative to 60–1000 Hz, hardest quarter of the takes
+minus the softest):
+
+|                                     | 1–2 kHz | 2–5 kHz | 5–10 kHz |
+| ----------------------------------- | ------- | ------- | -------- |
+| committed series `tt08x08/lp/hd`    | +5.4    | +7.4    | +11.8 dB |
+| median of 17 series                 | +2.8    | +4.9    | +7.4 dB  |
+| series that rise                    | 14      | 16      | 16       |
+| model as shipped, velocity 0.1 to 1 | −5.4    | −5.2    | −5.0 dB  |
+| the same with \(p = 0.7\) [^layer]  | +7.2    | +7.5    | +7.6 dB  |
+
+[^layer]:
+    With the derived pickup weight, \(d_1 = 0.15\) m/s, `LevelRelative` 0.015,
+    `TiltDBPerOctave` −6 and `QualityFactor` 1. The exponent alone sets the change.
+
+Dahl finds the same on five toms: the spectrum above about 1 kHz falls by 25
+dB/octave at _pp_ and by 16 at _ff_
+([TMH-QPSR 38(1), 1997](https://www.speech.kth.se/qpsr/1997/1997_38_1_059-065.pdf),
+Table 3). A layer proportional to the force falls behind instead, because the modes
+grow a little faster than the force.
+
+The reference takes are normalized to their peak, so they show the sign and not the
+exponent. That comes from two sample sets whose files keep their level. Against its
+own low band, the 2–5 kHz band of the first SM Drums tom gains 0.32 dB per dB and
+its 5–10 kHz band 0.48, over 20 dB. Four channels of two Naked Drums toms give −0.04
+to 1.2 and 0.5 to 2.2. The model gives −0.2 with \(p = 0\), +0.13 with 0.5, +0.28 with 0.7
+and +0.50 with 1. One exponent moves all three bands together, where the recordings
+spread by about 5 dB between them; the model does not express that.
+
+**Overlapping strikes.** The factor is applied to the contact force on its way into
+the envelopes, not to the output, so a new strike never rescales what an earlier one
+left ringing. Strikes whose contacts overlap share a gain, the mean of their own
+gains weighted by velocity. That is exact when they land together and never outside
+the range of the two otherwise.
+
+**Why a tilt.** In the 12-inch recordings the band energy falls by 8 to 14 dB from 1–2 to
+5–10 kHz, in the SM and Naked sets by 0 to 5. The shipped layer rises by 4. First-order
+band skirts limit what a tilt can do about it: past −6 dB/octave the skirt of the
+lowest band is what is left at the top, and it brings that band's slower decay with
+it.
+
+### What the recordings say about the decay
+
+Less than they seem to. The reference series ring for 146–217 ms (\(T_{60}\)) at
+5–10 kHz, three times the layer. But so do strikes on the _rim_, at 180–205 ms, and
+the figure does not follow the tuning or the size of the head as every head loss
+does. A decay that is the same for every drum and for no drum at all belongs to the
+room. Above 5 kHz these recordings bound the layer's decay from above and do not
+measure it.
+
+The rest of the gap is the loss law's, not the layer's. The resolved partials of the
+committed takes ring for 190–290 ms at 2–2.8 kHz, which is \(d_1\) of 0.10 to 0.17 m/s
+rather than the shipped 0.43, and the same room bounds that from above. With
+\(d_1 = 0.15\) m/s the layer reaches 245 ms at 2–5 kHz (recorded 180–503) and 198 ms at
+5–10 kHz without any change of its own; with a tilt of −6 dB/octave the skirt of the
+lowest band makes the second figure 239 ms, already longer than any recording. So
+`DecayScale` stays the only decay control, and it should not be raised to follow the
+recordings.
 
 ### Termination
 
@@ -318,12 +392,12 @@ The P8 suite covers:
 
 ## What is deliberately still missing
 
-The three bands have fixed centres and fixed relative levels. A real high band
-has its own spectral tilt that changes with strike position and evolves during
-the decay, and none of that is modelled. The layer is a reduced model of
-unresolved modes, not a claim about them, and what it needs next is measured
-spectra to fit against rather than more parameters — which the licensed
-reference set now supplies.
+The bands have fixed centres, and `TiltDBPerOctave` sets their relative levels once
+for all strikes. A real high band changes its tilt with strike position and strength
+and during the decay, and none of that is modelled. Neither does the layer know where
+the microphone is: moving the pickup away weakens the modes and leaves the layer as
+loud as it was, so `LevelRelative` belongs to one microphone distance. The layer is a
+reduced model of unresolved modes, not a claim about them.
 
 ## The high band is not where the model's deficiency lives
 

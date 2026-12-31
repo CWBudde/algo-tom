@@ -11,7 +11,9 @@ type CoupledMode struct {
 	FrequencyHz float64
 	// BatterShare is how much of the batter head's own lowest mode of this azimuthal
 	// order is in this one. Over all modes it sums to 1, or to 2 for the orders above
-	// zero, which have a cosine and a sine member.
+	// zero, which have a cosine and a sine member. With an air load the heads share
+	// mass and the sum is no longer a whole number; it stays what a stroke on that
+	// mode makes the same mode do.
 	BatterShare float64
 }
 
@@ -47,6 +49,14 @@ func CoupledModes(config PhysicalDrum, azimuthalOrder int) ([]CoupledMode, error
 //
 // over head modes i and air modes c. The uniform air mode has w_c = 0: it is a
 // spring and no state of its own, so it only appears in the first sum.
+//
+// An air load adds the mass X_c of the flow both heads drive into air mode c, which
+// makes it a generalized problem with the mass matrix
+//
+//	B_ij = d_ij + sum_c X_c C_ic C_jc / sqrt(m_i m_j)
+//
+// over the head modes. Below the pitch-carrying modes' ka of one the radiating sphere
+// of the uniform mode acts as its mass alone, so that is added to X_0.
 //
 // The losses are left out. They lower a mode by about half the square of its
 // damping ratio, which is a cent at the heaviest damping the bank allows.
@@ -104,7 +114,7 @@ func (d *DoubleHead) CoupledModes(azimuthalOrder int) []CoupledMode {
 		matrix[column[cavityIndex]*size+column[cavityIndex]] = frequency * frequency
 	}
 
-	vectors := diagonalizeSymmetric(matrix, size)
+	vectors := d.solveSharedMass(matrix, heads, size)
 	modes := make([]CoupledMode, size)
 
 	for index := range modes {
@@ -127,6 +137,123 @@ func (d *DoubleHead) CoupledModes(azimuthalOrder int) []CoupledMode {
 	})
 
 	return modes
+}
+
+// solveSharedMass diagonalizes the coupled problem, reducing it to an ordinary one
+// first if the heads share air mass. The returned vectors are in the coordinates of
+// the unreduced problem.
+func (d *DoubleHead) solveSharedMass(matrix []float64, heads []int, size int) []float64 {
+	if !d.flowLoad.enabled {
+		return diagonalizeSymmetric(matrix, size)
+	}
+
+	inverse := inverseCholesky(d.sharedMass(heads, size), size)
+
+	// inverse * matrix * inverse', through the half product.
+	half := make([]float64, size*size)
+
+	for row := range size {
+		for column := range size {
+			for inner := range row + 1 {
+				half[row*size+column] += inverse[row*size+inner] * matrix[inner*size+column]
+			}
+		}
+	}
+
+	clear(matrix)
+
+	for row := range size {
+		for column := range size {
+			for inner := range column + 1 {
+				matrix[row*size+column] += half[row*size+inner] * inverse[column*size+inner]
+			}
+		}
+	}
+
+	reduced := diagonalizeSymmetric(matrix, size)
+	vectors := make([]float64, size*size)
+
+	for row := range size {
+		for column := range size {
+			for inner := row; inner < size; inner++ {
+				vectors[row*size+column] += inverse[inner*size+row] * reduced[inner*size+column]
+			}
+		}
+	}
+
+	return vectors
+}
+
+// sharedMass is the mass matrix B of CoupledModes.
+func (d *DoubleHead) sharedMass(heads []int, size int) []float64 {
+	mass := make([]float64, size*size)
+	for index := range size {
+		mass[index*size+index] = 1
+	}
+
+	scaledArea := func(head, cavity int) float64 {
+		slots := d.couplingRange[head]
+		for slot := slots.first; slot < slots.first+slots.count; slot++ {
+			if int(d.couplingCavity[slot]) == cavity {
+				return d.couplingAreaM2[slot] / math.Sqrt(d.modes[head].ModalMassKg)
+			}
+		}
+
+		return 0
+	}
+
+	for cavity, shared := range d.flowLoad.massKgPerM4 {
+		if cavity == 0 {
+			shared += d.flowLoad.inertanceKgPerM4
+		}
+
+		for row, head := range heads {
+			area := shared * scaledArea(head, cavity)
+			for column, other := range heads {
+				mass[row*size+column] += area * scaledArea(other, cavity)
+			}
+		}
+	}
+
+	return mass
+}
+
+// inverseCholesky returns the inverse of the lower Cholesky factor of a symmetric
+// positive definite matrix. flowLoad.limitMass keeps the mass matrix one.
+func inverseCholesky(matrix []float64, size int) []float64 {
+	lower := make([]float64, size*size)
+
+	for row := range size {
+		for column := range row + 1 {
+			sum := matrix[row*size+column]
+			for inner := range column {
+				sum -= lower[row*size+inner] * lower[column*size+inner]
+			}
+
+			if row == column {
+				lower[row*size+row] = math.Sqrt(sum)
+			} else {
+				lower[row*size+column] = sum / lower[column*size+column]
+			}
+		}
+	}
+
+	inverse := make([]float64, size*size)
+
+	for column := range size {
+		inverse[column*size+column] = 1 / lower[column*size+column]
+
+		for row := column + 1; row < size; row++ {
+			sum := 0.0
+			for inner := column; inner < row; inner++ {
+				sum -= lower[row*size+inner] * inverse[inner*size+column]
+			}
+
+			inverse[row*size+column] = sum / lower[row*size+row]
+		}
+	}
+
+	return inverse
 }
 
 // diagonalizeSymmetric leaves the eigenvalues of a small symmetric matrix on its

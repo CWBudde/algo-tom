@@ -121,3 +121,28 @@ func TestAFullStrikeCarriesAMeasuredImpulse(t *testing.T) {
 		t.Errorf("impulse = %.3f Ns, want %.3f to %.3f", got, softestNS, hardestNS)
 	}
 }
+
+// A Hertzian stick cannot give more than it has, so the balance is checked there. A
+// prescribed force can, which is why the report carries both numbers.
+func TestMeasureStrikeReportsWhatTheHeadTook(t *testing.T) {
+	t.Parallel()
+
+	config := DefaultPhysicalDrum()
+	config.Strike.MalletMassKg = 0.015
+	config.Strike.VelocityMPerS = 10
+	config.Strike.Contact.Model = ContactHertzian
+
+	report, err := MeasureStrike(config, 0.5)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Half of 15 g at 5 m/s squared.
+	if math.Abs(report.StickEnergyJ-0.1875) > 1e-12 {
+		t.Errorf("stick energy = %v J, want 0.1875", report.StickEnergyJ)
+	}
+
+	if report.HeadPeakEnergyJ <= 0 || report.HeadPeakEnergyJ > report.StickEnergyJ {
+		t.Errorf("the head took %.4f J of %.4f", report.HeadPeakEnergyJ, report.StickEnergyJ)
+	}
+}

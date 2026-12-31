@@ -63,6 +63,9 @@ type eigenmode struct {
 	besselZero     float64
 	wavenumber     float64
 	angularFreq    float64
+	// pickupFieldM2 is rayleighPickupM2, shared by both orientations of the mode.
+	// Zero unless the configuration selects PickupRayleigh.
+	pickupFieldM2 float64
 }
 
 // BesselZero returns the radialIndex-th positive zero of J_order.
@@ -118,6 +121,11 @@ func GenerateDrumModes(config PhysicalDrum) ([]Mode, error) {
 }
 
 func generateHeadModes(config PhysicalDrum, head Head) ([]Mode, error) {
+	air, err := newHeadAirLoad(config, head)
+	if err != nil {
+		return nil, err
+	}
+
 	frequencyLimit := head.FrequencyLimitFraction * config.SampleRateHz
 	candidates := make([]eigenmode, 0, maxModeOrder*maxModeOrder)
 
@@ -177,8 +185,24 @@ func generateHeadModes(config PhysicalDrum, head Head) ([]Mode, error) {
 			continue
 		}
 
+		if config.Pickup.Model == PickupRayleigh {
+			// At the frequency the mode sounds at, with the air it carries.
+			loaded := candidate.angularFreq / math.Sqrt(1+air.massRatio(
+				candidate.azimuthalOrder, candidate.radialOrder, candidate.besselZero,
+			))
+			candidate.pickupFieldM2 = rayleighPickupM2(
+				candidate.azimuthalOrder,
+				candidate.besselZero,
+				math.Jn(candidate.azimuthalOrder+1, candidate.besselZero),
+				head.RadiusM,
+				loaded/config.Cavity.SoundSpeedMPerS,
+				config.Pickup.Radius01*head.RadiusM,
+				config.Pickup.DistanceM,
+			)
+		}
+
 		for _, orientation := range orientations[:orientationCount] {
-			mode, err := buildMode(config, head, candidate, orientation)
+			mode, err := buildMode(config, head, air, candidate, orientation)
 			if err != nil {
 				return nil, err
 			}
@@ -289,27 +313,20 @@ func NaturalFrequencyHz(head Head, besselZero float64) float64 {
 
 // naturalAngularFrequency evaluates ω² = (T/σ)k² + (D/σ)k⁴.
 //
-// The bending term is a perturbation on a membrane basis, and only the
-// frequencies carry it. The wavenumbers come from J_m(kR) = 0 — the fixed-edge
-// *membrane* condition — and the shapes used everywhere downstream (modeShape,
-// modalMass, sweptArea, radiatingMomentM2) are the pure Fourier-Bessel J_m of
-// that same condition. A fourth-order operator is not that: it needs two
-// boundary conditions rather than one, and its eigenfunctions are J_m/I_m
-// combinations with an edge layer the J_m alone cannot represent. So this model
-// pays for D in pitch and gets none of its shape change.
+// The wavenumbers come from J_m(kR) = 0 and the shapes used everywhere downstream
+// (modeShape, modalMass, sweptArea, radiatingMomentM2) are the J_m of that
+// condition. A film with bending stiffness needs two edge conditions rather than
+// one, and its eigenfunctions are J_m/I_m combinations with an edge layer of width
+// sqrt(D/T), 1-5 mm. For the frequencies that costs almost nothing, whatever the
+// size of D k²/T: against the exact tensioned plate the formula is within 1 cent for a
+// hinged edge, and for a clamped one every mode is higher by the same factor
+// 1 + sqrt(D/T)/R, which is a change of tension by another name. Checked for
+// D = 0.0025 and 0.007 N·m from 300 to 2000 N/m, up to the (12,2), where D k²/T
+// reaches 43 % on the slackest head. What is neglected is the shape in the edge layer.
 //
-// The cost is small only because D is small. Measured on the shipped default
-// (D = 0.001 N·m, T = 1250 N/m, R = 0.1524 m), the highest retained batter mode
-// is (12,2) at k = 136.4 m⁻¹, where Dk²/T = 1.49 % — so bending is 1.5 % of ω²
-// there, 0.74 % of ω, 12.8 cents. Every lower mode is smaller by k². The
-// neglected shape correction is first order in that same ratio, which is why
-// the membrane eigenfunctions are usable at all; the ratio scales as D k², so
-// raising D an order of magnitude puts it near 15 % and this stops being a
-// perturbation rather than becoming gradually worse.
-//
-// P4's tension modulation moves it the safe way: ΔT raises T by up to 20 % at
-// full excursion, which drops the ratio at the top mode to 1.24 %. The worst
-// case for the approximation is the quiet hit, not the loud one.
+// The size of D does matter. At 0.001 N·m the highest retained mode of the default
+// is 13 cents above the ideal membrane; 10 mil polyester film has 0.006-0.008 and
+// puts it at 86.
 func naturalAngularFrequency(head Head, wavenumber float64) float64 {
 	wavenumberSquared := wavenumber * wavenumber
 	angularFreqSquared := head.TensionNPerM/head.SurfaceDensityKgPerM2*wavenumberSquared +
@@ -321,6 +338,7 @@ func naturalAngularFrequency(head Head, wavenumber float64) float64 {
 func buildMode(
 	config PhysicalDrum,
 	head Head,
+	air *headAirLoad,
 	candidate eigenmode,
 	orientation Orientation,
 ) (Mode, error) {
@@ -340,6 +358,14 @@ func buildMode(
 	boundarySlope := math.Jn(azimuthalOrder+1, candidate.besselZero)
 	modalMass := head.SurfaceDensityKgPerM2 * angularIntegral * head.RadiusM * head.RadiusM *
 		boundarySlope * boundarySlope / 2
+
+	// The air a mode carries along adds to its mass and to nothing else, so it
+	// lowers the frequency and every acceleration a force produces.
+	addedMassRatio := air.massRatio(
+		azimuthalOrder, candidate.radialOrder, candidate.besselZero,
+	)
+	modalMass *= 1 + addedMassRatio
+	angularFrequency /= math.Sqrt(1 + addedMassRatio)
 
 	strikeShape := modeShape(
 		azimuthalOrder,
@@ -382,16 +408,30 @@ func buildMode(
 		orientation,
 		config.Pickup.AngleRad-head.TensionAsymmetry.PrincipalAxisAngleRad,
 	)
-	distanceGain := 1 / (1 + config.Pickup.DistanceM/head.RadiusM)
-	nearFieldWeight := evanescentNearFieldM2(
-		config.Pickup,
-		head.RadiusM,
-		candidate.besselZero,
-		pickupShape,
-	)
-	structuralDecay := ModalDecayRatePerSecond(head, candidate.wavenumber)
+
+	radiationWeight := 0.0
+	if config.Pickup.Model == PickupRayleigh {
+		radiationWeight = directivity * candidate.pickupFieldM2
+	} else {
+		distanceGain := 1 / (1 + config.Pickup.DistanceM/head.RadiusM)
+		radiationWeight = radiatingMoment*directivity*distanceGain +
+			evanescentNearFieldM2(
+				config.Pickup,
+				head.RadiusM,
+				candidate.besselZero,
+				pickupShape,
+			)
+	}
+
+	// The loss law describes the film. The air a mode drags along stores energy
+	// and loses none of it here, so it slows the decay by the same ratio.
+	structuralDecay := ModalDecayRatePerSecond(head, candidate.wavenumber) /
+		(1 + addedMassRatio)
 	radiationDecay := head.RadiationLossPerSecond *
 		radiationAmplitude * radiationAmplitude
+	radiationDecay += air.decayRate(
+		azimuthalOrder, candidate.besselZero, angularFrequency, addedMassRatio,
+	)
 	decayCorrection := modeDecayCorrection(
 		head,
 		candidate.azimuthalOrder,
@@ -428,13 +468,13 @@ func buildMode(
 		DecayCorrectionPerSecond: decayCorrection,
 		DecayRatePerSecond:       decayRate,
 		ModalMassKg:              modalMass,
+		AddedMassRatio:           addedMassRatio,
 		StrikeAccelerationPerN:   strikeShape * footprint / modalMass,
 		PickupShape:              pickupShape,
-		RadiationWeight: radiatingMoment*directivity*distanceGain +
-			nearFieldWeight,
-		RadiatingMomentM2:    radiatingMoment,
-		RadiationDirectivity: directivity,
-		SweptAreaM2:          sweptArea,
+		RadiationWeight:          radiationWeight,
+		RadiatingMomentM2:        radiatingMoment,
+		RadiationDirectivity:     directivity,
+		SweptAreaM2:              sweptArea,
 	}, nil
 }
 
@@ -470,7 +510,12 @@ func ModalDecayRatePerSecond(head Head, wavenumberPerM float64) float64 {
 		head.Loss2M2PerSecond*wavenumberPerM*wavenumberPerM
 }
 
-// modalRadiationAmplitude is a radiation *efficiency*, used only to apportion
+// modalRadiationAmplitude is the older, fitted way to apportion radiation loss, and
+// against a field solution of the 12-inch default it has the wrong size for m = 0,
+// 0.2 /s where one head alone loses 17. AirLoad computes the loss instead; use one or
+// the other.
+//
+// It is a radiation *efficiency*, used only to apportion
 // radiation damping across the mode series. It is deliberately not the output
 // weight: as an amplitude ratio against modal velocity it already contains one
 // factor of ka, so reusing it beside the volume-acceleration observable would
@@ -554,10 +599,12 @@ func radiatingMomentM2(
 // an additive term, not as a factor on a far-field efficiency, which is how the
 // two used to be conflated.
 //
-// NearFieldScale is fitted rather than derived: the effective area of an
-// evanescent patch is not something this reduced model can compute. The exp()
-// carries the whole distance law of this term, so distanceGain — the geometric
-// spreading of the propagating part — deliberately does not appear.
+// NearFieldScale is a fitted constant standing where the wave equation puts
+// 1/z_mn. That makes this term too strong for every mode, and more so the higher
+// the mode; it is kept because the committed sound and every fit to date used it.
+// PickupRayleigh is the derived form. The exp() carries the whole distance law of
+// this term, so distanceGain — the geometric spreading of the propagating part —
+// deliberately does not appear.
 func evanescentNearFieldM2(
 	pickup Pickup,
 	radiusM, besselZero, pickupShape float64,
@@ -703,6 +750,13 @@ func WaveSpeedMPerS(head Head) float64 {
 // frequency-independent floor and by definition does not move.
 // RadiationLossPerSecond also stays put: its frequency dependence lives in the
 // radiation amplitude it multiplies, not in the coefficient.
+//
+// The rule is a choice for the product and not a law of drums. Recordings of real
+// toms at several tunings do not show a constant ζ: above 1 kHz it falls as the
+// pitch rises, about as 1/c, which means the loss at a given k does not grow with
+// the tension. With AirLoad.RadiationScale at 1 the part of the loss that does grow
+// with tension is computed, and d1 should then be left alone. See
+// docs/physical-calibration.md.
 //
 // Without this the tuning knob is secretly a sustain control. Measured on the
 // shipped coefficients, ζ ran from 2.20 % at the bottom of B.TUNE's range to

@@ -144,6 +144,14 @@ is touched _again_, not because one force pulse lasts that long (§4.2.1):
 > Due to the arriving reflections, however, the stick remains in contact until it
 > has gained enough distance from the drumhead
 
+> **Corrected 2026-12-31.** The three impacts belong to a loud stroke at the _centre_ of a
+> slack head; Wagner reports them for no other case (§4.1.1). At 0.31 of the radius, about
+> where this model strikes, his forte force is one asymmetric lobe of 4.2 ms that peaks at
+> 89 N for 0.228 Ns (Fig. 4.6). Even at the centre the second contact carries about 1.5 % of
+> the impulse. The conclusion of this section stands, the half-sine is too long and too
+> smooth, but not the picture in the next two paragraphs. The measured pulse is in
+> [the stick, modelled](physical-contact.md#the-prescribed-pulse-measured).
+
 So the measured excitation is **three discrete impacts inside an 8 ms window**,
 and `addContactPulse` replaces them with one smooth half-sine spanning the whole
 window. That is wrong twice over: too long, and too smooth.
@@ -156,14 +164,21 @@ entirely a choice of shape: a rectangle falls at −6 dB/octave, this half-sine 
 −12, and a raised cosine — the shape Bilbao and Webb use to excite timpani FDTD
 — at −18.
 
-Two further dependences follow from the same mechanism and the model has
-neither. `contactSampleCount` varies contact only with hardness and velocity, but
+Two further dependences follow from the same mechanism and the half-sine has
+neither. `ContactPulseMeasured` has the first; the second shortens the contact but leaves
+the force's peak over impulse unchanged, so it is left out. `contactSampleCount` varies contact only with hardness and velocity, but
 Wagner measures it falling toward the rim (the reflection returns sooner, and the
 head is locally stiffer, Fig. 4.7) and falling with head tension (faster wave,
 narrower pulse, Fig. 4.10). In this model the reflection does not exist, so
 neither dependence can.
 
 ## Why the width cannot be fixed on its own
+
+> **Settled 2026-12-31.** Width and shape were changed together in `ContactPulseMeasured`.
+> The +14 dB below is not an argument for the wide pulse: it is the zero at 273 Hz leaving
+> the (1,1) mode, which a real stroke drives. It is a change of level and comes out of the
+> output gain. The asymmetric pulse has no exact zeros, so HARD and velocity no longer
+> delete one mode after another.
 
 The obvious first move is to prescribe the pulse at Wagner's measured 3.5 ms and
 leave everything else alone: it needs no new mechanism, and taking the two
@@ -249,7 +264,8 @@ retirement (`PLAN.md` N8) and will be re-derived against the licensed set.
   and up to 200 N; Appendix A extracts the stick's 440 Hz bending mode from the
   force signal.
 - S. Dahl, "Spectral changes in the tom-tom related to striking force",
-  TMH-QPSR 38(1), 1997 — the 12-inch tom endpoints the shipped law interpolates.
+  TMH-QPSR 38(1), 1997 — the 12-inch tom endpoints the shipped law interpolates, for
+  strokes at the centre.
 - S. Dahl, "Striking movements: a survey of motion analysis of percussionists",
   _Acoust. Sci. & Tech._ 32(5), 2011.
 - S. Dahl, M. Grossbach & E. Altenmüller, Forum Acusticum 2011 — 4.5–8 ms across

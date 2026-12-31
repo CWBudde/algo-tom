@@ -32,6 +32,7 @@ type DoubleHeadOutput struct {
 	NonlinearSolveIterations     int
 	HeadMechanicalEnergyJ        float64
 	CavityMechanicalEnergyJ      float64
+	AirFlowEnergyJ               float64
 	TotalMechanicalEnergyJ       float64
 }
 
@@ -149,6 +150,7 @@ type DoubleHead struct {
 	couplingCavity             []int32
 	couplingAreaM2             []float64
 	couplingGain               []float64
+	flowLoad                   flowLoad
 	cavityVolumeM3             float64
 	cavityBulkStiffnessPaPerM3 float64
 	batterNonlinear            nonlinearHead
@@ -181,8 +183,10 @@ type DoubleHead struct {
 	// channelTensionCap bounds the channels together as the uniform tension is
 	// bounded. See channelLaw.
 	channelTensionCap float64
-	channelNorm       float64
-	channelEnd        tensionReference
+	// tensionsHeldAtLimit is nonlinearHead.heldAtLimit for the whole drum.
+	tensionsHeldAtLimit bool
+	channelNorm         float64
+	channelEnd          tensionReference
 	// couplingDivergedSteps counts samples whose coupled fixed point was
 	// abandoned and re-solved without the coupling. See tickCoupled.
 	couplingDivergedSteps uint64
@@ -302,7 +306,9 @@ func NewDoubleHead(config PhysicalDrum) (*DoubleHead, error) {
 			surfaceDensity = config.Resonant.SurfaceDensityKgPerM2
 		}
 
-		model.strainWeight[index] = mode.ModalMassKg /
+		// The strain is the head's own geometry, so the air's share of the modal
+		// mass is taken back out.
+		model.strainWeight[index] = mode.ModalMassKg / (1 + mode.AddedMassRatio) /
 			surfaceDensity * mode.WavenumberPerM * mode.WavenumberPerM
 	}
 
@@ -342,6 +348,10 @@ func NewDoubleHead(config PhysicalDrum) (*DoubleHead, error) {
 
 	model.installCoupling(config, batterModes)
 
+	if config.Nonlinearity.TensionLimit == TensionLimitRetainedModes {
+		model.installRetainedTensionLimit()
+	}
+
 	model.contact = newContact(config)
 	model.contact.setSubsteps(strikePointMassKg(batterModes))
 
@@ -359,7 +369,10 @@ func (d *DoubleHead) syncModeArrays() {
 	for index := range d.modes {
 		mode := &d.modes[index]
 
-		d.modeWavenumberPerM[index] = mode.WavenumberPerM
+		// The kernels use this only for the tension's acceleration T k²/sigma, and
+		// the air that moves along makes sigma larger by the same ratio.
+		d.modeWavenumberPerM[index] = mode.WavenumberPerM /
+			math.Sqrt(1+mode.AddedMassRatio)
 		// The same product solveMidpoint used to form per mode per iteration.
 		d.modeOmegaSquared[index] = mode.AngularFrequency * mode.AngularFrequency
 		d.modeStrikeAccelPerN[index] = mode.StrikeAccelerationPerN
@@ -389,6 +402,12 @@ func (d *DoubleHead) installCoupling(config PhysicalDrum, batterModes []Mode) {
 		return
 	}
 
+	// The channels hold everything but the uniform stress, so in the von Karman
+	// form the uniform tension keeps only that stress's part of the film.
+	if config.Nonlinearity.Coupling.Form == CouplingVonKarman {
+		d.batterNonlinear.coefficientNPerM3 *= uniformTensionShare
+	}
+
 	d.couplingActive = true
 	d.couplingBar = make([]float64, len(batterModes))
 	d.couplingEnd = make([]float64, len(batterModes))
@@ -411,6 +430,34 @@ func (d *DoubleHead) installCoupling(config PhysicalDrum, batterModes []Mode) {
 	// is the RMS of the local tension over the head, times that same sqrt(A).
 	d.channelTensionCap = config.Nonlinearity.MaximumTensionRatio *
 		config.Batter.TensionNPerM * math.Sqrt(math.Pi) * config.Batter.RadiusM
+}
+
+// installRetainedTensionLimit replaces the configured limits by the ones the
+// built drum can take. It runs after installCoupling because the channels share the
+// batter's.
+func (d *DoubleHead) installRetainedTensionLimit() {
+	batter, resonant := d.config.Batter, d.config.Resonant
+	rate := d.config.SampleRateHz
+
+	batterRatio := retainedTensionRatio(d.modes[:d.batterModeCount], batter, rate)
+
+	d.batterNonlinear = d.batterNonlinear.heldAt(batterRatio, batter.TensionNPerM)
+	d.resonantNonlinear = d.resonantNonlinear.heldAt(
+		retainedTensionRatio(d.modes[d.batterModeCount:], resonant, rate),
+		resonant.TensionNPerM,
+	)
+
+	d.tensionsHeldAtLimit = true
+	d.channelTensionScale = max(1, batter.TensionNPerM)
+	d.channelTensionCap = batterRatio * batter.TensionNPerM *
+		math.Sqrt(math.Pi) * batter.RadiusM
+}
+
+// TensionLimitsNPerM reports the largest tension increase each head may reach. It
+// is zero for a head without a tension law. How far a render stays below it says
+// whether the limit is a safety net or a part of the sound.
+func (d *DoubleHead) TensionLimitsNPerM() (batter, resonant float64) {
+	return d.batterNonlinear.maxTensionNPerM, d.resonantNonlinear.maxTensionNPerM
 }
 
 // CouplingCoefficientCount reports the retained quartic coefficients. Zero means
@@ -494,6 +541,47 @@ func (d *DoubleHead) installCavity(
 	}
 
 	d.couplingGain = make([]float64, len(d.couplingAreaM2))
+	d.installFlowLoad(config)
+}
+
+// installFlowLoad builds the air load on the flows both heads drive together.
+func (d *DoubleHead) installFlowLoad(config PhysicalDrum) {
+	cavityCount := len(d.cavityModes)
+	mobility := make([]float64, cavityCount*cavityCount)
+
+	for index, run := range d.couplingRange {
+		areas := d.couplingAreaM2[run.first : run.first+run.count]
+		cavities := d.couplingCavity[run.first : run.first+run.count]
+
+		for row, area := range areas {
+			for column, other := range areas {
+				mobility[int(cavities[row])*cavityCount+int(cavities[column])] +=
+					area * other / d.modes[index].ModalMassKg
+			}
+		}
+	}
+
+	d.flowLoad = newFlowLoad(config, d.cavityModes, mobility)
+}
+
+// cavityFlows writes the flow the given head velocities drive into each retained
+// cavity mode.
+func (d *DoubleHead) cavityFlows(velocity, flows []float64) {
+	clear(flows)
+
+	areas := d.couplingAreaM2
+	cavities := d.couplingCavity[:len(areas)]
+
+	for index, run := range d.couplingRange {
+		if run.count == 0 {
+			continue
+		}
+
+		speed := velocity[index]
+		for slot := run.first; slot < run.first+run.count; slot++ {
+			flows[cavities[slot]] += areas[slot] * speed
+		}
+	}
 }
 
 // CavityModeCount reports the retained enclosed-air pressure states.
@@ -596,6 +684,7 @@ func (d *DoubleHead) Trigger(velocity01 float64) error {
 	}
 
 	strikePointM, _ := d.strikePointState()
+	d.attack.strike(velocity01, d.contact.isActive())
 	d.contact.trigger(velocity01, strikePointM)
 	// Re-arms rather than extends: a strike buys the voice another
 	// ReleaseBoundSeconds, so a roll never trips the bound and the bound only
@@ -616,6 +705,7 @@ func (d *DoubleHead) Reset() {
 	clear(d.cavityPressurePa)
 	clear(d.cavityFlowPa)
 	clear(d.cavityMidpointPa)
+	d.flowLoad.reset()
 	d.batterNonlinear.strainMeasureM2 = 0
 	d.resonantNonlinear.strainMeasureM2 = 0
 	d.nonlinearSolveIterations = 0
@@ -820,6 +910,10 @@ func (d *DoubleHead) couplingUsable() bool {
 func (d *DoubleHead) tickCoupled(forceN float64) DoubleHeadOutput {
 	timeStep := 1 / d.config.SampleRateHz
 
+	if d.flowLoad.enabled {
+		d.cavityFlows(d.velocity, d.flowLoad.flowM3PerS)
+	}
+
 	batterStrain, resonantStrain, diverged := d.solveNonlinearStep(
 		forceN,
 		d.couplingUsable(),
@@ -895,6 +989,24 @@ func (d *DoubleHead) tickCoupled(forceN float64) DoubleHeadOutput {
 		// Index-only: CavityMode is 64 bytes and the value form would copy one
 		// per iteration to read a single field.
 		cavityModes := d.cavityModes
+
+		// The pressures the solve returns are what acts on the heads, the load on
+		// the shared flows included. The enclosed air's own share follows from the
+		// flow through its spring.
+		if d.flowLoad.enabled {
+			d.cavityFlows(d.velocity, d.flowLoad.nextFlowM3PerS)
+			d.flowLoad.commit(timeStep)
+
+			for index, flow := range d.flowLoad.nextFlowM3PerS[:cavityCount] {
+				mode := &cavityModes[index]
+				cavityMidpointPa[index] = (2*sampleRate*cavityPressurePa[index] +
+					mode.AngularFrequency*cavityFlowPa[index] +
+					mode.StiffnessPaPerM3*flow) /
+					(2*sampleRate + d.config.Cavity.LossPerSecond +
+						0.5*mode.AngularFrequency*mode.AngularFrequency*timeStep)
+			}
+		}
+
 		for index := range cavityModes {
 			midpoint := cavityMidpointPa[index]
 			cavityPressurePa[index] = 2*midpoint - cavityPressurePa[index]
@@ -1061,6 +1173,11 @@ func (d *DoubleHead) observe(channelTrialCurrent bool) DoubleHeadOutput {
 
 	output.TotalMechanicalEnergyJ = output.HeadMechanicalEnergyJ +
 		output.CavityMechanicalEnergyJ
+	if d.flowLoad.enabled {
+		output.AirFlowEnergyJ = d.flowLoad.energy()
+		output.TotalMechanicalEnergyJ += output.AirFlowEnergyJ
+	}
+
 	output.CavityPressurePa = d.cavityPressurePa[0]
 	output.BatterRawRadiated = d.batterRadiatedM3PerS2
 	output.ResonantRawRadiated = d.resonantRadiatedM3PerS2

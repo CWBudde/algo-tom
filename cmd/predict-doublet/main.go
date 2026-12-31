@@ -1,5 +1,7 @@
 // Command predict-doublet predicts the N14 frequency triplet independently of
-// the synthesis engine. It takes measured geometry and material properties.
+// the synthesis engine. It takes measured geometry and material properties and
+// reports two membranes on a sealed cavity, first by themselves and then with the
+// mass of the air they move.
 package main
 
 import (
@@ -37,6 +39,9 @@ type report struct {
 	ResonantOnlyHz float64  `json:"resonant_only_hz"`
 	ZeroCoupling   split    `json:"zero_coupling"`
 	Convergence    []split  `json:"coupled_basis_sweep"`
+	// AirLoaded is the forecast. The rows above it leave out the air the heads
+	// have to move and are kept as the limits it is read against.
+	AirLoaded airLoaded `json:"air_loaded"`
 }
 
 func main() {
@@ -125,7 +130,7 @@ func predict(input geometry) (report, error) {
 	}
 
 	result := report{
-		Model: "n14-uniform-sealed-cavity-v1", Input: input,
+		Model: "n14-sealed-cavity-with-air-mass-v2", Input: input,
 		BatterOnlyHz:   batter * zeroJ0(1) / (2 * math.Pi),
 		ResonantOnlyHz: resonant * zeroJ0(1) / (2 * math.Pi),
 		ZeroCoupling: split{
@@ -166,6 +171,13 @@ func predict(input geometry) (report, error) {
 
 		result.Convergence = append(result.Convergence, split{modeCount, math.Sqrt(lower) / (2 * math.Pi), math.Sqrt(upper) / (2 * math.Pi)})
 	}
+
+	loaded, err := predictLoaded(input)
+	if err != nil {
+		return report{}, err
+	}
+
+	result.AirLoaded = loaded
 
 	return result, nil
 }

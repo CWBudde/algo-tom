@@ -64,6 +64,7 @@ var configBounds = map[string]struct{ low, high float64 }{
 	"strike.malletMassKg":  {1e-4, 1},
 	"strike.velocityMPerS": {0, 20},
 	"strike.hardness01":    {0, 1},
+	"strike.restitution01": {0, 1},
 
 	"strike.contact.stiffnessNPerMAlpha": {1, 1e12},
 	"strike.contact.exponent":            {1, 4},
@@ -76,6 +77,11 @@ var configBounds = map[string]struct{ low, high float64 }{
 	"cavity.airDensityKgPerM3": {0.5, 2},
 	"cavity.soundSpeedMPerS":   {250, 400},
 	"cavity.lossPerSecond":     {0, 10_000},
+
+	// An infinite baffle doubles the radiation of a small drum and adds a fifth to
+	// its mass, so 2 covers every way of mounting one.
+	"airLoad.massScale":      {0, 2},
+	"airLoad.radiationScale": {0, 2},
 
 	"pickup.radius01":       {0, 1},
 	"pickup.angleRad":       {-2 * math.Pi, 2 * math.Pi},
@@ -108,6 +114,10 @@ var configBounds = map[string]struct{ low, high float64 }{
 	"attack.levelRelative": {0, attackLevelRelativeCeiling},
 	"attack.qualityFactor": {0.1, 20},
 	"attack.decayScale":    {0, 100},
+	// Two is the layer growing as the cube of the velocity, well past anything in
+	// the reference series.
+	"attack.strengthExponent": {0, 2},
+	"attack.tiltDbPerOctave":  {-12, 12},
 }
 
 // derivedBoundFields names the validated ranges deliberately left out of
