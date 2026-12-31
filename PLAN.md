@@ -61,7 +61,14 @@ everything after them:
 
 ### Open work (P10)
 
-**Corrected 2026-12-30.** N10, N14 and N19 wait for a recording. N22 waits for a
+**Corrected 2026-12-31, after a review against the literature (objective-validation
+Result 27).** Much of what this file calls settled was not: the bend range N22 was
+decided by is not about toms, the air spring was fitted to a misread snare, the ring
+time of the fundamental is a snare's, and the air has no mass in this model. The work
+that follows is N22 to N30 and needs no recording. N10 is closed, N14 and N19 are
+narrower than they were.
+
+**As of 2026-12-30.** N10, N14 and N19 wait for a recording. N22 waits for a
 decision, now that stick speeds are in (Result 24). N19's 630 Hz peak is mostly a stiffness
 choice in this repository's own model. The tail window the archived fits were
 scored through was a fifth of its declared length (objective-validation Result 16),
@@ -1283,7 +1290,7 @@ measurement to re-scope it.
     the script as a vector and no metacharacter in a caller's pattern is seen by
     the shell.
 
-- [ ] **N10: jitter mode frequencies per trigger** by a fraction of a percent so
+- [x] **N10: jitter mode frequencies per trigger** by a fraction of a percent so
       repeated hits are not identical (Cook, PhISEM, ICMC 1996). The static
       degenerate split from P6's `TensionAsymmetry` is a different mechanism and
       stays. Blocked on repeated hits at one dynamic: the licensed pack's sixteen
@@ -1312,6 +1319,11 @@ measurement to re-scope it.
       One strength and one microphone, so the gates above are not met either way.
       Recommended: do not build it. If repeated hits should differ, vary the
       strike's strength and place.
+
+      **Closed 2026-12-31, not built.** The smallest change of pitch heard in tones
+      this short is 4.5 to 22 cents (Result 27c), so neither the measured 0.27 nor
+      this item's own threshold of 1 cent would be audible. The capture above is no
+      longer worth making for this purpose.
 
       **Do not record against a build older than 2026-12-29.** Until then the
       tool's bootstrap interval had zero width at 4, 8 and 16 modes, its SD read
@@ -1563,7 +1575,10 @@ than the item described. The number is kept because things point at it.
     genuine drift between the document and the test that backs it, and the
     document is the one to re-derive.
 
-- [ ] **N19: the cavity is the least-damped element in 630–800 Hz.** _Found by
+- [ ] **N19: the cavity is the least-damped element in 630–800 Hz.** _Narrowed
+      2026-12-31:_ the loss lies between 5 /s, the viscothermal minimum, and about 25,
+      measured inside a tom with the heads' share included (Result 27c). Read the band
+      again after N23, which removes most of the peak. _Found by
       N11, 2026-08-02._ On the shipped default the 630 Hz third-octave band rings
       **0.743 s** where its neighbours at 500 and 794 Hz ring 0.291 s and 0.426 s.
       Disabling the cavity drops it to **0.225 s** and takes the whole-span decay
@@ -1759,7 +1774,10 @@ than the item described. The number is kept because things point at it.
       [physical-objective-validation.md](docs/physical-objective-validation.md)
       §12a.
 
-- [ ] **N14: the doublet pair, by physical capture.** The one measurement the
+- [ ] **N14: the doublet pair, by physical capture.** _Narrowed 2026-12-31:_ the stiffness
+      scale no longer waits for it, because published tuning series settle that (Result
+      27a, N23). What is left is one tom of known geometry with all three frequencies.
+      The one measurement the
       sample pack cannot supply. Ten centre hits with the resonant head removed, ten
       with it refitted, batter tuning untouched; Fischer's protocol on a tom.
       Capture **three** frequencies, not two — `f_single`, `f_lower`, `f_upper` —
@@ -1903,6 +1921,41 @@ than the item described. The number is kept because things point at it.
       149 at 0.15. **Decided for 0.15**, and the failing tests are settled (Result
       24e). Open: the render digests and the fixture, which need an amd64 runner,
       and a check of algo-drum against the new defaults.
+
+      **Reopened 2026-12-31 (Result 27).** That range is not about toms. A hard hit bends
+      a 12" tom by 150 to 450 cents at 20 ms, depending on its tuning, and falls fastest
+      at the start, where the limit makes the model hold and then drop. The limit goes
+      with N26, the strength of a full strike with N25.
+
+_Found by the literature review, 2026-12-31. Evidence for all of them:
+[`physical-objective-validation.md`](docs/physical-objective-validation.md) Result 27.
+N23 to N27 change the shipped sound and belong in one release, because each moves the
+numbers the others are set by._
+
+- [ ] **N23: a realistic air spring and the mass of the air.** `StiffnessScale` 0.083
+      was fitted to a misread snare; published tom tunings want at least 0.5, and 1 if
+      the air has mass. Done when published single-headed drums come out from their
+      (1,1) alone and the 12" default still sits at its pitch. Two-headed toms may stay
+      2 to 4 % low; nothing explains that yet.
+- [ ] **N24: losses from radiation and film, not from a snare table.** The two heads
+      radiate through their common volume flow, the (0,1) correction goes, and ζ drops to
+      what the recordings show. Done when the 8" set's 1.1 s fundamental comes out
+      without a correction entry.
+- [ ] **N25: the measured strike.** Pulse of 6.6 to 4.25 ms at 0.30 R, a rebound, and
+      a full strike of about 0.23 Ns.
+- [ ] **N26: mode coupling with a fixed edge, and a tension limit that is only a safety
+      net.** The bound comes from the highest retained mode instead of 0.45 of the rate.
+      Done when the bend follows the curves of Result 27b in size and in time.
+- [ ] **N27: what the microphone hears.** The near-field term gets its missing 1/z, and
+      the attack layer gets brighter with strength as the recordings do.
+- [ ] **N28: keep the search off the wrong mode.** Most withheld-take fits put the
+      second mode on the recording's fundamental (Result 26).
+- [ ] **N29: a pitch term in the objective.** The frequency term reads 52 cents between
+      two channels of one hit and 94 for random partials, and partials below the
+      reference cost nothing. A new objective version with new gates, so old totals stop
+      being comparable; needs a decision.
+- [ ] **N30: a listening test.** First one listener, sixteen blind ABX trials per change,
+      twelve right to call it audible; then twenty listeners for the changes that are.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one

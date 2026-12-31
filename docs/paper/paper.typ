@@ -366,18 +366,19 @@ The following are retained because they bound future work.
 
 - Band coverage and an arbitrarily flexible static post-filter are rejected by
   @band-limit-table and @static-eq-table.
-- Exterior-air added mass is not needed to repair the modal ratios of this known
-  geometry. The measured single-head ratio is 1.584 against the ideal membrane's
-  1.594, an 11-cent agreement; the much larger ratio in the retired recording was
-  a two-head tuning effect.
+- Exterior-air added mass is an open correction. An earlier version of this paper
+  ruled it out because the measured ratio of the (1,1) to the (0,1) is 1.584
+  against the ideal membrane's 1.594. That drum has two heads, so the air spring
+  and the air's mass can cancel in the ratio, and it does not test the mass alone.
 - A cavity doublet damping sign is absent, so squeezing/sliding loss is not a
   supported interpretation of the resolved pairs.
 - The subspace estimator is not ground truth near this drum's fundamental: its
   selected component moves by a factor of nine in ring time across takes where
   the fast estimator moves by 6%. It remains diagnostic equipment, not a
   candidate-side oracle.
-- The low-pitch set has almost no readable velocity--glide curve. Fifteen of
-  sixteen takes are at or below a 40-cent readability threshold, so the fitted
+- The shipped glide estimator misses most of the bend of the low-pitch set. Fifteen
+  of sixteen takes are at or below its 40-cent readability threshold, yet read 20
+  to 30 ms after the onset the hardest take bends by 140 to 210 cents. The fitted
   Berger coefficient is not a measurement of the drum's nonlinearity.
 - Cavity stiffness cannot be retargeted from this capture. The physical ceiling
   saturates before satisfying the stronger modal-interleaving constraint, and a

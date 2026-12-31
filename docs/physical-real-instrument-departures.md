@@ -97,8 +97,10 @@ Clause by clause, against that set:
   limitation and not a formality.
 - **Clause 2 is half satisfied.** Sixteen velocities is comfortably more than
   "at least two hit velocities", and held-out evaluation across the velocity
-  curve is straightforward. **Positions are not available**: the pack is one
-  strike position per tuning. Until a multi-position capture exists, a candidate
+  curve is straightforward. **Positions are not available in the committed
+  set**, which has one strike position per tuning. The 12"×8" pack of the same series
+  has centre and edge takes at two tunings (`hdc`, `hde`), sixteen each, with the
+  radius not stated. Until a multi-position capture with stated radii exists, a candidate
   cannot be trained across positions and the position half of this clause cannot
   be waived — a shell resonance and a strike-position error are confusable
   precisely because a single position cannot separate them.

@@ -70,6 +70,16 @@ recordings.
 
 ## The 2026-08-01 re-survey: a negative result
 
+> **Re-read 2026-12-31.** The conclusion stands, its reason does not. The survey
+> judged every method by whether it reaches an under-damped `(0,1)` doublet, and that
+> diagnosis was withdrawn the same month (objective-validation Result 8). It also calls
+> search "not the ceiling", which Results 18–21 and 26 contradict. The literature
+> review of Result 27 found the defects in the numbers of the existing terms: loss,
+> air, strike and bend. Two rows are too strong. A resolved air field would add the
+> **inertia** of the enclosed air, which is not in the coupling stiffness and matters
+> as soon as the air spring is realistic. And nlm keeps mode coupling only for
+> rectangular plates; its membrane is Berger, as here.
+
 The table above was written before anything existed. The survey was re-run on
 2026-08-01, after the model had been built, calibrated and measured, to answer a
 narrower and much more useful question: **does any more sophisticated formulation
@@ -394,7 +404,8 @@ it is cited **for**, so an entry that stops being used is visible as such.
 - C. Alexandraki et al., ["Inferring Drumhead Damping and Tuning from Sound
   Using Finite Difference Time Domain (FDTD)
   Models"](https://doi.org/10.3390/acoustics5030047), Acoustics 5(3), 2023.
-  Inverse estimation and damping/tuning validation.
+  Inverse estimation of the mass distribution from 11 114 _synthesised_
+  sounds; it validates no damping against recordings.
 - J. A. Laird, ["The Physical Modelling of Drums Using Digital
   Waveguides"](https://research-information.bris.ac.uk/en/studentTheses/the-physical-modelling-of-drums-using-digital-waveguides/),
   PhD thesis, 2001. Circular waveguide-mesh boundaries, bearing edge, and
@@ -404,18 +415,19 @@ it is cited **for**, so an entry that stops being used is visible as such.
   Functions"](https://doi.org/10.1177/10775463241272937), Journal of Vibration
   and Control, 2025. Measured acoustic modal transfer functions as a practical
   calibration/validation route.
-- R. Diaz, G. Constanzo and M. Sandler, ["nlm: Real-Time Non-linear Modal
+- R. Diaz, R. Constanzo and M. Sandler, ["nlm: Real-Time Non-linear Modal
   Synthesis in Max"](https://arxiv.org/abs/2603.10240), arXiv:2603.10240, 2026;
   code at https://github.com/rodrigodzf/nlm. Modal synthesis with the nonlinear
   _coupling_ terms retained rather than reduced away, running in real time inside
   Max. It is the reference that turns "keep the mode-to-mode coupling" from a
-  feasibility question into a cost question — relevant because this repository's
+  feasibility question into a cost question, for **rectangular plates**: its membrane
+  option is of Berger type and keeps no coupling. Relevant because this repository's
   Berger law deliberately drops exactly those terms
   ([`physical-nonlinearity.md`](physical-nonlinearity.md) § What the mean-field
   reduction cannot do). Full von Kármán coupling is \(O(N^3)\) in the mode count,
   so at this model's 96 oscillators it would have to be truncated to the dominant
   couplings from the loudest low modes.
-- R. Marogna, F. Avanzini and S. Bank, ["Energy-Based Synthesis of Tension
+- R. Marogna, F. Avanzini and B. Bank, ["Energy Based Synthesis of Tension
   Modulation in
   Membranes"](https://dafx10.iem.at/papers/MarognaAvanziniBank_DAFx10_P49.pdf),
   DAFx-10 (Graz 2010). Short-time tension variation taken as proportional to
@@ -425,20 +437,20 @@ it is cited **for**, so an entry that stops being used is visible as such.
   measured retires on cost grounds.
 - V. Zheleznov, S. Bilbao, A. Wright and S. King, ["Stable Differentiable Modal
   Synthesis for Learning Nonlinear Dynamics"](https://arxiv.org/abs/2601.10453),
-  arXiv:2601.10453. Gradient-based fitting of nonlinear modal models to
-  recordings with the parameters constrained to remain physical throughout
-  training — a route to calibration that the derivative-free fitter in
-  `cmd/fit-physical` does not have. _Cited for:_ the differentiable-synthesis row
+  arXiv:2601.10453. Gradient-based learning of the nonlinearity of a **string** from
+  **synthetic** data, with the parameters constrained to remain physical throughout
+  training; not a fit to recordings, as this entry used to say. For that see R. Diaz
+  and M. Sandler, [arXiv:2505.05940](https://arxiv.org/abs/2505.05940). _Cited for:_ the differentiable-synthesis row
   of the re-survey, where it is rejected as a search upgrade rather than a model
   upgrade.
 - S. Van Duyne and J. O. Smith, "Physical Modeling with the 2-D Digital Waveguide
   Mesh", ICMC 1993. _Cited for:_ the waveguide-mesh row of the re-survey — the
   origin of the method and of its dispersion and boundary-fitting problems.
 - S. Bilbao and C. J. Webb, "Physical Modeling of Timpani Drums in 3D on GPGPUs",
-  Journal of the Audio Engineering Society, 2013. _Cited for:_ the cost half of
+  Journal of the Audio Engineering Society **61**(10):737–748, 2013. _Cited for:_ the cost half of
   the FDTD rejection — a 3-D membrane-plus-air drum at audio rate is GPGPU work,
   which settles the question for a browser audio thread without further argument.
-- S. Bank, "Direct Design of Parallel Second-Order Filters for Instrument Body
+- B. Bank, "Direct Design of Parallel Second-Order Filters for Instrument Body
   Modeling", ICMC 2007, pp. 458–465. _Cited for:_ the body/radiation post-filter
   topology — the published, physically correct way to add a static observation
   filter after a modal sum. Recorded here because that design was tried and
@@ -480,11 +492,13 @@ actually needs, in place of a more sophisticated integrator.
   separates structurally non-identifiable parameters from merely
   under-determined ones — the follow-up to a Hessian eigenspectrum, in PLAN.md
   §P10/N6.
-- G. Kirby and M. Sandler, Journal of the Acoustical Society of America
+- T. Kirby and M. Sandler, "The Evolution of Drum Modes with Strike Intensity:
+  Analysis and Synthesis Using the Discrete Cosine Transform", Journal of the
+  Acoustical Society of America
   **150**(1):202–214, 2021, [doi:10.1121/10.0005509](https://doi.org/10.1121/10.0005509).
   _Cited for:_ the closest published work to this one — measured on a **tom-tom**
   across 67 strike intensities, with a 20-listener AB test that came out at
-  chance. It is both the strongest external anchor for the velocity-dependent
-  behaviour the licensed pack now supplies, and the standing evidence that a
-  reduced model can be indistinguishable from a recording, so the ceiling here is
-  not the synthesis method.
+  chance. It is an external anchor for the velocity-dependent behaviour the licensed pack
+  now supplies. **It is not evidence about physical models**, which this entry used
+  to claim: what the listeners could not tell apart was a resynthesis of the
+  recordings themselves.
