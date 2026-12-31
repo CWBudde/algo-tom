@@ -2423,7 +2423,8 @@ little about this one.
 **It has not been shown to give better fits.** Two searches of 64 candidates on the odd
 takes only show that it runs: the drums came out at 1408 and 1386 N/m, 239.0 Hz both,
 with every take within 11 cents. Repeating Result 18 with the anchor, rules written
-first, is what would answer the question.
+first, is what would answer the question. It has been
+answered since: the pitch is right more often and the total is not lower (Result 29b).
 
 ## Result 27 — the decisions, read against the literature
 
@@ -2626,6 +2627,56 @@ the same baseline, readings and anchor for all four fits.
 No default changes on the strength of this. The budget is Result 18's and small, so a
 poor score says that the search did not get there, and not that the model cannot.
 
+### 29b — what came out
+
+_Done 2026-12-31._ All sixteen searches finished, each with 764 candidates, under one weight
+set.
+
+| Fit, half fitted, seed | Fitted total | Withheld total | Pitch read | Solved (0,1) |
+| ---------------------- | -----------: | -------------: | ---------: | -----------: |
+| free, odd, 1           |       15.764 |         17.823 |     −663 ¢ |     163.1 Hz |
+| free, odd, 2           |       15.654 |         16.968 |     −603 ¢ |     168.8 Hz |
+| free, odd, 3           |       14.177 |         14.556 |     −319 ¢ |     199.2 Hz |
+| free, odd, 4           |       13.862 |         14.306 |     −745 ¢ |     155.4 Hz |
+| free, even, 1          |       19.485 |         19.320 |     −758 ¢ |     201.9 Hz |
+| free, even, 2          |       17.934 |         18.377 |     −642 ¢ |     164.2 Hz |
+| free, even, 3          |       16.484 |         16.206 |     −256 ¢ |     206.1 Hz |
+| free, even, 4          |       16.610 |         17.196 |     −787 ¢ |     151.5 Hz |
+| anchored, odd, 1       |       16.044 |         17.356 |       +6 ¢ |     239.0 Hz |
+| anchored, odd, 2       |       15.794 |         17.327 |       +6 ¢ |     239.0 Hz |
+| anchored, odd, 3       |       17.425 |         18.537 |       −2 ¢ |     238.9 Hz |
+| anchored, odd, 4       |       17.830 |         19.289 |     −758 ¢ |     239.0 Hz |
+| anchored, even, 1      |       18.296 |         17.733 |       +3 ¢ |     239.3 Hz |
+| anchored, even, 2      |       18.599 |         17.834 |       −2 ¢ |     239.3 Hz |
+| anchored, even, 3      |       18.394 |         17.716 |       +1 ¢ |     239.6 Hz |
+| anchored, even, 4      |       19.361 |         19.149 |    −1124 ¢ |     239.3 Hz |
+
+| Withheld, all sixteen takes | Seed 1 | Seed 2 | Seed 3 | Seed 4 |  Mean |
+| --------------------------- | -----: | -----: | -----: | -----: | ----: |
+| free                        | 18.571 | 17.673 | 15.381 | 15.751 | 16.84 |
+| anchored                    | 17.544 | 17.581 | 18.126 | 19.219 | 18.12 |
+
+1. **The problem persists, and it is worse than before.** All eight free fits are off pitch,
+   by the reading and by the solved (0,1), and all are too low. In Result 18 it was seven.
+2. **No difference** by the rule: anchored is lower under two seeds and higher under two.
+   The two are not alike in size, though. Anchored is ahead by 1.0 and 0.1 and behind by 2.7
+   and 3.5, so on this evidence it is more likely to cost score than to gain it.
+3. **Anchoring is recommended** for a series that shares a pitch, as the rule has it. What it
+   buys is the right note, not a lower total.
+
+**The best totals belong to drums that are out of tune.** The lowest fitted total, 13.862, is
+745 cents flat. More search does not help there: a free search gets lower by going flat.
+
+**Two anchored fits still read off pitch, and 29a was wrong to rule that out.** Their (0,1) is
+where it should be, and something else sounds below it. In the even one it is the attack
+layer, whose noise is the same for every stroke and rings at 125, 155 and 223 Hz; rendered
+without it the lowest partial is 240 Hz. In the odd one the search also slackened the
+resonant head to 522 N/m, which adds a tone of its own at 160 Hz, 15 to 20 dB down. The
+anchor holds one mode and knows nothing of either. Result 26d had seen both causes.
+
+**No bank beats a recording yet.** The best scores 14.3 on the withheld takes, where simply
+playing one of the fitted takes scores 12.8 and 13.9, and the nearest one 8.0.
+
 ## Result 30 — which of the changes can be heard
 
 Result 28 changed the shipped sound in five ways (`PLAN.md` N23 to N27). Whether anybody
@@ -2721,6 +2772,28 @@ What will be concluded, decided in advance:
 
 This is about ranking finished drums. The searches that made them never saw the term, so
 it does not show that a search with it would end up in tune.
+
+### 31b — what came out
+
+_Measured 2026-12-31._
+
+| Term       | p90 between channels | Gate | Channels agree | As it is | With the term |
+| ---------- | -------------------: | ---: | -------------: | -------- | ------------- |
+| A, pitch   |               0.22 ¢ |  5 ¢ |       15 of 16 | mixed    | apart         |
+| B, too low |                0.212 | 0.25 |       15 of 16 | mixed    | mixed         |
+
+- **A is usable and effective, and by rule 3 building it is recommended.** The one take the
+  channels disagree on is the softest, v01, where the right one has a partial at 206 Hz.
+- **B is usable and not effective.** It moves the flat banks by 0.7 at most, because an
+  invented low partial is one among many. It should not be built.
+- **The rule was too easy for A.** "Off pitch" is the same reading the term is made of, and a
+  term with a gate of 5 cents and a cap of 120 adds up to 24 points, where the totals within
+  a half differ by at most 4. It could hardly fail. That it ranks finished drums by pitch is
+  therefore no evidence that a search with it finds good ones.
+- **At this gate it is a barrier, not a term like the others.** The banks in tune pay 0.6 to
+  3.6 points, mostly because hard strokes read sharp. Gate and cap would need thought.
+- **It would catch what the anchor misses.** Both anchored banks with a tone below the (0,1)
+  pay for it (Result 29b). The two do different jobs, and the sensible trial is both at once.
 
 ## Result 32 — the new drum in the browser is too slow for the contract
 
