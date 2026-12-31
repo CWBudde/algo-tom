@@ -2580,8 +2580,8 @@ recorded one, a full strike, read as the hardest take was. Cents above the late 
 - **Every fit and every total before this one belongs to another drum.** The objective and
   its gates are untouched, but no archived bank can be compared with a new one, and stored
   knob positions now describe a different sound.
-- **Nobody has judged whether it sounds better.** One listener hears each of the five
-  changes (Result 30b), which is another question. `PLAN.md` N30.
+- **Whether it sounds better has not been tested.** One listener hears each of the five
+  changes and prefers the new drum, but not blind (Result 30b). `PLAN.md` N30.
 
 **Stored documents keep their sound.** All ten older schema versions and a v0.2.0 document
 decode to the values they had, field by field; the engine renders the v0.2.0 drum to the
@@ -2674,6 +2674,10 @@ _Done 2026-12-31_, all eighty trials, on the drum as it ships in 2ae585a.
 - By rule 4 all five go to the twenty listeners.
 
 One listener, who knew which changes were under test. The playback was not recorded.
+
+**Asked afterwards which sounds more like a real tom**, the same listener chose the new
+drum over v0.2.0, from three phrases rendered with both. That was not blind: the files are
+named before and after. It is one opinion and no result of the test.
 
 ## Result 31 — what a pitch term would cost and fix
 
