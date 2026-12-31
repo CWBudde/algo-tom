@@ -1,5 +1,11 @@
 # Fitting the physical Tom to a recording
 
+> **The default drum changed on 2026-12-31**
+> ([objective-validation Result 28](physical-objective-validation.md)). Where this
+> document says "the default" or "shipped" without a later date, it means the drum that
+> shipped until v0.2.0. The engine still renders that one, and its values are in
+> `physical/earlier_drum_test.go`.
+
 This document records the fitting method — what is measured, how it is scored,
 and how the search is run — together with what that objective can and cannot
 resolve, and the two model errors that survive the measurement.

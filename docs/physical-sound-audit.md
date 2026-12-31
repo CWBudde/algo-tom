@@ -1,5 +1,11 @@
 # Physical tom sound audit
 
+> **The default drum changed on 2026-12-31**
+> ([objective-validation Result 28](physical-objective-validation.md)). Where this
+> document says "the default" or "shipped" without a later date, it means the drum that
+> shipped until v0.2.0. The engine still renders that one, and its values are in
+> `physical/earlier_drum_test.go`.
+
 Audit date: 2026-07-29
 
 The first integrated physical Tom was mechanically stable but did not sound

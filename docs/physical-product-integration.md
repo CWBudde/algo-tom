@@ -1,5 +1,11 @@
 # Physical drum P5: product integration
 
+> **The default drum changed on 2026-12-31**
+> ([objective-validation Result 28](physical-objective-validation.md)). Where this
+> document says "the default" or "shipped" without a later date, it means the drum that
+> shipped until v0.2.0. The engine still renders that one, and its values are in
+> `physical/earlier_drum_test.go`.
+
 P5 exposes the double-headed physical Tom through the existing Tom voice
 editor. The model selector is explicit: Algorithmic remains the default for a
 fresh app and for every state blob written before the selector existed.

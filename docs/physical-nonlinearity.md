@@ -1,5 +1,11 @@
 # Physical drum P4: nonlinear hit behaviour
 
+> **The default drum changed on 2026-12-31**
+> ([objective-validation Result 28](physical-objective-validation.md)). Where this
+> document says "the default" or "shipped" without a later date, it means the drum that
+> shipped until v0.2.0. The engine still renders that one, and its values are in
+> `physical/earlier_drum_test.go`.
+
 P4 adds amplitude-dependent tension to both heads of `physical.DoubleHead`.
 The model is still modal and allocation-free at audio rate, but loud hits now
 start sharper and brighter, then glide down as their stored energy decays.

@@ -2503,6 +2503,89 @@ about 20 ¢, except on the slackest 12", which has not settled by then.
 - **No listening test exists.** Every "sounds right" in this repository is one pair of
   ears. Sixteen ABX trials would find a difference one listener hears 80 % of the time.
 
+## Result 28 — the shipped drum, set by the literature
+
+_Done 2026-12-31._ The default drum now takes its numbers from Result 27's sources and
+from what the model computes itself. Two things do come from the recordings it is
+compared with below: the film loss, read off their partials above 1 kHz, and the attack
+layer. **Their fundamentals and their bend were not used to set anything**; the strength
+of a full strike is Wagner's, and was kept after seeing that the bend agrees.
+
+| What                   | Until v0.2.0                                           | Now                                                                    | Where from                                                         |
+| ---------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Air mass and radiation | none; a fitted (0,1) loss                              | computed (`airLoad` 1/1), no correction entry                          | field solution, checked on eight single heads                      |
+| Air spring             | 0.083                                                  | 1                                                                      | best value on two published tuning series, not confirmed by either |
+| Film loss              | ζ 0.72 %                                               | d₁ 0.15 and 0.16 m/s, ζ 0.2 %; d₀ 0.5 /s is a floor and not identified | recorded partials above 1 kHz                                      |
+| Loss against tension   | grew with its root                                     | film loss fixed, radiation grows by itself                             | recordings at four tunings                                         |
+| Cavity loss            | 5 /s                                                   | 10 /s                                                                  | between 5, the viscothermal floor, and 20                          |
+| Bending stiffness      | 0.001 and 0.0007 N m                                   | 0.007 and 0.0025                                                       | film data                                                          |
+| Tension                | 1250 and 1040 N/m                                      | 1953 and 1625, for the same 150 Hz                                     | **chosen**: the pitch is the product's                             |
+| Full strike            | 15 g, 10 m/s, no rebound, 0.150 Ns                     | 13 g, 10 m/s, rebound 0.8, 0.234 Ns                                    | Wagner's forte                                                     |
+| Pulse                  | half-sine, 5.5 ms                                      | measured shape, 4.2 ms                                                 | Wagner Figs. 4.6 and 4.7                                           |
+| Mode coupling          | film frozen in its plane                               | von Kármán with a held edge                                            | derived                                                            |
+| Tension limit          | 15 % of the static tension                             | what the retained modes can take; never reached                        | derived                                                            |
+| Microphone             | far field plus a fitted near field, 0.32 of the radius | Rayleigh integral, 0.65 of the radius                                  | derived; the place is **chosen**                                   |
+| Attack layer           | 0.05, flat, proportional to force                      | 0.008, −8 dB per octave, level grows with velocity^0.3                 | fitted to recorded 12" toms                                        |
+
+### 28a — against the recordings
+
+`go run ./scripts/early-glide -model`: the shipped drum at the size and pitch of each
+recorded one, a full strike, read as the hardest take was. Cents above the late pitch.
+
+| drum                      | late Hz | 20 ms | 30 ms | 50 ms | 100 ms | 150 ms | T60 s |
+| ------------------------- | ------: | ----: | ----: | ----: | -----: | -----: | ----: |
+| 12" at 118.5 Hz, recorded |   118.5 |   452 |   365 |   306 |    217 |    156 |  2.83 |
+| 12" at 118.5 Hz, model    |   121.8 |   331 |   309 |   276 |    200 |    143 |  2.45 |
+| 12" at 136.9 Hz, recorded |   136.9 |   341 |   270 |   187 |    125 |    104 |  2.80 |
+| 12" at 136.9 Hz, model    |   138.3 |   238 |   221 |   188 |    131 |     89 |  1.97 |
+| 12" at 177.0 Hz, recorded |   177.0 |   149 |   160 |   111 |     52 |     21 |  1.11 |
+| 12" at 177.0 Hz, model    |   177.1 |    88 |    77 |    59 |     32 |     17 |  1.11 |
+| 10" at 141.2 Hz, recorded |   141.2 |   506 |   439 |   319 |    164 |     94 |  2.68 |
+| 10" at 141.2 Hz, model    |   143.9 |   373 |   351 |   303 |    214 |    150 |  2.04 |
+| 10" at 187.8 Hz, recorded |   187.8 |   279 |   196 |   160 |     64 |     35 |  1.06 |
+| 10" at 187.8 Hz, model    |   188.0 |   151 |   136 |   108 |     60 |     34 |  1.24 |
+| 10" at 270.6 Hz, recorded |   270.6 |    42 |    70 |    58 |     27 |     -4 |  0.64 |
+| 10" at 270.6 Hz, model    |   270.6 |    30 |    13 |     2 |      1 |     -0 |  0.47 |
+| 8" at 240.6 Hz, recorded  |   240.6 |   141 |   209 |   118 |     37 |     30 |  1.16 |
+| 8" at 240.6 Hz, model     |   240.6 |  -144 |  -121 |   -13 |     19 |      1 |  0.93 |
+
+- **The ring time follows the tuning**, from 2.5 s down to 0.5 s, within a factor of 1.5
+  on all seven. It was 0.1 to 0.3 s.
+- **The bend has the right shape**, fastest at the start, where the limit used to hold it
+  and then let go. In size it is 0.9 to 1.6 times the recorded one from 100 ms on at the
+  low tunings and about 60 % at 177 Hz. How hard the recorded takes were struck is not
+  known, so size alone decides nothing.
+- **The 8" row cannot be read before 100 ms.** Its second (0,1) at 345 Hz is as loud as the
+  first for that long and passes the reader's filter.
+- **The two (0,1) branches** of the default are at 150 and 266 Hz, a ratio of 1.77. Published
+  two-headed drums have 1.53 to 1.89.
+- **The peak at 630 Hz is gone** (`PLAN.md` N19). The bands at 500, 630 and 794 Hz ring for
+  0.76, 0.75 and 0.36 s; with the old air spring 630 Hz rings for 1.00.
+
+### 28b — what it does not do
+
+- **Soft strokes give the head up to 13 % more energy than the stick brings**, because a
+  prescribed force does not feel the head give way. A full strike is in balance at 0.87. A
+  test holds the excess where it is. A contact that reacts would remove it, and
+  [`physical-contact.md`](physical-contact.md) says why it is not the default yet.
+- **On a very slack 12" head the bend is too large**: 588 ¢ at 20 ms at 110 Hz and a centre
+  stroke, where Dahl has about 290 to 355. The cause is the same.
+- **Two-headed toms come out 2 to 4 % low** in the published tunings.
+- **It costs more to render**: about 13 % on this machine without the browser, and 7 to
+  16 % more solver iterations. The browser itself could not be timed, because the machine
+  was busy and the same run read anything from 0.3 to 1.5 times real time.
+- **A slack drum struck hard has no single pitch to anchor a fit to** (Result 26d): half a
+  full strike already bends it by more than 100 ¢. Give `-anchor-pitch` soft takes. Its
+  forty random drums were drawn from the old default and have not been repeated.
+- **Every fit and every total before this one belongs to another drum.** The objective and
+  its gates are untouched, but no archived bank can be compared with a new one, and stored
+  knob positions now describe a different sound.
+- **Nobody has judged it by ear yet.** `PLAN.md` N30.
+
+**Stored documents keep their sound.** All ten older schema versions and a v0.2.0 document
+decode to the values they had, field by field; the engine renders the v0.2.0 drum to the
+committed digests.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -2589,3 +2672,5 @@ about 20 ¢, except on the slackest 12", which has not settled by then.
     the bend were each fitted or chosen against a snare, a bass drum, a single head or a
     late window. The common cause is a figure taken over without its conditions: write
     down the drum, its heads, its mount and the window beside every number that is quoted.
+16. **The shipped drum changed with Result 28.** Results 1 to 26 describe the drum that
+    shipped until v0.2.0 wherever they say "the default" or "the model".

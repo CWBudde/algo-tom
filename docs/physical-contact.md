@@ -1,5 +1,11 @@
 # The stick, modelled
 
+> **The default drum changed on 2026-12-31**
+> ([objective-validation Result 28](physical-objective-validation.md)). Where this
+> document says "the default" or "shipped" without a later date, it means the drum that
+> shipped until v0.2.0. The engine still renders that one, and its values are in
+> `physical/earlier_drum_test.go`.
+
 This is the record of building the two-way coupled Hertzian contact that
 [`docs/physical-excitation-gap.md`](physical-excitation-gap.md) recommended, and
 of measuring what it actually bought. It bought less than that document
