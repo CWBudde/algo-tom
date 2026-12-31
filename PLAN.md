@@ -66,8 +66,8 @@ Result 27).** Much of what this file calls settled was not: the bend range N22 w
 decided by is not about toms, the air spring was fitted to a misread snare, the ring
 time of the fundamental is a snare's, and the air has no mass in this model. The work
 that follows is N22 to N30 and needs no recording. N10 is closed, N14 and N19 are
-narrower than they were. **N22 to N27 are done** (Result 28); N28, N29 and N30 are open,
-and N29 needs a decision.
+narrower than they were. **N22 to N28 are done** (Results 28 and 29);
+N29, N30 and N32 are open, and N29 and N32 need a decision.
 
 **As of 2026-12-30**, corrected the next day: N14 and N19 wait for a recording. N19's
 630 Hz peak was mostly a stiffness choice in this repository's own model and is gone. The
@@ -1960,16 +1960,33 @@ numbers the others are set by._
 - [x] **N27: what the microphone hears.** The near-field term gets its missing 1/z, and
       the attack layer gets brighter with strength as the recordings do.
       _Done 2026-12-31, Result 28._
-- [ ] **N28: keep the search off the wrong mode.** Most withheld-take fits put the
+- [x] **N28: keep the search off the wrong mode.** Most withheld-take fits put the
       second mode on the recording's fundamental (Result 26).
+      _Done 2026-12-31, Result 29b._ On the new drum all eight free fits are flat. With
+      `-anchor-pitch` the (0,1) is right in all eight, at no lower total, and it is the
+      recommended way for takes that share a pitch. Two of the eight have another tone below
+      it, from the attack noise or a slack resonant head; the anchor cannot see that.
 - [ ] **N29: a pitch term in the objective.** The frequency term reads 52 cents between
       two channels of one hit and 94 for random partials, and partials below the
       reference cost nothing. A new objective version with new gates, so old totals stop
       being comparable; needs a decision.
+      (2026-12-31) — partial: measured without building it (Result 31b). A term on the pitch
+      can be read reliably and would also catch the low tones the anchor misses; one on
+      partials that are too low does not help. Remaining: the decision, then its gate and
+      cap, then a search that uses it.
 - [ ] **N30: a listening test.** First one listener, sixteen blind ABX trials per change,
       twelve right to call it audible; then twenty listeners for the changes that are.
       (2026-12-31) — partial: `scripts/listening-test` runs the first part, by the rules of
-      Result 30a. Remaining: the first listener, then the twenty.
+      Result 30a. The first listener was right in 16 of 16 for all five changes (Result
+      30b). Remaining: the twenty.
+- [x] **N31: time the new drum in the browser.** Result 28b could not.
+      _Done 2026-12-31, Result 32._ A fast roll runs at 0.74 of v0.1.0's speed, an
+      estimated 0.85 times real time on the i7-1255U of N9e, where the contract is 1.0.
+- [ ] **N32: make the new drum fast enough for the browser.** At least 1.0 times real time
+      at 8 hits a second on the slowest machine measured. A coarser solver tolerance looks
+      best: 1e-8 would just do, 1e-6 easily, and neither has been held against the energy
+      tests or listened to. Fewer coupling terms change the sound. Before v0.3.0; which way
+      needs a decision.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one

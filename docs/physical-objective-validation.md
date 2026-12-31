@@ -2423,7 +2423,8 @@ little about this one.
 **It has not been shown to give better fits.** Two searches of 64 candidates on the odd
 takes only show that it runs: the drums came out at 1408 and 1386 N/m, 239.0 Hz both,
 with every take within 11 cents. Repeating Result 18 with the anchor, rules written
-first, is what would answer the question.
+first, is what would answer the question. It has been
+answered since: the pitch is right more often and the total is not lower (Result 29b).
 
 ## Result 27 — the decisions, read against the literature
 
@@ -2572,19 +2573,109 @@ recorded one, a full strike, read as the hardest take was. Cents above the late 
   stroke, where Dahl has about 290 to 355. The cause is the same.
 - **Two-headed toms come out 2 to 4 % low** in the published tunings.
 - **It costs more to render**: about 13 % on this machine without the browser, and 7 to
-  16 % more solver iterations. The browser itself could not be timed, because the machine
-  was busy and the same run read anything from 0.3 to 1.5 times real time.
+  16 % more solver iterations. In the browser it is too slow for the contract (Result 32).
 - **A slack drum struck hard has no single pitch to anchor a fit to** (Result 26d): half a
   full strike already bends it by more than 100 ¢. Give `-anchor-pitch` soft takes. Its
   forty random drums were drawn from the old default and have not been repeated.
 - **Every fit and every total before this one belongs to another drum.** The objective and
   its gates are untouched, but no archived bank can be compared with a new one, and stored
   knob positions now describe a different sound.
-- **Nobody has judged it by ear yet.** `PLAN.md` N30.
+- **Whether it sounds better has not been tested.** One listener hears each of the five
+  changes and prefers the new drum, but not blind (Result 30b). `PLAN.md` N30.
 
 **Stored documents keep their sound.** All ten older schema versions and a v0.2.0 document
 decode to the values they had, field by field; the engine renders the v0.2.0 drum to the
 committed digests.
+
+## Result 29 — searches held at the recorded pitch
+
+`fit-physical -anchor-pitch` solves the batter tension of every candidate instead of
+searching it (Result 26d). Whether that gives better fits was left open there.
+
+### 29a — the anchored protocol
+
+_Written 2026-12-31, before any of the searches counted here was started._
+
+- **Data.** Result 18's: the sixteen takes of `tt08x08/lp/hd`, the odd ones fitted and
+  the even ones withheld, then the reverse, so each take is withheld once.
+- **Arms.** _Free_ searches the batter tension, _anchored_ solves it. Both solve the
+  velocities. That is Result 18's _profiled_ arm with and without `-anchor-pitch`. Both
+  get one unseeded restart of 20 iterations, 764 candidates, and the seeds 1 to 4.
+- **The free arm is run again** because the drum, the knob ranges and the model behind
+  them changed with Result 28. Nothing here is compared with the totals of Result 18.
+- **Score.** The mean total over the sixteen withheld takes, one number for each arm and
+  seed. A withheld take's velocity is picked from 12 points, in both arms.
+- **Pitch.** The check every report carries: off means more than 100 cents (Result 26a).
+- **Command.** `ARMS="profiled anchored" scripts/study-withheld.sh <seed> <directory>`.
+
+What will be concluded, decided in advance:
+
+1. **The problem persists** on the new drum if at least two of the eight free fits are
+   off pitch. The anchored fits are in tune by construction, so their pitch is a check of
+   the option and no evidence for it.
+2. **Anchored fits are better** only if they score lower under all four seeds, and
+   **worse** only if they score higher under all four. Anything else is reported as no
+   difference. If the arms were alike, each would happen once in sixteen times.
+3. **Anchoring is recommended** for a series that shares a pitch if the problem persists
+   and the anchored fits are not worse.
+
+_Added 2026-12-31, while the searches ran and before any had finished:_ seed 1 runs on the
+arm64 Mac it was started on, seeds 2 to 4 on an amd64 server, from the same commit. Both
+arms of a seed share a machine, which is what the rules compare. The two machines print
+the same baseline, readings and anchor for all four fits.
+
+No default changes on the strength of this. The budget is Result 18's and small, so a
+poor score says that the search did not get there, and not that the model cannot.
+
+### 29b — what came out
+
+_Done 2026-12-31._ All sixteen searches finished, each with 764 candidates, under one weight
+set.
+
+| Fit, half fitted, seed | Fitted total | Withheld total | Pitch read | Solved (0,1) |
+| ---------------------- | -----------: | -------------: | ---------: | -----------: |
+| free, odd, 1           |       15.764 |         17.823 |     −663 ¢ |     163.1 Hz |
+| free, odd, 2           |       15.654 |         16.968 |     −603 ¢ |     168.8 Hz |
+| free, odd, 3           |       14.177 |         14.556 |     −319 ¢ |     199.2 Hz |
+| free, odd, 4           |       13.862 |         14.306 |     −745 ¢ |     155.4 Hz |
+| free, even, 1          |       19.485 |         19.320 |     −758 ¢ |     201.9 Hz |
+| free, even, 2          |       17.934 |         18.377 |     −642 ¢ |     164.2 Hz |
+| free, even, 3          |       16.484 |         16.206 |     −256 ¢ |     206.1 Hz |
+| free, even, 4          |       16.610 |         17.196 |     −787 ¢ |     151.5 Hz |
+| anchored, odd, 1       |       16.044 |         17.356 |       +6 ¢ |     239.0 Hz |
+| anchored, odd, 2       |       15.794 |         17.327 |       +6 ¢ |     239.0 Hz |
+| anchored, odd, 3       |       17.425 |         18.537 |       −2 ¢ |     238.9 Hz |
+| anchored, odd, 4       |       17.830 |         19.289 |     −758 ¢ |     239.0 Hz |
+| anchored, even, 1      |       18.296 |         17.733 |       +3 ¢ |     239.3 Hz |
+| anchored, even, 2      |       18.599 |         17.834 |       −2 ¢ |     239.3 Hz |
+| anchored, even, 3      |       18.394 |         17.716 |       +1 ¢ |     239.6 Hz |
+| anchored, even, 4      |       19.361 |         19.149 |    −1124 ¢ |     239.3 Hz |
+
+| Withheld, all sixteen takes | Seed 1 | Seed 2 | Seed 3 | Seed 4 |  Mean |
+| --------------------------- | -----: | -----: | -----: | -----: | ----: |
+| free                        | 18.571 | 17.673 | 15.381 | 15.751 | 16.84 |
+| anchored                    | 17.544 | 17.581 | 18.126 | 19.219 | 18.12 |
+
+1. **The problem persists, and it is worse than before.** All eight free fits are off pitch,
+   by the reading and by the solved (0,1), and all are too low. In Result 18 it was seven.
+2. **No difference** by the rule: anchored is lower under two seeds and higher under two.
+   The two are not alike in size, though. Anchored is ahead by 1.0 and 0.1 and behind by 2.7
+   and 3.5, so on this evidence it is more likely to cost score than to gain it.
+3. **Anchoring is recommended** for a series that shares a pitch, as the rule has it. What it
+   buys is the right note, not a lower total.
+
+**The best totals belong to drums that are out of tune.** The lowest fitted total, 13.862, is
+745 cents flat. More search does not help there: a free search gets lower by going flat.
+
+**Two anchored fits still read off pitch, and 29a was wrong to rule that out.** Their (0,1) is
+where it should be, and something else sounds below it. In the even one it is the attack
+layer, whose noise is the same for every stroke and rings at 125, 155 and 223 Hz; rendered
+without it the lowest partial is 240 Hz. In the odd one the search also slackened the
+resonant head to 522 N/m, which adds a tone of its own at 160 Hz, 15 to 20 dB down. The
+anchor holds one mode and knows nothing of either. Result 26d had seen both causes.
+
+**No bank beats a recording yet.** The best scores 14.3 on the withheld takes, where simply
+playing one of the fitted takes scores 12.8 and 13.9, and the nearest one 8.0.
 
 ## Result 30 — which of the changes can be heard
 
@@ -2618,7 +2709,144 @@ What will be concluded, decided in advance:
 3. **Audible is not better.** Nothing here says which version sounds more like a tom.
 4. What the first listener hears goes to twenty listeners. What they do not hear does not.
 
-_No result yet._
+### 30b — the first listener
+
+_Done 2026-12-31_, all eighty trials, on the drum as it ships in 2ae585a.
+
+| Change                                                  | Right    | Verdict |
+| ------------------------------------------------------- | -------- | ------- |
+| N23: air spring, mass of the air, stiffness of the film | 16 of 16 | audible |
+| N24: losses                                             | 16 of 16 | audible |
+| N25: the stroke                                         | 16 of 16 | audible |
+| N26: pitch bend and coupling between the modes          | 16 of 16 | audible |
+| N27: microphone and attack noise                        | 16 of 16 | audible |
+
+- **All five are audible** to this listener. Guessing gets sixteen of sixteen once in
+  65 536 tests, so the caution of rule 1 about a single 12 does not apply.
+- **Which change matters most is not in the table.** Every score is at its ceiling, and
+  a barely noticeable difference and an obvious one look the same there.
+- **Nor is which version is better.** That was not asked (rule 3).
+- By rule 4 all five go to the twenty listeners.
+
+One listener, who knew which changes were under test. The playback was not recorded.
+
+**Asked afterwards which sounds more like a real tom**, the same listener chose the new
+drum over v0.2.0, from three phrases rendered with both. That was not blind: the files are
+named before and after. It is one opinion and no result of the test.
+
+## Result 31 — what a pitch term would cost and fix
+
+No term of the objective says what note a drum sounds (Result 26b). `PLAN.md` N29 asks
+whether one should, which would make a new objective version. This measures the choice and
+changes nothing: no weight, no gate and no total.
+
+### 31a — the protocol
+
+_Written 2026-12-31, before any report of Result 29's searches was opened._ The running
+totals of its first seed had been seen, their pitch had not.
+
+- **Term A, pitch.** The cents between the lowest strong partial of the take and that of
+  its render, the reading of Result 26a. It is capped at 120, which is what a missing
+  partial already costs in cents, and a render with no partial to read pays the cap.
+- **Term B, too low.** The share of invented partials as it is, with the partials below
+  the recording's lowest counted as well. Today those are free. It would replace that
+  term and not join it.
+- **Gates.** As for the other nine (Result 1): the two channels of each of the sixteen
+  takes scored against each other in both directions, the 90th percentile, rounded up to
+  5 cents for A and to 0.05 for B. The weight is 1/gate.
+- **Drums.** The sixteen banks of Result 29, free and anchored, scored from the features
+  their reports store. Off pitch means what the reports say, more than 100 cents.
+- **Command.** `go run ./scripts/pitch-term -takes <directory> <report>...`.
+
+What will be concluded, decided in advance:
+
+1. **Usable**: the two channels of a hit agree within 100 cents on the partial the term
+   hangs on, in at least 15 of 16 takes. That is the lowest strong partial for A and the
+   lowest of all for B.
+2. **Effective**: with the term added at its gate, every bank in tune has a lower total
+   than every bank off pitch, within the odd takes and within the even ones, and that is
+   not so without it. If all banks are in tune, there is nothing to tell apart, and no
+   term is effective.
+3. **Building one is recommended** if it is usable and effective and Result 29 finds that
+   the problem persists. Otherwise closing N29 is.
+
+This is about ranking finished drums. The searches that made them never saw the term, so
+it does not show that a search with it would end up in tune.
+
+### 31b — what came out
+
+_Measured 2026-12-31._
+
+| Term       | p90 between channels | Gate | Channels agree | As it is | With the term |
+| ---------- | -------------------: | ---: | -------------: | -------- | ------------- |
+| A, pitch   |               0.22 ¢ |  5 ¢ |       15 of 16 | mixed    | apart         |
+| B, too low |                0.212 | 0.25 |       15 of 16 | mixed    | mixed         |
+
+- **A is usable and effective, and by rule 3 building it is recommended.** The one take the
+  channels disagree on is the softest, v01, where the right one has a partial at 206 Hz.
+- **B is usable and not effective.** It moves the flat banks by 0.7 at most, because an
+  invented low partial is one among many. It should not be built.
+- **The rule was too easy for A.** "Off pitch" is the same reading the term is made of, and a
+  term with a gate of 5 cents and a cap of 120 adds up to 24 points, where the totals within
+  a half differ by at most 4. It could hardly fail. That it ranks finished drums by pitch is
+  therefore no evidence that a search with it finds good ones.
+- **At this gate it is a barrier, not a term like the others.** The banks in tune pay 0.6 to
+  3.6 points, mostly because hard strokes read sharp. Gate and cap would need thought.
+- **It would catch what the anchor misses.** Both anchored banks with a tone below the (0,1)
+  pay for it (Result 29b). The two do different jobs, and the sensible trial is both at once.
+
+## Result 32 — the new drum in the browser is too slow for the contract
+
+Result 28b could not time the browser. The contract is 1.0 times real time at 8 hits a
+second, and the last measurement, on an i7-1255U, gave 1.15 (`PLAN.md` N9e).
+
+### 32a — how it was timed
+
+_Measured 2026-12-31._ `BenchmarkNonlinearDoubleHeadMusical48k/256` and `Active48k/256` as
+`js/wasm` under Node v24.12.0, built with Go 1.27.1 from v0.1.0, v0.2.0 and 2ae585a, on an
+Apple M5 Pro. The three ran in turn, in reversed order every second round.
+
+- **Rule, set before timing:** 1.0 or more for the roll on the slowest machine measured,
+  estimated as 1.15 times the speed of the new drum relative to v0.1.0. The 1.15 belongs to
+  the code of v0.1.0: nothing in `physical/` changed in between, and both take 3.045
+  solver iterations a sample.
+- **Quiet rounds only:** the processor at least 65 % idle during each run of a round, this
+  Mac having 15 cores and one in use here. A first attempt of six rounds ran into other
+  work and was thrown away. That limit was set after it and before the rounds below, of
+  which six in six tries were quiet.
+
+### 32b — what came out
+
+Medians of six rounds, lowest and highest in brackets.
+
+| Version | Roll, this Mac    | Of v0.1.0        | Estimate, i7-1255U | Iterations | Worst case, this Mac |
+| ------- | ----------------- | ---------------- | ------------------ | ---------- | -------------------- |
+| v0.1.0  | 2.29× (2.07–2.36) | 1                | 1.15× (measured)   | 3.05       | 1.76×                |
+| v0.2.0  | 1.85× (1.83–1.92) | 0.83 (0.79–0.88) | 0.95×              | 3.50       | 1.58×                |
+| 2ae585a | 1.72× (1.59–1.73) | 0.74 (0.72–0.83) | **0.85×**          | 3.78       | 1.44×                |
+
+- **The rule is not met.** Not in any single round either: the best gives 0.95.
+- **v0.2.0 already missed it**, probably, since the stronger stroke came with it.
+- **On a fast machine there is room**, for one voice. Two physical toms share it.
+- The i7 column is an estimate. Another processor need not lose the same share.
+- About two thirds of the loss is more solver iterations, the rest dearer ones.
+
+### 32c — what could be done
+
+Tried once on this Mac, two or three runs each and without the rule for quiet rounds, to see
+which way is worth taking. Nothing of it is built.
+
+| Change                            | Speed-up | Estimate, i7-1255U | Sound                                  |
+| --------------------------------- | -------: | -----------------: | -------------------------------------- |
+| 128 coupling terms, not 256       |      8 % |              0.92× | changes                                |
+| 64 coupling terms                 |     30 % |              1.10× | changes                                |
+| Solver tolerance 1e-10, not 2e-12 |     12 % |              0.95× | differs by at most −139 dB of the peak |
+| Solver tolerance 1e-8             |     17 % |              1.00× | differs by at most −102 dB of the peak |
+| Solver tolerance 1e-6             |     64 % |              1.39× | differs by at most −56 dB of the peak  |
+
+The differences are the largest single sample over a two-second phrase of eight strokes.
+The tolerance also holds the energy balance the model is tested on, and what a coarser one
+does to that has not been checked. Any of these moves the committed render digests.
 
 ## What this changes
 
