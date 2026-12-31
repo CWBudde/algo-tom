@@ -18,6 +18,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"math/rand/v2"
 	"net"
 	"net/http"
 	"os"
@@ -127,6 +128,7 @@ func openBrowser(url string) {
 // and it has no score for a comparison that is not finished.
 type view struct {
 	Trial               int      `json:"trial"`
+	Run                 string   `json:"run"`
 	Comparison          int      `json:"comparison"`
 	Comparisons         int      `json:"comparisons"`
 	TrialInComparison   int      `json:"trialInComparison"`
@@ -137,13 +139,17 @@ type view struct {
 
 // handler serves the page, the three clips of the open trial, and takes the answer.
 type handler struct {
+	// run tells this start of the program from the ones before. X is drawn anew when a
+	// session is taken up again, so a page that stayed open has heard another X under
+	// the same trial number, and what it says must not be scored.
+	run     string
 	mutex   sync.Mutex
 	session *session
 	clips   map[string]clipPair
 }
 
 func newHandler(subject *session, clips map[string]clipPair) http.Handler {
-	served := &handler{session: subject, clips: clips}
+	served := &handler{run: strconv.FormatUint(rand.Uint64(), 36), session: subject, clips: clips}
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
@@ -169,15 +175,15 @@ func (h *handler) writeState(writer http.ResponseWriter) {
 	writer.Header().Set("Cache-Control", "no-store")
 
 	_ = json.NewEncoder(writer).Encode(view{
-		Trial:      answered,
+		Trial: answered, Run: h.run,
 		Comparison: answered / trialsPerChange, Comparisons: len(changes),
 		TrialInComparison: answered % trialsPerChange, TrialsPerComparison: trialsPerChange,
 		Results: h.session.results(), Done: h.session.done(),
 	})
 }
 
-// clip names the trial it is asked for, so that a page left open cannot play the X of
-// one trial and answer another.
+// clip is asked for a trial of a run, so that a page left open cannot play the X of one
+// trial and answer another.
 func (h *handler) clip(writer http.ResponseWriter, request *http.Request) {
 	index, err := strconv.Atoi(request.URL.Query().Get("trial"))
 	if err != nil {
@@ -189,7 +195,7 @@ func (h *handler) clip(writer http.ResponseWriter, request *http.Request) {
 	h.mutex.Lock()
 	defer h.mutex.Unlock()
 
-	if h.session.done() || index != len(h.session.Trials) {
+	if h.session.done() || index != len(h.session.Trials) || request.URL.Query().Get("run") != h.run {
 		http.Error(writer, errOtherTrial.Error(), http.StatusConflict)
 
 		return
@@ -224,6 +230,7 @@ func (h *handler) clip(writer http.ResponseWriter, request *http.Request) {
 func (h *handler) answer(writer http.ResponseWriter, request *http.Request) {
 	var given struct {
 		Trial  int    `json:"trial"`
+		Run    string `json:"run"`
 		Answer string `json:"answer"`
 	}
 
@@ -236,6 +243,12 @@ func (h *handler) answer(writer http.ResponseWriter, request *http.Request) {
 
 	h.mutex.Lock()
 	defer h.mutex.Unlock()
+
+	if given.Run != h.run {
+		http.Error(writer, errOtherTrial.Error(), http.StatusConflict)
+
+		return
+	}
 
 	switch err := h.session.answer(given.Trial, given.Answer == "a"); {
 	case errors.Is(err, errOtherTrial):

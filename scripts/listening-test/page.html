@@ -140,7 +140,9 @@
       }
 
       async function load(side, trial) {
-        const response = await fetch(`/clip/${side}?trial=${trial}`);
+        const response = await fetch(
+          `/clip/${side}?trial=${trial}&run=${state.run}`,
+        );
         if (!response.ok) throw new Error(await response.text());
         return audio.decodeAudioData(await response.arrayBuffer());
       }
@@ -176,7 +178,11 @@
         try {
           const response = await fetch("/api/answer", {
             method: "POST",
-            body: JSON.stringify({ trial: state.trial, answer: side }),
+            body: JSON.stringify({
+              trial: state.trial,
+              run: state.run,
+              answer: side,
+            }),
           });
           if (!response.ok) throw new Error(await response.text());
           show(await response.json());

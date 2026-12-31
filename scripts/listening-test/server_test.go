@@ -68,6 +68,7 @@ func TestTheWholeTestGivesNothingAway(t *testing.T) {
 	defer server.Close()
 
 	total := len(changes) * trialsPerChange
+	run := runOf(t, server.URL)
 
 	for trial := range total {
 		_, _, state := get(t, server.URL+"/api/state")
@@ -84,7 +85,7 @@ func TestTheWholeTestGivesNothingAway(t *testing.T) {
 
 		for key := range view {
 			switch key {
-			case "trial", "comparison", "comparisons", "trialInComparison", "trialsPerComparison", "results", "done":
+			case "trial", "run", "comparison", "comparisons", "trialInComparison", "trialsPerComparison", "results", "done":
 			default:
 				t.Fatalf("the page is told %q", key)
 			}
@@ -102,7 +103,7 @@ func TestTheWholeTestGivesNothingAway(t *testing.T) {
 		sounds := map[string][]byte{}
 
 		for _, side := range []string{"a", "b", "x"} {
-			code, header, body := get(t, fmt.Sprintf("%s/clip/%s?trial=%d", server.URL, side, trial))
+			code, header, body := get(t, fmt.Sprintf("%s/clip/%s?trial=%d&run=%s", server.URL, side, trial, run))
 			if code != http.StatusOK || header.Get("Cache-Control") != "no-store" {
 				t.Fatalf("clip %s: %d, %v", side, code, header)
 			}
@@ -125,7 +126,7 @@ func TestTheWholeTestGivesNothingAway(t *testing.T) {
 			t.Fatal("X is neither A nor B")
 		}
 
-		code, reply := post(t, server.URL+"/api/answer", fmt.Sprintf(`{"trial":%d,"answer":%q}`, trial, answer))
+		code, reply := post(t, server.URL+"/api/answer", answerBody(trial, run, answer))
 		if code != http.StatusOK {
 			t.Fatalf("answer %d: %d %s", trial, code, reply)
 		}
@@ -146,9 +147,60 @@ func TestTheWholeTestGivesNothingAway(t *testing.T) {
 		t.Errorf("after the last trial: %s", state)
 	}
 
-	if code, _, _ := get(t, fmt.Sprintf("%s/clip/x?trial=%d", server.URL, total)); code != http.StatusConflict {
+	if code, _, _ := get(t, fmt.Sprintf("%s/clip/x?trial=%d&run=%s", server.URL, total, run)); code != http.StatusConflict {
 		t.Errorf("a clip after the end: %d", code)
 	}
+}
+
+// A page left open while the program is stopped and started again has heard an X that
+// was drawn anew since. Its answer must not be scored against the new one.
+func TestAPageFromBeforeARestartIsRefused(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "s.json")
+	before := httptest.NewServer(newHandler(newTestSession(t, path, coin), testClips()))
+	run := runOf(t, before.URL)
+
+	before.Close()
+
+	subject := newTestSession(t, path, coin)
+	after := httptest.NewServer(newHandler(subject, testClips()))
+
+	defer after.Close()
+
+	if code, _, _ := get(t, fmt.Sprintf("%s/clip/x?trial=0&run=%s", after.URL, run)); code != http.StatusConflict {
+		t.Errorf("the old page's clip: %d, want %d", code, http.StatusConflict)
+	}
+
+	if code, _ := post(t, after.URL+"/api/answer", answerBody(0, run, "a")); code != http.StatusConflict {
+		t.Errorf("the old page's answer: %d, want %d", code, http.StatusConflict)
+	}
+
+	if len(subject.Trials) != 0 {
+		t.Errorf("the old page's answer was recorded: %+v", subject.Trials)
+	}
+
+	if code, reply := post(t, after.URL+"/api/answer", answerBody(0, runOf(t, after.URL), "a")); code != http.StatusOK {
+		t.Errorf("after a reload: %d %s", code, reply)
+	}
+}
+
+// runOf is what the page learns when it loads.
+func runOf(t *testing.T, url string) string {
+	t.Helper()
+
+	var state struct {
+		Run string `json:"run"`
+	}
+
+	_, _, body := get(t, url+"/api/state")
+	if err := json.Unmarshal(body, &state); err != nil || state.Run == "" {
+		t.Fatalf("no run in %s (%v)", body, err)
+	}
+
+	return state.Run
+}
+
+func answerBody(trial int, run, answer string) string {
+	return fmt.Sprintf(`{"trial":%d,"run":%q,"answer":%q}`, trial, run, answer)
 }
 
 func TestWhatThePageGetsWrongIsRefused(t *testing.T) {
@@ -157,12 +209,16 @@ func TestWhatThePageGetsWrongIsRefused(t *testing.T) {
 
 	defer server.Close()
 
+	run := runOf(t, server.URL)
+
 	for path, want := range map[string]int{
-		"/clip/x?trial=1": http.StatusConflict,
-		"/clip/x":         http.StatusBadRequest,
-		"/clip/y?trial=0": http.StatusNotFound,
-		"/other":          http.StatusNotFound,
-		"/":               http.StatusOK,
+		"/clip/x?trial=0&run=" + run: http.StatusOK,
+		"/clip/x?trial=1&run=" + run: http.StatusConflict,
+		"/clip/x?trial=0":            http.StatusConflict,
+		"/clip/x":                    http.StatusBadRequest,
+		"/clip/y?trial=0&run=" + run: http.StatusNotFound,
+		"/other":                     http.StatusNotFound,
+		"/":                          http.StatusOK,
 	} {
 		if code, _, _ := get(t, server.URL+path); code != want {
 			t.Errorf("GET %s: %d, want %d", path, code, want)
@@ -170,8 +226,9 @@ func TestWhatThePageGetsWrongIsRefused(t *testing.T) {
 	}
 
 	for body, want := range map[string]int{
-		`{"trial":3,"answer":"a"}`: http.StatusConflict,
-		`{"trial":0,"answer":"c"}`: http.StatusBadRequest,
+		answerBody(3, run, "a"):    http.StatusConflict,
+		`{"trial":0,"answer":"a"}`: http.StatusConflict,
+		answerBody(0, run, "c"):    http.StatusBadRequest,
 		`nonsense`:                 http.StatusBadRequest,
 	} {
 		if code, _ := post(t, server.URL+"/api/answer", body); code != want {
