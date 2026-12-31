@@ -2655,6 +2655,45 @@ What will be concluded, decided in advance:
 
 _No result yet._
 
+## Result 31 — what a pitch term would cost and fix
+
+No term of the objective says what note a drum sounds (Result 26b). `PLAN.md` N29 asks
+whether one should, which would make a new objective version. This measures the choice and
+changes nothing: no weight, no gate and no total.
+
+### 31a — the protocol
+
+_Written 2026-12-31, before any report of Result 29's searches was opened._ The running
+totals of its first seed had been seen, their pitch had not.
+
+- **Term A, pitch.** The cents between the lowest strong partial of the take and that of
+  its render, the reading of Result 26a. It is capped at 120, which is what a missing
+  partial already costs in cents, and a render with no partial to read pays the cap.
+- **Term B, too low.** The share of invented partials as it is, with the partials below
+  the recording's lowest counted as well. Today those are free. It would replace that
+  term and not join it.
+- **Gates.** As for the other nine (Result 1): the two channels of each of the sixteen
+  takes scored against each other in both directions, the 90th percentile, rounded up to
+  5 cents for A and to 0.05 for B. The weight is 1/gate.
+- **Drums.** The sixteen banks of Result 29, free and anchored, scored from the features
+  their reports store. Off pitch means what the reports say, more than 100 cents.
+- **Command.** `go run ./scripts/pitch-term -takes <directory> <report>...`.
+
+What will be concluded, decided in advance:
+
+1. **Usable**: the two channels of a hit agree within 100 cents on the partial the term
+   hangs on, in at least 15 of 16 takes. That is the lowest strong partial for A and the
+   lowest of all for B.
+2. **Effective**: with the term added at its gate, every bank in tune has a lower total
+   than every bank off pitch, within the odd takes and within the even ones, and that is
+   not so without it. If all banks are in tune, there is nothing to tell apart, and no
+   term is effective.
+3. **Building one is recommended** if it is usable and effective and Result 29 finds that
+   the problem persists. Otherwise closing N29 is.
+
+This is about ranking finished drums. The searches that made them never saw the term, so
+it does not show that a search with it would end up in tune.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
