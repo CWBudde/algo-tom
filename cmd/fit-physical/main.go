@@ -290,6 +290,10 @@ func run(args []string, stdout, stderr io.Writer) error {
 	pitchAnchored := flags.Bool("anchor-pitch", false,
 		"solve the batter tension of every candidate from the takes' measured pitch instead of searching for it")
 
+	pitchTerm := flags.Bool("pitch-term", false,
+		"also score how far the note is off, at a gate of 25 cents; on trial, and its totals "+
+			"compare with no others (withheld takes are scored without it)")
+
 	channel := flags.String("channel", string(match.ChannelMono), "channel reduction: mono, left or right")
 	outputPath := flags.String("o", "-", "JSON report path, or - for stdout")
 	// Defaulted from the analysis span rather than written out, because the two
@@ -437,6 +441,11 @@ func run(args []string, stdout, stderr io.Writer) error {
 		}
 	}
 
+	if *pitchTerm && *identify.scope != "" {
+		return fmt.Errorf("%w: -hessian takes the nine default terms apart and cannot be combined with -pitch-term",
+			errInvalidFitOption)
+	}
+
 	if *wavTake < 1 || *wavTake > len(references.paths) {
 		return fmt.Errorf("%w: wav take %d, with %d reference(s) given",
 			errInvalidFitOption, *wavTake, len(references.paths))
@@ -559,11 +568,16 @@ func run(args []string, stdout, stderr io.Writer) error {
 	withheldTargets := targets[len(references.paths):]
 	info, targets = info[:len(references.paths)], targets[:len(references.paths)]
 
+	weights := match.DefaultWeights()
+	if *pitchTerm {
+		weights.Pitch = 1.0 / pitchGateCents
+	}
+
 	base := &evaluator{
 		references:          targets,
 		referencePaths:      references.paths,
 		options:             options,
-		weights:             match.DefaultWeights(),
+		weights:             weights,
 		bank:                bank,
 		free:                free,
 		sampleRateHz:        sampleRateHz,
@@ -590,7 +604,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 		References:         info,
 		Options:            options,
 		Weights:            base.weights,
-		Gates:              match.AdoptionGates(),
+		Gates:              weights.Gates(),
 		WeightsFingerprint: weightsFingerprint(base.weights),
 		ObjectiveFloor:     *floor,
 		Targets:            targets,
@@ -662,7 +676,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 		}
 	}
 
-	_, _ = fmt.Fprintf(stderr, "baseline:  %s\n", summarize(report.Baseline.Terms))
+	_, _ = fmt.Fprintf(stderr, "baseline:  %s\n", summarize(report.Baseline.Terms, report.Weights))
 
 	if *rescorePath != "" {
 		return runRescore(stdout, stderr, base, report, rescoreOptions{
@@ -736,6 +750,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 			SearchBlind:         *searchBlind,
 			ProfiledVelocities:  profiled,
 			PitchAnchorHz:       anchorHz,
+			PitchGateCents:      weights.Gates().Pitch,
 			ModeCorrections:     corrections.String(),
 			Quality:             *quality,
 			Variant:             *variant,
@@ -832,7 +847,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 		report.Best = &best
 		report.Search.Evaluations = evaluations
 
-		_, _ = fmt.Fprintf(stderr, "best:      %s\n", summarize(best.Terms))
+		_, _ = fmt.Fprintf(stderr, "best:      %s\n", summarize(best.Terms, report.Weights))
 	}
 
 	return finish(stdout, stderr, report, *wavPath, *wavDuration, *wavTake, *outputPath)
@@ -864,7 +879,7 @@ func finish(
 	}
 
 	writeSummary(stdout, report)
-	writeHoldout(stdout, report.Holdout)
+	writeHoldout(stdout, report.Holdout, report.WeightsFingerprint)
 
 	// The baseline is the fallback for the same reason writeSummary uses it: with
 	// -report-only there is no fitted bank, and the shipped one is what the run
@@ -1179,8 +1194,8 @@ func fundamentalHz(features match.Features, options match.Options) float64 {
 // number in every term, it is that term's whole contribution to the total, and
 // the nine of them add up to the total printed at the front — so a reader can
 // see at a glance which term is paying for the fit.
-func summarize(terms match.Terms) string {
-	fields := termFields(terms)
+func summarize(terms match.Terms, weights match.Weights) string {
+	fields := termFields(terms, weights)
 	parts := make([]string, 0, len(fields))
 
 	for _, field := range fields {
@@ -1244,10 +1259,10 @@ func writeSummary(stdout io.Writer, report Report) {
 
 	writeTerms(stdout, report)
 
-	_, _ = fmt.Fprintf(stdout, "\nbaseline %s\n", summarize(report.Baseline.Terms))
+	_, _ = fmt.Fprintf(stdout, "\nbaseline %s\n", summarize(report.Baseline.Terms, report.Weights))
 
 	if report.Best != nil {
-		_, _ = fmt.Fprintf(stdout, "fitted   %s\n", summarize(report.Best.Terms))
+		_, _ = fmt.Fprintf(stdout, "fitted   %s\n", summarize(report.Best.Terms, report.Weights))
 	}
 }
 
@@ -1271,7 +1286,7 @@ func writeTerms(stdout io.Writer, report Report) {
 	_, _ = fmt.Fprintf(stdout, "%-12s %8s %10s %8s %10s %8s\n",
 		"TERM", "GATE", "BASELINE", "xGATE", "FITTED", "xGATE")
 
-	baseline, fitted := termFields(report.Baseline.Terms), termFields(best.Terms)
+	baseline, fitted := termFields(report.Baseline.Terms, report.Weights), termFields(best.Terms, report.Weights)
 
 	for index, field := range fitted {
 		digits := 1

@@ -214,3 +214,66 @@ func TestHoldoutOptionsAreValidated(t *testing.T) {
 		})
 	}
 }
+
+// TestWithheldTakesAreScoredWithoutThePitchTerm: two searches under different weights
+// can only be compared on a score both of them are given.
+func TestWithheldTakesAreScoredWithoutThePitchTerm(t *testing.T) {
+	t.Parallel()
+
+	take := writeNamedSyntheticReference(t, "take.wav")
+	withheld := writeNamedSyntheticReference(t, "withheld.wav")
+	path := filepath.Join(t.TempDir(), "report.json")
+
+	if err := run([]string{
+		"-reference", take, "-holdout", withheld, "-restarts", "1", "-iterations", "1", "-pop", "4",
+		"-duration", "2", "-progress", "0", "-o", path,
+		"-profile-velocities", "-velocity-grid", "2", "-pitch-term",
+	}, io.Discard, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var report Report
+	if err := json.Unmarshal(raw, &report); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := report.Gates.Pitch; got != pitchGateCents {
+		t.Errorf("the report gives the pitch a gate of %v, want %v", got, pitchGateCents)
+	}
+
+	// The terms are those of the search's own weights ...
+	fitted := report.Best.Takes[0]
+	if want := match.Distance(report.Targets[0], fitted.Features, report.Weights); fitted.Terms != want {
+		t.Errorf("the fitted take scores %+v, want %+v", fitted.Terms, want)
+	}
+
+	// ... and on the withheld copy of the same hit those of the default ones.
+	held := report.Holdout.Fitted.Takes[0]
+	if want := match.Distance(report.Targets[0], held.Features, match.DefaultWeights()); held.Terms != want {
+		t.Errorf("the withheld take scores %+v, want %+v", held.Terms, want)
+	}
+
+	if got, want := report.Holdout.WeightsFingerprint, weightsFingerprint(match.DefaultWeights()); got != want {
+		t.Errorf("the withheld score names weight set %s, want %s", got, want)
+	}
+
+	if report.WeightsFingerprint == report.Holdout.WeightsFingerprint {
+		t.Error("the search was not scored with the term")
+	}
+}
+
+func TestThePitchTermCannotBeDifferentiated(t *testing.T) {
+	t.Parallel()
+
+	take := writeNamedSyntheticReference(t, "take.wav")
+
+	err := run(tinySearch(take, "x", "-pitch-term", "-hessian", "free"), io.Discard, io.Discard)
+	if !errors.Is(err, errInvalidFitOption) || !strings.Contains(err.Error(), "-pitch-term") {
+		t.Errorf("error = %v, want one that names -pitch-term", err)
+	}
+}

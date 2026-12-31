@@ -21,7 +21,7 @@ const SharedPitchToleranceCents = 100
 // read off, by the same rule; see glidePartial for why neither the lowest nor the
 // loudest will do, and Options.GlidePartialWindowDB for the window both use.
 //
-// It is a reading and no term of Distance.
+// Distance scores it only when Weights.Pitch is set.
 func LowestStrongPartial(partials []Partial, windowDB float64) (Partial, bool) {
 	index := glidePartial(partials, windowDB)
 	if index < 0 {
@@ -71,4 +71,27 @@ func SharedPitchHz(takes []Features, windowDB float64) (float64, error) {
 	}
 
 	return agreeing[0], nil
+}
+
+// pitchWindowDB is the window the pitch term reads through. It has to be
+// Options.GlidePartialWindowDB, which the pitch check of a report uses, and
+// TestThePitchTermReadsWhatTheReportReads fails if they drift apart.
+const pitchWindowDB = 20
+
+// pitchError is how many cents the candidate's note is from the reference's, and no
+// more than a missing partial costs: beyond that it is another note, and how far away
+// says nothing. A candidate without a note pays the same. A reference without one
+// leaves nothing to compare.
+func pitchError(reference, candidate []Partial) float64 {
+	wanted, found := LowestStrongPartial(reference, pitchWindowDB)
+	if !found {
+		return 0
+	}
+
+	got, found := LowestStrongPartial(candidate, pitchWindowDB)
+	if !found {
+		return unmatchedFrequencyCents
+	}
+
+	return min(math.Abs(1200*math.Log2(got.FrequencyHz/wanted.FrequencyHz)), unmatchedFrequencyCents)
 }

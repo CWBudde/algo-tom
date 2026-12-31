@@ -92,7 +92,7 @@ func TestTermVectorCarriesTheGateRatiosAndTheRawTotal(t *testing.T) {
 		terms.Spurious*weights.Spurious
 
 	vector := newTermVector(terms)
-	fields := termFields(terms)
+	fields := termFields(terms, weights)
 
 	if len(fields) != termCount {
 		t.Fatalf("termFields returned %d fields, but a termVector has room for %d",

@@ -49,11 +49,12 @@ const termTotalSlot = termCount
 // total is taken from where the scalar sweep takes it.
 type termVector [termCount + 1]float64
 
-// newTermVector decomposes one distance into the vector the sweep differences.
+// newTermVector decomposes one distance into the vector the sweep differences. The
+// sweep knows the nine terms of the default weights; -hessian refuses -pitch-term.
 func newTermVector(terms match.Terms) termVector {
 	var vector termVector
 
-	for slot, field := range termFields(terms) {
+	for slot, field := range termFields(terms, match.DefaultWeights()) {
 		vector[slot] = field.Ratio()
 	}
 
@@ -69,7 +70,7 @@ func newTermVector(terms match.Terms) termVector {
 // that have to be kept in step by hand, and this file would mislabel every column
 // the day a term is added.
 func termSlotLabels() []string {
-	fields := termFields(match.Terms{})
+	fields := termFields(match.Terms{}, match.DefaultWeights())
 	labels := make([]string, 0, len(fields)+1)
 
 	for _, field := range fields {

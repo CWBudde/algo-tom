@@ -89,6 +89,11 @@ type Terms struct {
 	// noise floor hides modes a model legitimately has — so a partial out there
 	// is charged by the spectral envelope, on evidence, and not by this.
 	Spurious float64 `json:"spuriousShare"`
+	// Pitch is how many cents the note is off: the lowest strong partial of the
+	// candidate against that of the reference, as LowestStrongPartial reads them. It
+	// is zero unless Weights.Pitch asks for it, so that a score without it is what it
+	// was before the term existed.
+	Pitch float64 `json:"pitchCents,omitempty"`
 	// Total is the weighted sum.
 	Total float64 `json:"total"`
 }
@@ -106,6 +111,10 @@ type Weights struct {
 	AttackBalance    float64 `json:"attackBalance"`
 	Unmatched        float64 `json:"unmatched"`
 	Spurious         float64 `json:"spurious"`
+	// Pitch is on trial and zero in DefaultWeights. The nine others say nothing about
+	// which note a drum sounds, and a free search ends up flat; whether searching with
+	// this one is better is PLAN.md N29.
+	Pitch float64 `json:"pitch,omitempty"`
 
 	// MatchToleranceCents bounds how far a candidate partial may sit from a
 	// reference partial and still be called the same mode. Scaled by the
@@ -305,19 +314,32 @@ func DefaultWeights() Weights {
 // than a second source of truth, and it exists so that a report can print the
 // gate beside the score without every caller doing the division.
 func AdoptionGates() Weights {
-	weights := DefaultWeights()
+	return DefaultWeights().Gates()
+}
+
+// Gates is the weight set stated as gates. A term that is switched off has no gate,
+// and is zero here too.
+func (w Weights) Gates() Weights {
+	gate := func(weight float64) float64 {
+		if weight == 0 {
+			return 0
+		}
+
+		return 1 / weight
+	}
 
 	return Weights{
-		PartialFrequency:    1 / weights.PartialFrequency,
-		PartialLevel:        1 / weights.PartialLevel,
-		PartialDecay:        1 / weights.PartialDecay,
-		SpectralEnvelope:    1 / weights.SpectralEnvelope,
-		Envelope:            1 / weights.Envelope,
-		Glide:               1 / weights.Glide,
-		AttackBalance:       1 / weights.AttackBalance,
-		Unmatched:           1 / weights.Unmatched,
-		Spurious:            1 / weights.Spurious,
-		MatchToleranceCents: weights.MatchToleranceCents,
+		PartialFrequency:    gate(w.PartialFrequency),
+		PartialLevel:        gate(w.PartialLevel),
+		PartialDecay:        gate(w.PartialDecay),
+		SpectralEnvelope:    gate(w.SpectralEnvelope),
+		Envelope:            gate(w.Envelope),
+		Glide:               gate(w.Glide),
+		AttackBalance:       gate(w.AttackBalance),
+		Unmatched:           gate(w.Unmatched),
+		Spurious:            gate(w.Spurious),
+		Pitch:               gate(w.Pitch),
+		MatchToleranceCents: w.MatchToleranceCents,
 	}
 }
 
@@ -382,6 +404,11 @@ func distance(reference, candidate Features, weights Weights) (
 		weights.AttackBalance*terms.AttackBalance +
 		weights.Unmatched*terms.Unmatched +
 		weights.Spurious*terms.Spurious
+
+	if weights.Pitch != 0 {
+		terms.Pitch = pitchError(reference.Partials, candidate.Partials)
+		terms.Total += weights.Pitch * terms.Pitch
+	}
 
 	return terms, pairs, usedRef, usedCand
 }

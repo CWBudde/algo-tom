@@ -416,7 +416,19 @@ func terms() []termOf {
 // runs disagree by less than one observation of the drum disagrees with another,
 // and the delta on it is noise regardless of how large it looks raw.
 func printTerms(out io.Writer, reports []*report) {
-	gates := match.AdoptionGates()
+	gates, definitions := match.AdoptionGates(), terms()
+
+	// On trial, and no part of the adopted gates; see fit-physical -pitch-term.
+	for _, item := range reports {
+		if item.Weights.Pitch != 0 && gates.Pitch == 0 {
+			gates.Pitch = item.Weights.Gates().Pitch
+
+			definitions = append(definitions, termOf{
+				"pitch", "cents", func(t match.Terms) float64 { return t.Pitch },
+				func(w match.Weights) float64 { return w.Pitch },
+			})
+		}
+	}
 
 	_, _ = fmt.Fprintln(out, "\nper-term, raw and over the adoption gate (a term at its gate contributes 1.0):")
 
@@ -430,7 +442,7 @@ func printTerms(out io.Writer, reports []*report) {
 
 	_, _ = fmt.Fprintf(writer, "\t%s/gate\tnote\n", spreadLabel(len(reports)))
 
-	for _, definition := range terms() {
+	for _, definition := range definitions {
 		gate := definition.gate(gates)
 
 		_, _ = fmt.Fprintf(writer, "%s\t%s\t%.3f", definition.name, definition.unit, gate)

@@ -19,7 +19,14 @@ import (
 // still chosen here, off a grid. That is one free number per take against the
 // bank's fourteen shared ones, and the baseline and both yardsticks are reported
 // beside it so that nothing has to be read alone.
+//
+// It is scored under match.DefaultWeights, with or without -pitch-term, and so are
+// the velocities chosen. Fits searched under different weights have to be given one
+// score to be compared by.
 type Holdout struct {
+	// WeightsFingerprint is that of the weights the withheld takes are scored under.
+	WeightsFingerprint string `json:"weightsFingerprint"`
+
 	VelocityGrid int         `json:"velocityGrid"`
 	Fitted       Candidate   `json:"fitted"`
 	Baseline     match.Terms `json:"baseline"`
@@ -104,6 +111,7 @@ func withhold(base *evaluator, paths []string, targets []match.Features, grid in
 	scorer.referencePaths = paths
 	scorer.velocityGrid = velocityGrid(grid)
 	scorer.anchor = nil
+	scorer.weights = match.DefaultWeights()
 	scorer.free = make([]int, len(base.bank))
 
 	for index := range scorer.free {
@@ -139,6 +147,8 @@ func scoreHoldout(fitted, withheld *evaluator, best, baseline Candidate) (*Holdo
 	}
 
 	return &Holdout{
+		WeightsFingerprint: weightsFingerprint(withheld.weights),
+
 		VelocityGrid: len(withheld.velocityGrid),
 		Fitted:       scored,
 		Baseline:     shipped.Terms,
@@ -150,7 +160,7 @@ func recordingYardsticks(fitted, withheld *evaluator) Yardsticks {
 	score := func(references []match.Features, candidate match.Features) float64 {
 		sum := 0.0
 		for _, reference := range references {
-			sum += match.Distance(reference, candidate, fitted.weights).Total
+			sum += match.Distance(reference, candidate, withheld.weights).Total
 		}
 
 		return sum / float64(len(references))
@@ -169,7 +179,7 @@ func recordingYardsticks(fitted, withheld *evaluator) Yardsticks {
 	for _, reference := range withheld.references {
 		closest := math.Inf(1)
 		for _, candidate := range fitted.references {
-			closest = min(closest, match.Distance(reference, candidate, fitted.weights).Total)
+			closest = min(closest, match.Distance(reference, candidate, withheld.weights).Total)
 		}
 
 		nearest += closest
@@ -182,7 +192,8 @@ func recordingYardsticks(fitted, withheld *evaluator) Yardsticks {
 	}
 }
 
-func writeHoldout(stdout io.Writer, holdout *Holdout) {
+// writeHoldout prints the withheld scores. searched is the weight set of the search.
+func writeHoldout(stdout io.Writer, holdout *Holdout, searched string) {
 	if holdout == nil {
 		return
 	}
@@ -190,6 +201,10 @@ func writeHoldout(stdout io.Writer, holdout *Holdout) {
 	_, _ = fmt.Fprintf(stdout,
 		"\nwithheld takes (%d, never fitted; velocity picked from %d per take):\n",
 		len(holdout.Fitted.Takes), holdout.VelocityGrid)
+
+	if holdout.WeightsFingerprint != searched {
+		_, _ = fmt.Fprintf(stdout, "  scored without the pitch term, under weight set %s\n", holdout.WeightsFingerprint)
+	}
 
 	for _, row := range []struct {
 		name  string
