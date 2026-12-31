@@ -72,6 +72,10 @@ type evaluator struct {
 	// take is given the grid point that scores best. See measureProfiled.
 	velocityGrid []float64
 
+	// anchor, when set, takes the batter tension out of the search: every candidate
+	// is tuned to the measured pitch instead. See anchor.go.
+	anchor *pitchAnchor
+
 	buffer []float64
 
 	// velocities and rendered are scratch, one entry per reference, reused
@@ -140,7 +144,22 @@ func (e *evaluator) apply(position []float64) []float64 {
 	return e.velocities
 }
 
+// config is the drum the bank describes, tuned to the anchor if there is one.
 func (e *evaluator) config() (physical.PhysicalDrum, error) {
+	drum, err := e.untunedConfig()
+	if err != nil || e.anchor == nil {
+		return drum, err
+	}
+
+	if err := e.tune(drum); err != nil {
+		return drum, err
+	}
+
+	// Mapped again and not patched: the loss law follows the tension.
+	return e.untunedConfig()
+}
+
+func (e *evaluator) untunedConfig() (physical.PhysicalDrum, error) {
 	// NeutralDecayAmount, not the shipped 0.5-equivalent by accident: the
 	// strip DEC knob multiplies DAMP, so leaving it anywhere else would fold a
 	// second, unrecorded factor into every fitted damping value.
@@ -387,6 +406,10 @@ type ParamValue struct {
 	// is the shipped default and carries no information about the reference.
 	// See blindParameters.
 	Blind bool `json:"blind,omitempty"`
+	// Solved marks the batter tension of an anchored fit. It is Fixed as far as the
+	// search goes and not by the caller: it follows from the measured pitch and the
+	// rest of the bank. See anchor.go.
+	Solved bool `json:"solved,omitempty"`
 }
 
 // Candidate is one evaluated point in the search space: one parameter bank,
@@ -406,6 +429,8 @@ type Candidate struct {
 	Params      []ParamValue          `json:"params"`
 	Config      physical.PhysicalDrum `json:"config"`
 	Takes       []TakeResult          `json:"takes"`
+	// Pitch says whether the drum is tuned like the recording, which no term does.
+	Pitch PitchSummary `json:"pitch"`
 	// Convergence is the winning restart's best cost after each iteration.
 	Convergence []float64 `json:"convergence,omitempty"`
 }
@@ -422,6 +447,7 @@ type TakeResult struct {
 	Terms       match.Terms    `json:"terms"`
 	TermsVsGate GateRatios     `json:"termsVsGate"`
 	Features    match.Features `json:"features"`
+	Pitch       TakePitch      `json:"pitch"`
 }
 
 // meanTerms averages a candidate's per-take terms field by field.
@@ -516,6 +542,7 @@ func (e *evaluator) describe(position []float64) (Candidate, error) {
 			Pinned:     stop != "",
 			PinnedAt:   stop,
 			Blind:      !free && isBlind(spec),
+			Solved:     e.anchor != nil && index == tomparams.ParamBatterTension,
 		}
 	}
 
@@ -530,7 +557,14 @@ func (e *evaluator) describe(position []float64) (Candidate, error) {
 			Terms:       terms,
 			TermsVsGate: gateRatios(terms),
 			Features:    features,
+			Pitch: comparePitch(e.references[index], features,
+				e.options.GlidePartialWindowDB),
 		}
+	}
+
+	pitch, err := summarizePitch(takes, config, e.options)
+	if err != nil {
+		return Candidate{}, err
 	}
 
 	// The mean of the ratios and the ratios of the mean are the same numbers,
@@ -544,6 +578,7 @@ func (e *evaluator) describe(position []float64) (Candidate, error) {
 		Params:      params,
 		Config:      config,
 		Takes:       takes,
+		Pitch:       pitch,
 	}, nil
 }
 

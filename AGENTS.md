@@ -190,8 +190,8 @@ pairing in Go means it is made once, in the package that defines both.
 | ---- | -------------- |
 | `cmd/measure-tom/` | Turns recordings into the committable tables [docs/physical-measurement-protocol.md](docs/physical-measurement-protocol.md) asks for, through the same code a fit scores with. `-high-resolution` adds the ESPRIT table, `-series` (`just measure-series`) treats takes as an ordered set, and `-jitter-manifest` separates repeated-hit per-mode variation from strike-level detuning and coincident-channel estimator noise |
 | `cmd/measure-objective/` | Measures the objective's reproducibility floor and proposes the gates `DefaultWeights` inverts. It scores each channel of a **coincident** stereo pair against the other through `match.Distance` itself, so the floor is measured by the shipped code rather than a reimplementation of it, and it refuses a spaced pair, where the disagreement would be two arrival times |
-| `cmd/fit-physical/` | Searches the parameter bank for the drum closest to a recording. `-inspect` reads a running checkpoint and stops, emitting the full report without disturbing the run. `-floor` states the measured floor to read the total against, and has no default because a floor is a property of a reference set. `-profile-velocities` solves each take's velocity instead of searching for it, and `-holdout` scores the finished bank on takes it was not fitted to, beside what a real recording would have scored |
-| `cmd/compare-fits/` | Asks of the **search** what `measure-objective` asks of the objective: does it agree with itself? Refuses reports scored under different weight sets |
+| `cmd/fit-physical/` | Searches the parameter bank for the drum closest to a recording. `-inspect` reads a running checkpoint and stops, emitting the full report without disturbing the run. `-floor` states the measured floor to read the total against, and has no default because a floor is a property of a reference set. `-profile-velocities` solves each take's velocity instead of searching for it, and `-holdout` scores the finished bank on takes it was not fitted to, beside what a real recording would have scored. `-anchor-pitch` solves the batter tension from the takes' measured pitch instead of searching for it. Every report states the pitch of each take and its render and warns when they differ by more than 100 cents |
+| `cmd/compare-fits/` | Asks of the **search** what `measure-objective` asks of the objective: does it agree with itself? Refuses reports scored under different weight sets. Shows each fit's pitch against the recording's, flags one that is off, and says "not recorded" for a report older than the check |
 | `cmd/analyze-physical/` | The analysis report and the reference fixture (`just gen-physical-reference`; CI diffs it) |
 | `cmd/render-physical/` | Renders the voice to a WAV for offline auditioning |
 | `physical/series/` | Rank correlation over take series |
@@ -222,6 +222,21 @@ diagnostic, since with one recording the contact parameters and the Berger
 nonlinearity trade freely against an assumed strike. `-set` pins a parameter in
 its own unit (metres, N/m) where `-fix` takes a normalized position; the geometry
 of a committed pack is pinned this way, read off `reference/<WxH>/`.
+
+**Read the pitch before the total.** No term of the objective states what note the
+drum sounds, and a search often settles where the model's (1,1) sits on the
+recording's (0,1): a drum about a fifth too low, with a total like any other.
+Seven of the eight fits of Result 18 are off pitch. The report prints the lowest
+strong partial of every take and of its render and warns when the fit is off. Two
+fits in different basins are two different drums, so do not compare their totals.
+
+`-anchor-pitch` prevents it: the batter tension is no longer a dimension but is
+solved for every candidate, so that the model's own coupled (0,1) sounds at the
+pitch read off the takes. It is off by default, refuses takes that share no pitch,
+and is part of the checkpoint fingerprint. It holds every candidate to the
+reading, a wrong one included, so check the reading it prints. Whether it leads to
+better fits has not been measured. See Result 26 of
+[docs/physical-objective-validation.md](docs/physical-objective-validation.md).
 
 **Anything a fit produces is named after the reference it was made against.**
 `just fit-physical` derives `fits/fit-tt08x08-lp-hd-v08.{json,checkpoint}` from

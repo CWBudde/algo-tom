@@ -34,6 +34,9 @@ type SearchInfo struct {
 	// candidate, or 0 when the velocities were dimensions of the search. Totals
 	// from the two are not alike: a profiled one is a minimum over the grid.
 	ProfiledVelocities int `json:"profiledVelocities,omitempty"`
+	// PitchAnchorHz is the measured pitch every candidate was tuned to, or 0 when the
+	// batter tension was searched like any other parameter.
+	PitchAnchorHz float64 `json:"pitchAnchorHz,omitempty"`
 	// ModeCorrections records any -mode-correction overrides, for the same
 	// reason LossScale is here: they describe a drum whose correction table the
 	// product does not ship, so the bank in such a report is not one either.
