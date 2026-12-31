@@ -25,6 +25,18 @@ type solveStart struct {
 
 const startSteps = 3
 
+// newSolveStart makes the history of a drum with that many channels. The buffers are made
+// here because the steps that fill them are played.
+func newSolveStart(channelCount int) solveStart {
+	var start solveStart
+
+	for index := range start.channels {
+		start.channels[index] = make([]float64, channelCount)
+	}
+
+	return start
+}
+
 // next returns the two head tensions to start from and writes the channels' into
 // channelTension. It reports false, and writes nothing, while there is too little to go on.
 func (s *solveStart) next(
@@ -61,10 +73,6 @@ func (s *solveStart) keep(batter, resonant float64, channelTension []float64, co
 	s.batter[2], s.batter[1], s.batter[0] = s.batter[1], s.batter[0], batter
 	s.resonant[2], s.resonant[1], s.resonant[0] = s.resonant[1], s.resonant[0], resonant
 	s.channels[2], s.channels[1], s.channels[0] = s.channels[1], s.channels[0], s.channels[2]
-
-	if len(s.channels[0]) != len(channelTension) {
-		s.channels[0] = make([]float64, len(channelTension))
-	}
 
 	copy(s.channels[0], channelTension)
 }

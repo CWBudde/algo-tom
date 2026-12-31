@@ -424,6 +424,7 @@ func (d *DoubleHead) installCoupling(config PhysicalDrum, batterModes []Mode) {
 	d.channelValue = make([]float64, d.coupling.channelCount)
 	d.channelTrial = make([]float64, d.coupling.channelCount)
 	d.channelTension = make([]float64, d.coupling.channelCount)
+	d.start = newSolveStart(d.coupling.channelCount)
 	// The convergence test compares channel tensions, which carry the same N/m
 	// units as the Berger tension, against the same absolute floor the head
 	// tensions use.

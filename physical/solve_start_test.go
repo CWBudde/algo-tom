@@ -139,9 +139,8 @@ func TestSolverStartFollowsAParabola(t *testing.T) {
 	batterAt := func(step float64) float64 { return 100 + 3*step + 0.5*step*step }
 	channelAt := func(step float64) float64 { return -7 + 2*step - 0.25*step*step }
 
-	var start solveStart
-
 	channels := make([]float64, 2)
+	start := newSolveStart(len(channels))
 
 	for step := range 3 {
 		if _, _, known := start.next(channels, true); known {
