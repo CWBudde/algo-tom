@@ -421,12 +421,22 @@ func inertNonlinearCoupling() NonlinearCoupling {
 // which was a fitted 20 ms — a 138 ms T60 held flat across 1-8 kHz, against a
 // loss law that puts that band between 75 ms and 18 ms. The scale exists at all
 // only because the law is being read past the range it was fitted in.
+//
+// StrengthExponent makes the layer grow faster than the strike: its level gains a
+// factor velocity^StrengthExponent, where velocity is the normalized strike
+// velocity, so a full strike keeps the level LevelRelative gives it. Zero leaves
+// the layer proportional to the contact force, which is what the modes are too.
+//
+// TiltDBPerOctave tilts the three bands against each other, in decibels per octave
+// of band centre, about the middle one. Negative is darker.
 type Attack struct {
-	Enabled       bool    `json:"enabled"`
-	LevelRelative float64 `json:"levelRelative"`
-	CentreHz      float64 `json:"centreHz"`
-	QualityFactor float64 `json:"qualityFactor"`
-	DecayScale    float64 `json:"decayScale"`
+	Enabled          bool    `json:"enabled"`
+	LevelRelative    float64 `json:"levelRelative"`
+	CentreHz         float64 `json:"centreHz"`
+	QualityFactor    float64 `json:"qualityFactor"`
+	DecayScale       float64 `json:"decayScale"`
+	StrengthExponent float64 `json:"strengthExponent,omitempty"`
+	TiltDBPerOctave  float64 `json:"tiltDbPerOctave,omitempty"`
 }
 
 // PickupModel selects how a mode's weight at the microphone is computed.
@@ -710,8 +720,8 @@ func DefaultPhysicalDrum() PhysicalDrum {
 			CentreHz: 4000,
 			// Broad on purpose. This band stands in for a dense thicket of
 			// unresolved modes, so a resonant peak would be a worse lie than a
-			// gentle hump. At Q = 0.7 each band is about an octave wide, so the
-			// three of them tile the group's 1-8 kHz span without a gap.
+			// gentle hump. At Q = 0.7 each band is 1.9 octaves wide against a
+			// spacing of 1.3, so they overlap; Q = 1 would tile them exactly.
 			QualityFactor: 0.7,
 			// 1: take the loss law at its word. The releases it produces are much
 			// shorter than any resolved mode's, because what this layer stands for

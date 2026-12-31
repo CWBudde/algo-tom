@@ -581,5 +581,21 @@ func validateAttack(config PhysicalDrum) error {
 		return err
 	}
 
-	return boundedRange("attack.decayScale", "attack.decayScale", attack.DecayScale)
+	if err := boundedRange("attack.decayScale", "attack.decayScale", attack.DecayScale); err != nil {
+		return err
+	}
+
+	if err := boundedRange(
+		"attack.strengthExponent",
+		"attack.strengthExponent",
+		attack.StrengthExponent,
+	); err != nil {
+		return err
+	}
+
+	return boundedRange(
+		"attack.tiltDbPerOctave",
+		"attack.tiltDbPerOctave",
+		attack.TiltDBPerOctave,
+	)
 }

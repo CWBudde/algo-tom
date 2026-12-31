@@ -596,6 +596,7 @@ func (d *DoubleHead) Trigger(velocity01 float64) error {
 	}
 
 	strikePointM, _ := d.strikePointState()
+	d.attack.strike(velocity01, d.contact.isActive())
 	d.contact.trigger(velocity01, strikePointM)
 	// Re-arms rather than extends: a strike buys the voice another
 	// ReleaseBoundSeconds, so a roll never trips the bound and the bound only

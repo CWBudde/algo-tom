@@ -235,6 +235,8 @@ func validatedScalarFields() []validatedScalarField {
 		{"cavity.lossPerSecond", func(c *PhysicalDrum, v float64) { c.Cavity.LossPerSecond = v }},
 		{"attack.levelRelative", func(c *PhysicalDrum, v float64) { c.Attack.LevelRelative = v }},
 		{"attack.qualityFactor", func(c *PhysicalDrum, v float64) { c.Attack.QualityFactor = v }},
+		{"attack.strengthExponent", func(c *PhysicalDrum, v float64) { c.Attack.StrengthExponent = v }},
+		{"attack.tiltDbPerOctave", func(c *PhysicalDrum, v float64) { c.Attack.TiltDBPerOctave = v }},
 		{"attack.decayScale", func(c *PhysicalDrum, v float64) { c.Attack.DecayScale = v }},
 		{"pickup.radius01", func(c *PhysicalDrum, v float64) { c.Pickup.Radius01 = v }},
 		{"pickup.angleRad", func(c *PhysicalDrum, v float64) { c.Pickup.AngleRad = v }},

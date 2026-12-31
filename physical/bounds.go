@@ -108,6 +108,10 @@ var configBounds = map[string]struct{ low, high float64 }{
 	"attack.levelRelative": {0, attackLevelRelativeCeiling},
 	"attack.qualityFactor": {0.1, 20},
 	"attack.decayScale":    {0, 100},
+	// Two is the layer growing as the cube of the velocity, well past anything in
+	// the reference series.
+	"attack.strengthExponent": {0, 2},
+	"attack.tiltDbPerOctave":  {-12, 12},
 }
 
 // derivedBoundFields names the validated ranges deliberately left out of
