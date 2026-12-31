@@ -7,10 +7,6 @@ import (
 	"testing"
 )
 
-func centsBetween(first, second float64) float64 {
-	return 1200 * math.Log2(first/second)
-}
-
 // smallTom is an 8" x 8" drum, where the air spring is stiff against the heads and
 // the single-membrane formula is furthest from the pitch the model sounds.
 func smallTom() PhysicalDrum {
@@ -160,6 +156,47 @@ func TestCoupledModesSitOnTheModelsOwnResonances(t *testing.T) {
 			if peak < 10*beside {
 				t.Errorf("mode %d at %.2f Hz: response %.3g there and %.3g at %+.0f cents",
 					index, mode.FrequencyHz, peak, beside, cents)
+			}
+		}
+	}
+}
+
+// TestCoupledModesCarryTheAirLoad compares with the independent solve the air load is
+// validated by, which takes the radiating sphere's impedance at each mode's own
+// frequency. The lowest pair is what carries the pitch.
+func TestCoupledModesCarryTheAirLoad(t *testing.T) {
+	t.Parallel()
+
+	for _, order := range []int{0, 1} {
+		config := smallTom()
+		config.AirLoad = AirLoad{MassScale: 1, RadiationScale: 1}
+		config.Cavity.StiffnessScale = 1
+
+		model, err := NewDoubleHead(config)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		want := linearModes(t, model, order, 2)
+		got := model.CoupledModes(order)
+
+		// Both members of a pair are listed for the orders above zero; the split
+		// between them is 0.4 %, 7 cents.
+		step := 1
+		if order > 0 {
+			step = 2
+		}
+
+		for index, mode := range want {
+			// The upper (0,1) lies where the sphere is no longer all mass.
+			limit := 3.0
+			if order == 0 && index == 1 {
+				limit = 25
+			}
+
+			if off := centsBetween(got[index*step].FrequencyHz, mode.hz); math.Abs(off) > limit {
+				t.Errorf("order %d mode %d at %.2f Hz, the reference solve has %.2f Hz (%.1f cents)",
+					order, index, got[index*step].FrequencyHz, mode.hz, off)
 			}
 		}
 	}

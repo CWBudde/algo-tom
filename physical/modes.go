@@ -186,12 +186,16 @@ func generateHeadModes(config PhysicalDrum, head Head) ([]Mode, error) {
 		}
 
 		if config.Pickup.Model == PickupRayleigh {
+			// At the frequency the mode sounds at, with the air it carries.
+			loaded := candidate.angularFreq / math.Sqrt(1+air.massRatio(
+				candidate.azimuthalOrder, candidate.radialOrder, candidate.besselZero,
+			))
 			candidate.pickupFieldM2 = rayleighPickupM2(
 				candidate.azimuthalOrder,
 				candidate.besselZero,
 				math.Jn(candidate.azimuthalOrder+1, candidate.besselZero),
 				head.RadiusM,
-				candidate.angularFreq/config.Cavity.SoundSpeedMPerS,
+				loaded/config.Cavity.SoundSpeedMPerS,
 				config.Pickup.Radius01*head.RadiusM,
 				config.Pickup.DistanceM,
 			)
