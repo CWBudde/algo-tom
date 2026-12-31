@@ -19,6 +19,8 @@
 //
 // What it prints, and why each part is here:
 //
+//   - The pitch of every fit against the recording's, flagging one that is off. Two
+//     fits tuned to different notes are different drums, whatever their totals say.
 //   - Per-term deltas, each shown raw and divided by its adoption gate. The
 //     ratio is not decoration: weight = 1/gate, so a term's value over its gate
 //     is exactly its additive contribution to the total, and a term below 1.0 is
@@ -111,6 +113,8 @@ type stage struct {
 	Terms  match.Terms `json:"terms"`
 	Params []param     `json:"params"`
 	Takes  []take      `json:"takes"`
+	// Pitch is nil in a report older than the check.
+	Pitch *pitchSummary `json:"pitch"`
 }
 
 type param struct {
@@ -129,6 +133,7 @@ type take struct {
 	Path       string      `json:"path"`
 	Velocity01 float64     `json:"velocity01"`
 	Terms      match.Terms `json:"terms"`
+	Pitch      *takePitch  `json:"pitch"`
 }
 
 // stopTolerance is how close to 0 or 1 a free parameter has to sit before it is
@@ -178,6 +183,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 	}
 
 	printHeader(stdout, reports)
+	printPitch(stdout, reports)
 	printTerms(stdout, reports)
 	printParams(stdout, reports)
 

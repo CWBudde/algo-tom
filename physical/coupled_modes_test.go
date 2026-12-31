@@ -1,0 +1,177 @@
+package physical
+
+import (
+	"errors"
+	"math"
+	"math/cmplx"
+	"testing"
+)
+
+func centsBetween(first, second float64) float64 {
+	return 1200 * math.Log2(first/second)
+}
+
+// smallTom is an 8" x 8" drum, where the air spring is stiff against the heads and
+// the single-membrane formula is furthest from the pitch the model sounds.
+func smallTom() PhysicalDrum {
+	config := DefaultPhysicalDrum()
+	config.Quality = QualityDraft
+	config.Batter.RadiusM = 0.1016
+	config.Resonant.RadiusM = 0.1016
+	config.Cavity.DepthM = 0.2032
+
+	return config
+}
+
+// TestCoupledModesAreTheHeadsAloneWithoutTheAir is the limit in which the answer
+// is the formula everybody would write down.
+func TestCoupledModesAreTheHeadsAloneWithoutTheAir(t *testing.T) {
+	t.Parallel()
+
+	config := smallTom()
+	config.Cavity.Coupling01 = 0
+
+	zero, err := BesselZero(0, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	modes, err := CoupledModes(config, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []float64{
+		NaturalFrequencyHz(config.Batter, zero),
+		NaturalFrequencyHz(config.Resonant, zero),
+	}
+	if want[0] > want[1] {
+		want[0], want[1] = want[1], want[0]
+	}
+
+	for index, expected := range want {
+		if math.Abs(centsBetween(modes[index].FrequencyHz, expected)) > 1e-6 {
+			t.Errorf("mode %d at %.6f Hz, the head alone is at %.6f Hz",
+				index, modes[index].FrequencyHz, expected)
+		}
+	}
+}
+
+// TestIdenticalHeadsMoveTogetherWithoutCompressingTheAir checks the two-head part
+// against an exact case: two equal heads moving the same way leave the volume
+// alone, so the uniform air mode cannot touch that pitch, and it must raise the
+// other member of the pair.
+func TestIdenticalHeadsMoveTogetherWithoutCompressingTheAir(t *testing.T) {
+	t.Parallel()
+
+	config := smallTom()
+	config.Cavity.ModeCount = 1
+	config.Resonant = config.Batter
+	config.Resonant.AxisymmetricOnly = true
+
+	zero, err := BesselZero(0, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	alone := NaturalFrequencyHz(config.Batter, zero)
+
+	modes, err := CoupledModes(config, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Not exact: the two banks keep different mode counts, so the high end of one
+	// head has no partner in the other.
+	if off := centsBetween(modes[0].FrequencyHz, alone); math.Abs(off) > 0.5 {
+		t.Errorf("the heads moving together sound %.3f cents from one head alone", off)
+	}
+
+	if math.Abs(modes[0].BatterShare-0.5) > 0.01 {
+		t.Errorf("batter share of the common mode is %.3f, want one half", modes[0].BatterShare)
+	}
+
+	// Moving apart they both push on the same air: w^2 + 2 K S^2 / m, but for the
+	// few cents by which the higher modes of each head give way.
+	air, err := GenerateCavityModes(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	head, err := GenerateModes(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	area := config.Cavity.Coupling01 * head[0].SweptAreaM2
+	apart := math.Sqrt(head[0].AngularFrequency*head[0].AngularFrequency+
+		2*air[0].StiffnessPaPerM3*area*area/head[0].ModalMassKg) / (2 * math.Pi)
+
+	if off := centsBetween(modes[1].FrequencyHz, apart); math.Abs(off) > 10 {
+		t.Errorf("the heads moving apart are at %.2f Hz, want %.2f Hz", modes[1].FrequencyHz, apart)
+	}
+
+	if centsBetween(modes[1].FrequencyHz, alone) < 50 {
+		t.Errorf("the air does not raise the heads moving apart: %.2f Hz against %.2f Hz",
+			modes[1].FrequencyHz, alone)
+	}
+}
+
+// TestCoupledModesSitOnTheModelsOwnResonances holds the eigenvalue solve against
+// the frequency response the model is validated with. With the losses taken out,
+// the response must blow up at every coupled mode and nowhere near it otherwise.
+func TestCoupledModesSitOnTheModelsOwnResonances(t *testing.T) {
+	t.Parallel()
+
+	config := smallTom()
+	config.Cavity.LossPerSecond = 0
+
+	for _, head := range []*Head{&config.Batter, &config.Resonant} {
+		head.Loss0PerSecond = 0.01
+		head.Loss1MPerSecond = 0
+		head.Loss2M2PerSecond = 0
+		head.RadiationLossPerSecond = 0
+		head.ModeDecayCorrections = nil
+	}
+
+	model, err := NewDoubleHead(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	modes, err := CoupledModes(config, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	pressure := func(frequencyHz float64) float64 {
+		response, err := model.ReferenceFrequencyResponse(frequencyHz)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		return cmplx.Abs(response.CavityPressurePa)
+	}
+
+	for index, mode := range modes[:4] {
+		peak := pressure(mode.FrequencyHz)
+		for _, cents := range []float64{-5, 5} {
+			beside := pressure(mode.FrequencyHz * math.Exp2(cents/1200))
+			if peak < 10*beside {
+				t.Errorf("mode %d at %.2f Hz: response %.3g there and %.3g at %+.0f cents",
+					index, mode.FrequencyHz, peak, beside, cents)
+			}
+		}
+	}
+}
+
+func TestCoupledModesRejectAnInvalidDrum(t *testing.T) {
+	t.Parallel()
+
+	config := smallTom()
+	config.Batter.RadiusM = -1
+
+	if _, err := CoupledModes(config, 0); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("got %v, want ErrInvalidConfig", err)
+	}
+}
