@@ -337,6 +337,9 @@ construction** and teach nothing. Any future observation-model work must start a
 
 ### Exterior air loading is not the missing mechanism
 
+**Withdrawn 2026-12-31 (Result 27a).** The ratio below was taken on a two-headed drum,
+where the air spring and the air's mass can cancel. It does not test the mass alone.
+
 The argument for it was strong: the model's (1,1)/(0,1) ratio is structurally
 pinned at 1.588 with no parameter able to move it, the retired recording showed
 1.802, tom measurements in the literature run 1.77–1.85 (Bork & Meyer 1.772,
@@ -359,6 +362,10 @@ two-head tuning — a mechanism the model already has — not to missing physics
 on far better evidence than the scatter argument it originally rested on.
 
 ### No more sophisticated formulation is warranted
+
+**The reasons below are void, the conclusion is not (Result 27).** They rest on the
+under-damped (0,1) that Result 8 withdrew, and search has since turned out to be a limit
+(Results 18–21 and 26). What the model lacked was in its existing terms.
 
 A survey of the alternatives — FDTD and 3D air fields, waveguide meshes, the
 Functional Transformation Method, FEM/BEM, port-Hamiltonian formulations,
@@ -1555,6 +1562,8 @@ window moved no weight. Re-score an archived report with `-rescore-report` befor
 
 ## Result 17 — the glide curve exists on the low-pitch set
 
+**Its windows start at 50 ms and miss most of the bend: see Result 27b.**
+
 _Measured 2026-12-29_, independently of `measureGlide`: heterodyne the mono
 reduction at 240 Hz, smooth with a 12 ms Gaussian, and fit the phase slope over
 0.05–0.12 s and 0.40–0.60 s after the onset. Positive means the pitch fell.
@@ -2227,6 +2236,8 @@ one was the second and last form tried.
 
 ### 24e — the tension limit goes to 0.15, and the failing tests are settled
 
+**The published range this was set by is not about toms (Result 27a).**
+
 _2026-12-31, same branch._ `MaximumTensionRatio` is now 0.15, chosen by ear and
 because it puts the 12" bend inside the published range. The output gain is 0.00128,
 which brings a full strike back to a peak of 0.87. The six failures of the last
@@ -2279,9 +2290,87 @@ synthetic takes at the same noise that only drift together, the tool reads less 
   the threshold, and that still includes the estimator's error.
 - The modes drift together by about 2 ¢, ten times as much. Tuning, temperature or
   strength would all do that, and the recording cannot tell them apart.
-- **It does not close N10.** One strength, one microphone, a felt mallet, and a
+- **On its own it does not close N10**; what listeners can hear does (Result 27c). One strength, one microphone, a felt mallet, and a
   machine that always hits the same spot. What a player adds by varying strength and
   place is a change of strike, which the model already has parameters for.
+
+## Result 27 — the decisions, read against the literature
+
+_Done 2026-12-31._ Nine independent reviews checked every shipped constant, "closed"
+verdict and open item against primary sources, and the findings that would change
+something were then recomputed. Where a source was only read about, the table says so.
+Several of this repository's firmest statements do not survive.
+
+### 27a — what does not hold
+
+| Shipped or stated                                              | What the sources and recordings say                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Published toms bend by 130 to 165 ¢" (24c–24e)                | 130 is one 14" drum **without a resonant head** ([Gärder 2005](https://publications.lib.chalmers.se/records/fulltext/5768.pdf), §C.4.3). 165 is 10 %, the figure for a **bass drum**; that this is its origin is inferred. A 12" two-headed tom bends by "as much as 20 Hz … almost 4 semitones" at 110 Hz, about 290–355 ¢ ([Dahl 1997](https://www.speech.kth.se/qpsr/1997/1997_38_1_059-065.pdf), p. 61). See 27b                                                                                                            |
+| `MaximumTensionRatio` 0.15                                     | Set to meet that range. It also makes the bend hold and then drop, where every recording falls fastest at the start                                                                                                                                                                                                                                                                                                                                                                                                             |
+| "The glide is small on this drum", 45 ¢ (Results 11e, 17, 23)  | Those windows start at 50 ms, when most of the bend is over. At 20–30 ms the hardest take reads 140–210 ¢                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| The (0,1) correction, T60 0.21 s                               | The 5.07 % behind it is a 36 cm **snare**, measured by [Skrodzka et al. 2006](https://acoustics.ippt.pan.pl/index.php/aa/article/download/674/592/1079) and not by Rossing. Mounted toms ring for 0.8–1.05 s (Fletcher & Rossing, Table 18.8) and longer, and the recordings for 0.6–3.2 s                                                                                                                                                                                                                                      |
+| ζ = 0.72 %                                                     | 611 partials above 1 kHz in the 8", 10" and 12" packs have a median of 0.21 % and a maximum of 0.62 %. Both archived series fits pinned `DAMP` at its floor, 0.18 %                                                                                                                                                                                                                                                                                                                                                             |
+| `RadiationLossPerSecond` 1.5                                   | 80 times too small for the axisymmetric modes. One compact head loses \(\rho_a T/(2c\sigma^2)\), 17.8 /s here, whatever the mode's radial order. Two heads moving against each other lose about 31 /s and two moving together about 4                                                                                                                                                                                                                                                                                           |
+| `StiffnessScale` 0.083                                         | The anchor was misread: Fischer's 186 → 215 Hz is one head against two, not two branches of one drum. [Richardson 2010](https://hdl.handle.net/10779/aru.23752332.v1), Table 6.2, tunes a 12"×9" tom ten ways: with the tensions taken from the two (1,1), the fundamental comes out with a scatter of 5.5 % at 0.083 and 0.8 % at 1. [Castro 2026](https://doi.org/10.5281/zenodo.22783358) gives 0.5–0.65 on a 12"×10" tom while the air has no mass, and more than 1 with it, so 1 is the best value and not a confirmed one |
+| "Exterior air loading is not the missing mechanism" (Result 3) | It rested on a ratio (1,1)/(0,1) of 1.584 on a **two-headed** drum. There the air spring raises the (0,1) and the air's mass lowers it, so a near-ideal ratio can be two errors cancelling: Gärder's 14" tom reads 1.96 with one head and 1.52 with two. The added mass is a quarter to a third of the head's own                                                                                                                                                                                                               |
+| Bending stiffness 0.001 and 0.0007 N m                         | 0.006–0.008 and 0.002–0.0034 for 10 and 7 mil PET ([data sheet](https://people.physics.carleton.ca/~msd/tpc_archival_reports/results_2004/docs/mylar.pdf)). 40–50 ¢ at 1 kHz                                                                                                                                                                                                                                                                                                                                                    |
+| 0.150 Ns is a full strike (Result 24)                          | Dahl's own slides call those strokes "[single mf strokes](https://www.speech.kth.se/music/sim10/slides/Sofia_Dahl-KTH_Sound_is_Motion_20100211.pdf)". [Wagner 2006](https://www.speech.kth.se/publications/masterprojects/2006/AndreasWagner.pdf) has forte at about 100 N, which is about 0.23 Ns                                                                                                                                                                                                                              |
+| "15 g is too heavy" (24b)                                      | An artefact of the pulse shape. A stick pivoted at a third of its length has a quarter of its mass at the tip: 13–15 g                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Contact time 8 → 5.5 ms                                        | For blows at the centre. The model strikes at 0.30 R, where Wagner's Fig. 4.7 has 6.6 → 4.25 ms                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Coupling coefficient 7·10⁵ N/m                                 | Freezes the head's in-plane motion, which is the stiffest case. Against von Kármán with a fixed edge the term from (0,1) to (0,2) is twice too large with the wrong sign, and the one to (0,3) eight times too large                                                                                                                                                                                                                                                                                                            |
+| `NearFieldScale` 1, "cannot be computed"                       | The term lacks a factor 1/z of the mode's Bessel zero: too loud by 4 dB at the (1,1) and 12 dB at the (5,1)                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Attack layer                                                   | Linear in force with a fixed spectrum, so the model gets _darker_ with strength, by 5 dB. The recordings get brighter by about 12                                                                                                                                                                                                                                                                                                                                                                                               |
+| "Search is not the ceiling"                                    | Results 18–21 already said otherwise, and most of the withheld-take fits settled on the wrong mode: Result 26                                                                                                                                                                                                                                                                                                                                                                                                                   |
+
+### 27b — the bend and the ring time, read early
+
+`go run ./scripts/early-glide`, cents above the pitch at 0.35–0.5 s. It times zero
+crossings; one of the reviews fitted the phase instead and got the same curves within
+about 20 ¢, except on the slackest 12", which has not settled by then.
+
+| Drum, hardest take | Late pitch | 20 ms | 30 ms | 50 ms | 100 ms | 150 ms |    T60 |
+| ------------------ | ---------: | ----: | ----: | ----: | -----: | -----: | -----: |
+| 12" low            |   118.5 Hz |   452 |   365 |   306 |    217 |    156 | 2.83 s |
+| 12" medium         |   136.9 Hz |   341 |   270 |   187 |    125 |    104 | 2.80 s |
+| 12" high, centre   |   177.0 Hz |   149 |   160 |   111 |     52 |     21 | 1.11 s |
+| 10" low            |   141.2 Hz |   506 |   439 |   319 |    164 |     94 | 2.68 s |
+| 10" medium         |   187.8 Hz |   279 |   196 |   160 |     64 |     35 | 1.06 s |
+| 10" high           |   270.6 Hz |    42 |    70 |    58 |     27 |     −4 | 0.64 s |
+| 8" low (committed) |   240.6 Hz |   141 |   209 |   118 |     37 |     30 | 1.16 s |
+
+- **The bend depends on the tuning far more than on anything else**, so no single range
+  can be a target. It is a curve per size and tuning.
+- The ring time falls as the pitch rises. On the 12" it is 2.5 times shorter at 177 Hz
+  than at 118 Hz, where the tension is 2.2 times higher. Radiation predicts a loss in
+  proportion to the tension; a constant ζ predicts one in proportion to its root.
+- Only the 8" set is committed. The 10" and 12" packs are from the same series and stay
+  local; their room, microphone and mount are not stated.
+
+### 27c — what was confirmed
+
+- The tension coefficients (Mylar gives 7.1–11.1·10⁶ N/m³ at 12", shipped 9.6·10⁶) and
+  their 1/area; Berger's uniform tension for the bend; no in-plane inertia.
+- Surface densities, tensions and the 0.4 % split, in size.
+- The far-field weight; no shell, no vent resonance, no static post-filter; the
+  transverse air modes; strike radius 0.30 R; hysteresis; the prescribed pulse as the
+  default, with other numbers.
+- `LossPerSecond` 5 as a floor. It is the viscothermal minimum. A tom measured from
+  inside ([Wijnand et al. 2026](https://doi.org/10.46298/jtcam.13030)) allows at most
+  about 25, losses through the heads included.
+- N10. A mode's own 0.27 ¢ (Result 25) is a sixteenth of the smallest change heard in
+  tones this short, 4.5–22 ¢ ([Micheyl et al. 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3455123/)).
+  Even N10's threshold of 1 cent would not be heard.
+
+### 27d — what is still open
+
+- **Unequal damping inside a mode pair** (N3) has a candidate, a mount or lug that
+  absorbs at one angle, as in vibratory gyroscopes. It predicts no sign, and none was
+  found. No drum paper measures it.
+- **The radiation loss of the (0,2)**: the formula says 6–23 /s, and the 13" tom of
+  Wijnand et al. loses 1.4 in all. Its lower head is a loudspeaker.
+- **What carries the sound above 1 kHz**: stick, shell or head. No source separates them.
+- **No listening test exists.** Every "sounds right" in this repository is one pair of
+  ears. Sixteen ABX trials would find a difference one listener hears 80 % of the time.
 
 ## What this changes
 
@@ -2364,3 +2453,8 @@ synthetic takes at the same noise that only drift together, the tool reads less 
     the hardest take. The tension coefficient is the physical one for a 12" head
     and is not scaled with the head's area, so an 8" drum gets 2.25 times too
     little. Changing either is a labelled product decision (`PLAN.md` N22).
+15. **Most of the defects were in the numbers, not in the kind of model** (Result 27).
+    The damping, the air spring, the missing mass of the air, the strike and the limit on
+    the bend were each fitted or chosen against a snare, a bass drum, a single head or a
+    late window. The common cause is a figure taken over without its conditions: write
+    down the drum, its heads, its mount and the window beside every number that is quoted.

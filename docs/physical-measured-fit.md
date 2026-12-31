@@ -494,7 +494,8 @@ reference or by the reproducibility measurement.
 Two method results from that era do survive, because they are about the search
 rather than about the recording:
 
-- **Search effort is not the ceiling.** Two independent runs — different restart
+- ~~**Search effort is not the ceiling.**~~ It is one: objective-validation
+  Results 18–21 and 26. Two independent runs — different restart
   counts, different seeds, one complete and one interrupted — converged to the
   same point and agreed term by term on everything the objective can see, with
   the best restart's last three iterations flat to four digits.

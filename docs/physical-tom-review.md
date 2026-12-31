@@ -60,7 +60,8 @@ The loss law is `γ(k) = d0 + d2·k²` with `d0 = 3 /s`, `d2 = 2e-5 m²/s`. Over
 the retained wavenumber range the `d2·k²` term contributes 0.005 /s at the
 fundamental and 0.22 /s at the top — i.e. nothing. Measured against the only
 published modal damping data I could find for a two-headed drum
-(Rossing et al.'s snare batter head, reproduced in
+(a 36 cm snare batter head; the damping values are the authors' own and not
+Rossing's, as this line used to say:
 [Skrodzka, Hojan & Proksza, _Archives of Acoustics_ 31(3) 2006, Table 1](https://acoustics.ippt.pan.pl/index.php/aa/article/download/674/592),
 converted via T60 = ln(1000)/(ζ·ω) and mapped onto this model's frequencies):
 
@@ -316,7 +317,11 @@ the (0,1) by 13 dB: a boom, not a pitched drum.
 - **Mode labelling.** I suspected the ratio↔label pairing (2.297 ↔ (0,2) vs
   (3,1)). Measured from the code: `(0,2) 2.2974`, `(3,1) 2.6511`. **The code is
   correct.** The mislabelling was in my research prompt.
-- **Mode ratios / air loading.** I expected the missing exterior air loading to
+- **Mode ratios / air loading. Withdrawn 2026-12-31**, objective-validation
+  Result 27: the ratio below is a two-headed drum's, where the air spring and the
+  air's mass can cancel. The two clusters this item describes, 1.85–2.16 with one head
+  and 1.52–1.56 with two, are what an air mass and a stiff cavity produce together.
+  The original text follows. I expected the missing exterior air loading to
   be a major defect. It is not, at this diameter. **Drop air loading from the
   priority list** — and that verdict, challenged in 2026-08 and re-tested, now
   rests on much better evidence than the argument I gave for it.
@@ -439,10 +444,14 @@ not be quoted finely. And **overall T60 for a tom** is published after all:
 Fletcher & Rossing §18.4, Table 18.8 gives 0.8–1.05 s for a mounted 32 cm tom,
 with the same passage showing the mount itself moving the fundamental's decay
 5.5 s → 0.6 s with support-arm length. The 3–4 s figures that made this model's
-0.27–0.55 s look wrong are wire-suspended artefacts.
+0.27–0.55 s look wrong were called wire-suspended artefacts here. **That was wrong as
+a general statement**: stand-mounted toms and this repository's own recordings reach
+2–3 s at low tunings (objective-validation Result 27).
 
 Still thin: no measured felt-mallet contact time. No numeric
-radiation-vs-internal damping split for any drum. No measurement of a tom vent
+radiation-vs-internal damping split for a tom; for a kettledrum there is one
+(Christian et al. 1984, reproduced in
+[Packer 1993](https://etheses.durham.ac.uk/id/eprint/5633/), Tables 6.1 and 7.2). No measurement of a tom vent
 resonance — a first-principles estimate
 puts a 12"×9" tom's Helmholtz frequency near 30 Hz, far below the (0,1), so
 **do not model a vent resonance**. The ζ→T60 conversions, the departure
