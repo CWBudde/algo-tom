@@ -46,7 +46,7 @@ func modeFrequencyError(bank []float64, reference match.Features, floorDB, sampl
 		return math.Inf(1)
 	}
 
-	modes, err := physical.GenerateDrumModes(config)
+	modes, err := physical.GenerateDrumModes(frequenciesOnly(config))
 	if err != nil || len(modes) == 0 {
 		return math.Inf(1)
 	}
@@ -88,6 +88,17 @@ func modeFrequencyError(bank []float64, reference match.Features, floorDB, sampl
 	}
 
 	return math.Sqrt(sum / weight)
+}
+
+// frequenciesOnly is the same drum without what no small-signal frequency depends on:
+// the microphone, the radiated power and the mode coupling. Computing those costs twenty
+// times what the frequencies do, and the pre-solve asks for frequencies by the thousand.
+func frequenciesOnly(config physical.PhysicalDrum) physical.PhysicalDrum {
+	config.Pickup.Model = physical.PickupTwoTerm
+	config.AirLoad.RadiationScale = 0
+	config.Nonlinearity.Coupling = physical.NonlinearCoupling{}
+
+	return config
 }
 
 // seedCandidate is one starting point and the frequency error that earned it.
@@ -173,6 +184,11 @@ func frequencySeeds(
 	return diverse(found, count)
 }
 
+// climbGainCents is the least a step of the climb has to win. The air a head carries
+// depends on the shell's depth, so size, depth and tension trade against each other
+// along a valley, and without a floor the descent creeps down it by millionths of a cent.
+const climbGainCents = 0.01
+
 // climb is a coordinate descent with a shrinking step. It is deliberately plain:
 // the objective costs microseconds, and a local optimum reached quickly is worth
 // more here than a global one reached slowly, since eight seeds start in eight
@@ -195,7 +211,7 @@ func climb(seed seedCandidate, score func([]float64) float64) seedCandidate {
 					previous := current[index]
 					current[index] = moved
 
-					if cost := score(current); cost < best {
+					if cost := score(current); cost < best-climbGainCents {
 						best, improved = cost, true
 					} else {
 						current[index] = previous

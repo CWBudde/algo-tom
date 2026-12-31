@@ -27,6 +27,8 @@ func CoupledModes(config PhysicalDrum, azimuthalOrder int) ([]CoupledMode, error
 	// The quartic table is most of what building a drum costs and is zero at the
 	// amplitudes this describes.
 	config.Nonlinearity.Coupling = NonlinearCoupling{}
+	// So is where the microphone stands, and its field integral is most of the rest.
+	config.Pickup.Model = PickupTwoTerm
 
 	model, err := NewDoubleHead(config)
 	if err != nil {
