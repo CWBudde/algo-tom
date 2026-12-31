@@ -66,13 +66,13 @@ Result 27).** Much of what this file calls settled was not: the bend range N22 w
 decided by is not about toms, the air spring was fitted to a misread snare, the ring
 time of the fundamental is a snare's, and the air has no mass in this model. The work
 that follows is N22 to N30 and needs no recording. N10 is closed, N14 and N19 are
-narrower than they were.
+narrower than they were. **N22 to N27 are done** (Result 28); N28, N29 and N30 are open,
+and N29 needs a decision.
 
-**As of 2026-12-30.** N10, N14 and N19 wait for a recording. N22 waits for a
-decision, now that stick speeds are in (Result 24). N19's 630 Hz peak is mostly a stiffness
-choice in this repository's own model. The tail window the archived fits were
-scored through was a fifth of its declared length (objective-validation Result 16),
-so re-score them before comparing their totals.
+**As of 2026-12-30**, corrected the next day: N14 and N19 wait for a recording. N19's
+630 Hz peak was mostly a stiffness choice in this repository's own model and is gone. The
+tail window the archived fits were scored through was a fifth of its declared length
+(objective-validation Result 16), so re-score them before comparing their totals.
 
 What was done since 2026-12-29, all of it in the same document: withheld takes
 (Result 18), fits to drums whose parameters are known (Result 19), and two ways of
@@ -1968,6 +1968,8 @@ numbers the others are set by._
       being comparable; needs a decision.
 - [ ] **N30: a listening test.** First one listener, sixteen blind ABX trials per change,
       twelve right to call it audible; then twenty listeners for the changes that are.
+      (2026-12-31) — partial: `scripts/listening-test` runs the first part, by the rules of
+      Result 30a. Remaining: the first listener, then the twenty.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one
