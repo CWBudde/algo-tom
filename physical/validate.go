@@ -72,6 +72,12 @@ func (d PhysicalDrum) Validate() error {
 		return err
 	}
 
+	if err := boundedRange(
+		"strike.restitution01", "strike.restitution01", d.Strike.Restitution01,
+	); err != nil {
+		return err
+	}
+
 	if err := validateContact(d.Strike.Contact); err != nil {
 		return err
 	}
@@ -153,6 +159,16 @@ func validateContact(contact Contact) error {
 			"%w: unknown strike.contact.model %q",
 			ErrInvalidConfig,
 			contact.Model,
+		)
+	}
+
+	switch contact.Pulse {
+	case ContactPulseHalfSine, ContactPulseMeasured:
+	default:
+		return fmt.Errorf(
+			"%w: unknown strike.contact.pulse %q",
+			ErrInvalidConfig,
+			contact.Pulse,
 		)
 	}
 

@@ -541,18 +541,13 @@ func gaussLegendreNodes(count int) ([]float64, []float64) {
 // A mode driven by a force pulse of unit impulse and duration tau reaches a
 // displacement amplitude of a_i * |H(omega_i tau)| / omega_i, where a_i is the
 // mode's strike acceleration per newton and H is the normalised transform of the
-// half-sine the prescribed contact lays down. That is the right weight for a
+// pulse the prescribed contact lays down. That is the right weight for a
 // *cubic* force, which goes as the third power of displacement rather than of
 // energy, and it is not the frequency ordering: on the shipped bank the (1,2) at
 // 437 Hz outranks both the (2,1) at 320 Hz and the (0,2) at 345 Hz, so a
 // frequency-ordered pump set would retain the wrong modes.
 func referenceModalAmplitudes(config PhysicalDrum, modes []Mode) []float64 {
-	samples := contactSampleCount(
-		config.SampleRateHz,
-		config.Strike.Hardness01,
-		1,
-	)
-	pulseSeconds := float64(samples) / config.SampleRateHz
+	pulse := newContactPulse(config)
 
 	amplitudes := make([]float64, len(modes))
 	for index := range modes {
@@ -563,7 +558,7 @@ func referenceModalAmplitudes(config PhysicalDrum, modes []Mode) []float64 {
 
 		amplitudes[index] = math.Abs(
 			mode.StrikeAccelerationPerN*
-				halfSineTransform(mode.AngularFrequency*pulseSeconds),
+				pulse.fullStrikeTransform(mode.AngularFrequency),
 		) / mode.AngularFrequency
 	}
 

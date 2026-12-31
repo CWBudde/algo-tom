@@ -64,6 +64,7 @@ var configBounds = map[string]struct{ low, high float64 }{
 	"strike.malletMassKg":  {1e-4, 1},
 	"strike.velocityMPerS": {0, 20},
 	"strike.hardness01":    {0, 1},
+	"strike.restitution01": {0, 1},
 
 	"strike.contact.stiffnessNPerMAlpha": {1, 1e12},
 	"strike.contact.exponent":            {1, 4},
