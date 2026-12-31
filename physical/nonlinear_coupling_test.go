@@ -15,8 +15,8 @@ import (
 // shippedRenderDigest and migratedRenderDigest are SHA-256 over the raw IEEE
 // bits of one second of the pre-coupling engine, captured from a git worktree at
 // the tree this work started from rather than from this code comparing against
-// itself. The first is DefaultPhysicalDrum with the coupling absent; the second
-// is a version-10 document round-tripped through DecodeConfig, which is a
+// itself. The first is softStrikeDrum with the coupling absent; the second is a
+// version-10 document round-tripped through DecodeConfig, which is a
 // different drum — a lumped one-state cavity — and therefore a second digest.
 //
 // Nothing but a change to the audio path can move these. If one does move,
@@ -34,7 +34,10 @@ const (
 // CI-diffed testdata/physical-reference-v2.json, which analysis/report.go
 // generates through NewSingleHead — a model with no coupling code in it at all.
 //
-// Both were captured from a worktree at the tree this work started from, and
+// Both were retaken on an amd64 runner on 2026-12-31, when a full strike went to
+// 10 m/s and the coupling got a cap: every coupled render changed on purpose.
+//
+// The first pair was captured from a worktree at the tree this work started from, and
 // reproduced bit-identically against the working tree it was written in — so
 // unlike the pre-coupling pair they are, at capture, this code agreeing with
 // itself. That is exactly what they are for: they pin the floating-point order
@@ -47,8 +50,8 @@ const (
 // that reassociates a sum or contracts a multiply-add — which is precisely the
 // class of change a digest exists to catch.
 const (
-	coupledRenderDigest   = "3c83580f04a59f7039f6b35925a924f5b1a1b2fcd14727467d235b326e9bef08"
-	fullTableRenderDigest = "33aee9ffa4e838ac621359fdf7699328b4e59a0e257275478be5105446316420"
+	coupledRenderDigest   = "86bc4756d4fec1d10dc946e343c26e7cd65a669eba49d58806c10ea3873d01cc"
+	fullTableRenderDigest = "1413fe8ec6812b631ad23e948e0cdc22dac80fb564bc4b8fc2ca7c9d06614353"
 )
 
 // TestCouplingUniformChannelReproducesBergerStrain checks the quadrature against
@@ -881,6 +884,18 @@ func TestCouplingSolveIterationsStayBounded(t *testing.T) {
 	}
 }
 
+// softStrikeDrum is the default drum as it was when the digests of the pre-coupling
+// tree were captured: struck at 3 m/s, with that strike's gain and tension cap.
+// Taking new digests at the new defaults would leave this code agreeing with itself.
+func softStrikeDrum() PhysicalDrum {
+	config := DefaultPhysicalDrum()
+	config.Strike.VelocityMPerS = 3
+	config.Nonlinearity.MaximumTensionRatio = 0.2
+	config.Pickup.OutputGain = softStrikeOutputGain
+
+	return config
+}
+
 // TestCouplingDisabledMatchesTheShippedEngine is the checkable limit.
 //
 // With the coupling absent, NewDoubleHead must build a zero-length table and
@@ -890,7 +905,7 @@ func TestCouplingSolveIterationsStayBounded(t *testing.T) {
 func TestCouplingDisabledMatchesTheShippedEngine(t *testing.T) {
 	t.Parallel()
 
-	absent := DefaultPhysicalDrum()
+	absent := softStrikeDrum()
 	absent.Nonlinearity.Coupling = NonlinearCoupling{}
 
 	model, digest := couplingRenderDigest(t, absent)
@@ -909,7 +924,7 @@ func TestCouplingDisabledMatchesTheShippedEngine(t *testing.T) {
 		)
 	}
 
-	legacy := DefaultPhysicalDrum()
+	legacy := softStrikeDrum()
 	legacy.Version = selectableContactVersion
 
 	encoded, err := json.Marshal(legacy)

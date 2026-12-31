@@ -93,8 +93,8 @@ portable kernel and the AVX2 kernel agree bit-for-bit on the amd64 host.
 **`purego` on amd64 is a stand-in, not the shipped target**, and the distance is
 measured rather than assumed: under `GOOS=js GOARCH=wasm` the render digests
 `TestCouplingDisabledMatchesTheShippedEngine` and `TestCoupledRenderIsBitExact`
-**do not reproduce** — the coupled render hashes `9a5800d0…` against the
-committed `3c83580f…`, the uncoupled one `e982d32c…` against `9090a197…`. The
+**do not reproduce** — the coupled render hashes `51a1d5d6…` against the
+committed `86bc4756…`, the uncoupled one `e982d32c…` against `9090a197…`. The
 same two tests pass on amd64 under `-tags purego`, so this is the *target*, not
 the fallback.
 
