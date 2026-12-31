@@ -18,6 +18,14 @@ import "math"
 const (
 	nonlinearSolveIterations = 8
 	nonlinearSolveTolerance  = 2e-12
+
+	// heldSolveIterations is the cap where the tension runs free. See
+	// DoubleHead.solveHeldStep.
+	heldSolveIterations = 128
+	// heldSlowResidualRatio is the ratio of successive residuals above which that
+	// solve shortens its step. Any value well below one serves; the shipped drum
+	// stays under this one and is solved by full steps.
+	heldSlowResidualRatio = 0.3
 )
 
 // nonlinearHead is one bounded Berger tension law. For the modal strain
@@ -38,7 +46,9 @@ const (
 // Berger's error lives in the *second* moment: the quartic membrane potential
 // goes as integral(g²)dA, while Berger uses (integral(g)dA)²/A, which is the
 // projection of g onto the constant function. That is a projection and not a
-// series truncation, which is why U_Berger <= U_exact always, by Cauchy-Schwarz.
+// series truncation, which is why U_Berger never exceeds the local quartic, by
+// Cauchy-Schwarz. It does exceed the energy of a film free to move in its plane:
+// on the (0,1) alone that is 0.82 of Berger's. See airy.go.
 //
 // Everything from here to the end of this comment describes what *this type*
 // does, and it is still exactly true of it — but it is no longer the whole
@@ -74,6 +84,13 @@ type nonlinearHead struct {
 	coefficientNPerM3 float64
 	maxTensionNPerM   float64
 	strainMeasureM2   float64
+	// heldAtLimit replaces the tanh by the plain law held at maxTensionNPerM: the
+	// tension is beta S until it gets there and constant from then on. Its
+	// potential is a parabola that goes on as its tangent, so both the tension and
+	// the energy stay continuous and the discrete gradient stays exact.
+	heldAtLimit bool
+	// convergenceNPerM is the tension the solve's tolerance is relative to.
+	convergenceNPerM float64
 }
 
 func newNonlinearHead(
@@ -89,12 +106,62 @@ func newNonlinearHead(
 	return nonlinearHead{
 		coefficientNPerM3: coefficientNPerM3,
 		maxTensionNPerM:   maximumTensionRatio * staticTensionNPerM,
+		convergenceNPerM:  maximumTensionRatio * staticTensionNPerM,
 	}
+}
+
+// heldAt is the same head with the law left alone up to ratio times the static
+// tension and held there. See TensionLimitRetainedModes.
+func (head nonlinearHead) heldAt(ratio, staticTensionNPerM float64) nonlinearHead {
+	if head.coefficientNPerM3 == 0 {
+		return head
+	}
+
+	head.maxTensionNPerM = ratio * staticTensionNPerM
+	head.convergenceNPerM = staticTensionNPerM
+	head.heldAtLimit = true
+
+	return head
+}
+
+// realisedFrequencyLimit is the fraction of the sample rate no mode may be heard
+// above, however far the tension rises.
+const realisedFrequencyLimit = 0.45
+
+// retainedTensionRatio is the largest tension increase, relative to the static
+// tension, at which every given mode is still heard below realisedFrequencyLimit
+// times the sample rate.
+//
+// The implicit midpoint rule turns an oscillator at omega at the frequency
+// (2/h) atan(omega h/2), so it cannot alias a mode at all: the pitch creeps up to
+// half the sample rate and never crosses it. 1/(4 alpha^2)-1, the bound on a
+// configured ratio, ignores that, and it asks its question of a mode that sits at
+// the anti-alias limit alpha f_s where the shipped banks end between 1.0 and
+// 1.7 kHz.
+//
+// A bank holds no mode above 0.49 f_s, so the ratio is never below 15.
+func retainedTensionRatio(modes []Mode, head Head, sampleRateHz float64) float64 {
+	limit := 2 * sampleRateHz * math.Tan(math.Pi*realisedFrequencyLimit)
+	ratio := math.Inf(1)
+
+	for index := range modes {
+		mode := &modes[index]
+		membrane := head.TensionNPerM / head.SurfaceDensityKgPerM2 *
+			mode.WavenumberPerM * mode.WavenumberPerM
+		headroom := limit*limit - mode.AngularFrequency*mode.AngularFrequency
+		ratio = min(ratio, headroom/membrane)
+	}
+
+	return ratio
 }
 
 func (head nonlinearHead) tensionAt(strainMeasureM2 float64) float64 {
 	if head.coefficientNPerM3 == 0 {
 		return 0
+	}
+
+	if head.heldAtLimit {
+		return min(head.coefficientNPerM3*strainMeasureM2, head.maxTensionNPerM)
 	}
 
 	scaledStrain := head.coefficientNPerM3 * strainMeasureM2 /
@@ -106,6 +173,14 @@ func (head nonlinearHead) tensionAt(strainMeasureM2 float64) float64 {
 func (head nonlinearHead) potentialEnergy(strainMeasureM2 float64) float64 {
 	if head.coefficientNPerM3 == 0 {
 		return 0
+	}
+
+	if head.heldAtLimit {
+		// beta S^2/4 up to the limit and its tangent beyond.
+		free := head.coefficientNPerM3 * strainMeasureM2
+		held := min(free, head.maxTensionNPerM)
+
+		return 0.5 * held * (free - 0.5*held) / head.coefficientNPerM3
 	}
 
 	scaledStrain := head.coefficientNPerM3 * strainMeasureM2 /
@@ -157,6 +232,9 @@ type tensionReference struct {
 	scaled      float64
 	logCosh     float64
 	haveLogCosh bool
+	// freeNPerM is beta S0, which is all a head held at its limit needs. It is not
+	// scaled by the limit, so the limit cannot reach the sound even by rounding.
+	freeNPerM float64
 }
 
 // tensionReferenceAt builds the fixed endpoint the solve's discrete gradients
@@ -164,6 +242,10 @@ type tensionReference struct {
 func (head nonlinearHead) tensionReferenceAt(strainMeasureM2 float64) tensionReference {
 	if head.coefficientNPerM3 == 0 {
 		return tensionReference{}
+	}
+
+	if head.heldAtLimit {
+		return tensionReference{freeNPerM: head.coefficientNPerM3 * strainMeasureM2}
 	}
 
 	return tensionReference{
@@ -184,6 +266,12 @@ func (head nonlinearHead) discreteTension(
 ) float64 {
 	if head.coefficientNPerM3 == 0 {
 		return 0
+	}
+
+	if head.heldAtLimit {
+		return heldSecant(
+			oldEnd.freeNPerM, head.coefficientNPerM3*newStrain, head.maxTensionNPerM,
+		)
 	}
 
 	oldScaled := oldEnd.scaled
@@ -207,6 +295,21 @@ func (head nonlinearHead) discreteTension(
 
 	return head.maxTensionNPerM *
 		(logCosh(newScaled) - oldEnd.logCosh) / difference
+}
+
+// heldSecant is the mean of min(T, limit) between two free tensions, which is the
+// secant of the held law's potential. Below the limit it is their average.
+func heldSecant(first, second, limit float64) float64 {
+	low, high := min(first, second), max(first, second)
+
+	switch {
+	case high <= limit:
+		return 0.5 * (low + high)
+	case low >= limit:
+		return limit
+	default:
+		return (0.5*(limit+low)*(limit-low) + limit*(high-limit)) / (high - low)
+	}
 }
 
 func logCosh(value float64) float64 {

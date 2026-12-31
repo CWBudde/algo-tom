@@ -641,8 +641,10 @@ type couplingCandidate struct {
 // NewDoubleHead is the only thing that builds one.
 func buildCouplingTable(config PhysicalDrum, modes []Mode) couplingTable {
 	coupling := config.Nonlinearity.Coupling
+	coefficientNPerM := couplingCoefficientNPerM(config)
+
 	if !config.Nonlinearity.Enabled || !coupling.Enabled ||
-		coupling.CoefficientNPerM == 0 || coupling.MaxCoefficients == 0 ||
+		coefficientNPerM == 0 || coupling.MaxCoefficients == 0 ||
 		len(modes) == 0 {
 		return couplingTable{}
 	}
@@ -654,107 +656,20 @@ func buildCouplingTable(config PhysicalDrum, modes []Mode) couplingTable {
 		return couplingTable{}
 	}
 
-	builder := newCouplingBuilder(modes, config.Batter.RadiusM)
-
-	// The raw basis: the constant channel first, so Gram-Schmidt makes every
-	// other channel orthogonal to the one the Berger law already carries, then
-	// every gradient product among the pumps.
-	type basisPair struct{ first, second int }
-
-	pairs := make([]basisPair, 0, len(pumps)*(len(pumps)+1)/2)
-	for firstIndex, first := range pumps {
-		for _, second := range pumps[firstIndex:] {
-			pairs = append(pairs, basisPair{first: first, second: second})
-		}
+	channels := localQuarticChannels
+	if coupling.Form == CouplingVonKarman {
+		channels = vonKarmanChannels
 	}
 
-	// Reserve the harmonics the basis functions live in. Target pairs outside
-	// this key set contribute nothing, because every psi_c is zero there.
-	builder.keyIndex(couplingKey{})
-
-	for _, pair := range pairs {
-		components, count := pairAngularComponents(
-			&modes[pair.first],
-			&modes[pair.second],
-		)
-		for _, component := range components[:count] {
-			if angularFactor(component.key) == 0 {
-				continue
-			}
-
-			builder.keyIndex(component.key)
-		}
-	}
-
-	nodeCount := len(builder.radius)
-	keyCount := len(builder.keys)
-	scratch := make([]float64, nodeCount)
-
-	// The uniform channel, psi_0 = 1/sqrt(A), written in the same
-	// representation so one inner product serves everything.
-	area := math.Pi * config.Batter.RadiusM * config.Batter.RadiusM
-
-	uniform := newCouplingFunction(keyCount, nodeCount)
-	for nodeIndex := range nodeCount {
-		uniform.rows[nodeIndex] = 1 / math.Sqrt(area)
-	}
-
-	channels := make([]couplingFunction, 0, len(pairs)+1)
-	channels = append(channels, uniform)
-
-	for _, pair := range pairs {
-		function := newCouplingFunction(keyCount, nodeCount)
-		components, count := pairAngularComponents(
-			&modes[pair.first],
-			&modes[pair.second],
-		)
-
-		for _, component := range components[:count] {
-			if angularFactor(component.key) == 0 {
-				continue
-			}
-
-			builder.evaluate(scratch, modes, pair.first, pair.second, component)
-
-			offset := builder.keyOf[component.key] * nodeCount
-			for nodeIndex := range nodeCount {
-				function.rows[offset+nodeIndex] += scratch[nodeIndex]
-			}
-		}
-
-		rawNorm := math.Sqrt(builder.inner(function, function))
-		if rawNorm == 0 {
-			continue
-		}
-
-		for _, existing := range channels {
-			projection := builder.inner(function, existing)
-			for index := range function.rows {
-				function.rows[index] -= projection * existing.rows[index]
-			}
-		}
-
-		norm := math.Sqrt(builder.inner(function, function))
-		if norm <= couplingChannelFloor*rawNorm {
-			continue
-		}
-
-		for index := range function.rows {
-			function.rows[index] /= norm
-		}
-
-		channels = append(channels, function)
-	}
-
-	// channels[0] is the uniform channel, which the Berger law owns. Everything
-	// from here on is c >= 1.
-	table := couplingTable{
-		coefficientNPerM: coupling.CoefficientNPerM,
-		channelCount:     len(channels) - 1,
-		pumpIndices:      pumps,
-	}
-	if table.channelCount == 0 {
+	channelCount, project := channels(config, modes, pumps)
+	if channelCount == 0 {
 		return couplingTable{}
+	}
+
+	table := couplingTable{
+		coefficientNPerM: coefficientNPerM,
+		channelCount:     channelCount,
+		pumpIndices:      pumps,
 	}
 
 	inPump := make([]bool, len(modes))
@@ -767,6 +682,7 @@ func buildCouplingTable(config PhysicalDrum, modes []Mode) couplingTable {
 	// structural: a term with a single pump index could only ever reach f and 3f.
 	candidates := make([]couplingCandidate, 0, len(pumps)*len(modes)*table.channelCount)
 	channelScale := make([]float64, table.channelCount)
+	values := make([]float64, table.channelCount)
 
 	for row := range modes {
 		for column := row; column < len(modes); column++ {
@@ -774,49 +690,19 @@ func buildCouplingTable(config PhysicalDrum, modes []Mode) couplingTable {
 				continue
 			}
 
-			components, count := pairAngularComponents(
-				&modes[row],
-				&modes[column],
-			)
+			project(row, column, values)
 
-			for channelIndex := 1; channelIndex < len(channels); channelIndex++ {
-				channel := channels[channelIndex]
-				value := 0.0
-
-				for _, component := range components[:count] {
-					factor := angularFactor(component.key)
-					if factor == 0 {
-						continue
-					}
-
-					keyIndex, ok := builder.keyOf[component.key]
-					if !ok {
-						continue
-					}
-
-					builder.evaluate(scratch, modes, row, column, component)
-
-					offset := keyIndex * nodeCount
-					partial := 0.0
-
-					for nodeIndex := range nodeCount {
-						partial += channel.rows[offset+nodeIndex] *
-							scratch[nodeIndex] * builder.measure[nodeIndex]
-					}
-
-					value += factor * partial
-				}
-
+			for channelIndex, value := range values {
 				if value == 0 {
 					continue
 				}
 
 				weight := couplingWeight(int32(row), int32(column))
-				channelScale[channelIndex-1] += math.Abs(value) * weight *
+				channelScale[channelIndex] += math.Abs(value) * weight *
 					amplitudes[row] * amplitudes[column]
 
 				candidates = append(candidates, couplingCandidate{
-					channel: int32(channelIndex - 1),
+					channel: int32(channelIndex),
 					row:     int32(row),
 					column:  int32(column),
 					value:   value,
@@ -918,6 +804,157 @@ func buildCouplingTable(config PhysicalDrum, modes []Mode) couplingTable {
 	table.buildRuns()
 
 	return table
+}
+
+// couplingCoefficientNPerM is beta_tilde. In the von Karman form an unset one is
+// the film's, which the uniform tension states per area of the head.
+func couplingCoefficientNPerM(config PhysicalDrum) float64 {
+	coupling := config.Nonlinearity.Coupling
+	if coupling.Form == CouplingVonKarman && coupling.CoefficientNPerM == 0 {
+		return config.Nonlinearity.BatterTensionCoefficientNPerM3 *
+			math.Pi * config.Batter.RadiusM * config.Batter.RadiusM
+	}
+
+	return coupling.CoefficientNPerM
+}
+
+// channelProjection writes D^c_ij for one pair of modes, for every channel c.
+type channelProjection func(row, column int, values []float64)
+
+// localQuarticChannels orthonormalises the gradient products of the pumps over
+// the head. It is the coupling with the film frozen in its plane.
+func localQuarticChannels(
+	config PhysicalDrum,
+	modes []Mode,
+	pumps []int,
+) (int, channelProjection) {
+	builder := newCouplingBuilder(modes, config.Batter.RadiusM)
+
+	// The raw basis: the constant channel first, so Gram-Schmidt makes every
+	// other channel orthogonal to the one the Berger law already carries, then
+	// every gradient product among the pumps.
+	type basisPair struct{ first, second int }
+
+	pairs := make([]basisPair, 0, len(pumps)*(len(pumps)+1)/2)
+	for firstIndex, first := range pumps {
+		for _, second := range pumps[firstIndex:] {
+			pairs = append(pairs, basisPair{first: first, second: second})
+		}
+	}
+
+	// Reserve the harmonics the basis functions live in. Target pairs outside
+	// this key set contribute nothing, because every psi_c is zero there.
+	builder.keyIndex(couplingKey{})
+
+	for _, pair := range pairs {
+		components, count := pairAngularComponents(
+			&modes[pair.first],
+			&modes[pair.second],
+		)
+		for _, component := range components[:count] {
+			if angularFactor(component.key) == 0 {
+				continue
+			}
+
+			builder.keyIndex(component.key)
+		}
+	}
+
+	nodeCount := len(builder.radius)
+	keyCount := len(builder.keys)
+	scratch := make([]float64, nodeCount)
+
+	// The uniform channel, psi_0 = 1/sqrt(A), written in the same
+	// representation so one inner product serves everything.
+	area := math.Pi * config.Batter.RadiusM * config.Batter.RadiusM
+
+	uniform := newCouplingFunction(keyCount, nodeCount)
+	for nodeIndex := range nodeCount {
+		uniform.rows[nodeIndex] = 1 / math.Sqrt(area)
+	}
+
+	channels := make([]couplingFunction, 0, len(pairs)+1)
+	channels = append(channels, uniform)
+
+	for _, pair := range pairs {
+		function := newCouplingFunction(keyCount, nodeCount)
+		components, count := pairAngularComponents(
+			&modes[pair.first],
+			&modes[pair.second],
+		)
+
+		for _, component := range components[:count] {
+			if angularFactor(component.key) == 0 {
+				continue
+			}
+
+			builder.evaluate(scratch, modes, pair.first, pair.second, component)
+
+			offset := builder.keyOf[component.key] * nodeCount
+			for nodeIndex := range nodeCount {
+				function.rows[offset+nodeIndex] += scratch[nodeIndex]
+			}
+		}
+
+		rawNorm := math.Sqrt(builder.inner(function, function))
+		if rawNorm == 0 {
+			continue
+		}
+
+		for _, existing := range channels {
+			projection := builder.inner(function, existing)
+			for index := range function.rows {
+				function.rows[index] -= projection * existing.rows[index]
+			}
+		}
+
+		norm := math.Sqrt(builder.inner(function, function))
+		if norm <= couplingChannelFloor*rawNorm {
+			continue
+		}
+
+		for index := range function.rows {
+			function.rows[index] /= norm
+		}
+
+		channels = append(channels, function)
+	}
+
+	// channels[0] is the uniform channel, which the Berger law owns. Everything
+	// from here on is c >= 1.
+	return len(channels) - 1, func(row, column int, values []float64) {
+		clear(values)
+
+		components, count := pairAngularComponents(&modes[row], &modes[column])
+
+		for _, component := range components[:count] {
+			factor := angularFactor(component.key)
+			if factor == 0 {
+				continue
+			}
+
+			keyIndex, ok := builder.keyOf[component.key]
+			if !ok {
+				continue
+			}
+
+			builder.evaluate(scratch, modes, row, column, component)
+
+			offset := keyIndex * nodeCount
+
+			for channelIndex := range values {
+				channel := channels[channelIndex+1]
+				partial := 0.0
+
+				for nodeIndex := range nodeCount {
+					partial += channel.rows[offset+nodeIndex] *
+						scratch[nodeIndex] * builder.measure[nodeIndex]
+				}
+
+				values[channelIndex] += factor * partial
+			}
+		}
+	}
 }
 
 // couplingWorstForceHz is the highest frequency the retained cubic force can

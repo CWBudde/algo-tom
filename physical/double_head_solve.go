@@ -23,6 +23,10 @@ func (d *DoubleHead) solveNonlinearStep(
 	forceN float64,
 	useCoupling bool,
 ) (float64, float64, bool) {
+	if d.tensionsHeldAtLimit {
+		return d.solveHeldStep(forceN, useCoupling)
+	}
+
 	batterTension := d.batterNonlinear.tensionAt(
 		d.batterNonlinear.strainMeasureM2,
 	)
@@ -78,11 +82,11 @@ func (d *DoubleHead) solveNonlinearStep(
 		converged := tensionConverged(
 			batterTension,
 			nextBatterTension,
-			d.batterNonlinear.maxTensionNPerM,
+			d.batterNonlinear.convergenceNPerM,
 		) && tensionConverged(
 			resonantTension,
 			nextResonantTension,
-			d.resonantNonlinear.maxTensionNPerM,
+			d.resonantNonlinear.convergenceNPerM,
 		)
 
 		// The channel tensions depend on the endpoint exactly as the head
@@ -139,6 +143,115 @@ func (d *DoubleHead) solveNonlinearStep(
 	return batterStrain, resonantStrain, diverged
 }
 
+// solveHeldStep is the same fixed point for tensions that run free up to a limit
+// no strike reaches. See TensionLimitRetainedModes.
+//
+// Two things differ, because a hard strike on a small slack head now raises the
+// tension twentyfold and the iteration then contracts slowly at a low sample
+// rate. The iteration count is a cap well beyond what any drum of the knob range
+// needs. And the step is shortened where the residual falls slowly.
+//
+// The step length is not a guess. More tension means less endpoint strain, so the
+// map's slope is minus a positive semidefinite matrix K, and a step s multiplies
+// the error by 1 - s(1+k) for each eigenvalue k. A residual ratio of q on a step
+// of s therefore says that the largest one is (1+q)/s - 1, and s = 2/(2+k) is the
+// step that shrinks it and a k of zero alike. Near the solution it always contracts.
+//
+// A step that still ends unsolved is reported as before.
+func (d *DoubleHead) solveHeldStep(
+	forceN float64,
+	useCoupling bool,
+) (float64, float64, bool) {
+	batterStrain := d.batterNonlinear.strainMeasureM2
+	resonantStrain := d.resonantNonlinear.strainMeasureM2
+	batterTension := d.batterNonlinear.tensionAt(batterStrain)
+	resonantTension := d.resonantNonlinear.tensionAt(resonantStrain)
+	batterEnd := d.batterNonlinear.tensionReferenceAt(batterStrain)
+	resonantEnd := d.resonantNonlinear.tensionReferenceAt(resonantStrain)
+
+	// Both scales are the heads' static tensions, so the residual below is the
+	// largest open tension change relative to them.
+	batterScale := max(1, d.batterNonlinear.convergenceNPerM)
+	resonantScale := max(1, d.resonantNonlinear.convergenceNPerM)
+
+	if useCoupling {
+		d.beginCouplingStep()
+	} else {
+		clear(d.couplingAccel)
+		clear(d.channelTension)
+	}
+
+	residual := math.Inf(1)
+	step := 1.0
+
+	for iteration := range heldSolveIterations {
+		d.nonlinearSolveIterations = iteration + 1
+
+		if useCoupling {
+			d.accumulateCouplingForces()
+		}
+
+		batterStrain, resonantStrain = d.solveMidpoint(forceN, batterTension, resonantTension)
+		batterChange := d.batterNonlinear.discreteTension(&batterEnd, batterStrain) -
+			batterTension
+		resonantChange := d.resonantNonlinear.discreteTension(&resonantEnd, resonantStrain) -
+			resonantTension
+
+		previous := residual
+		residual = max(
+			math.Abs(batterChange)/batterScale,
+			math.Abs(resonantChange)/resonantScale,
+		)
+
+		channelSecant := 0.0
+		if useCoupling {
+			channelSecant = d.channelLaw().secant(
+				&d.channelEnd, d.channelNorm, channelNorm(d.channelTrial),
+			)
+			residual = max(
+				residual,
+				d.channelResidual(channelSecant)/d.channelTensionScale,
+			)
+		}
+
+		if residual <= nonlinearSolveTolerance {
+			return batterStrain, resonantStrain, false
+		}
+
+		if math.IsNaN(residual) {
+			return batterStrain, resonantStrain, true
+		}
+
+		if ratio := residual / previous; ratio > heldSlowResidualRatio {
+			step = 2 / (1 + (1+ratio)/step)
+		}
+
+		batterTension += step * batterChange
+		resonantTension += step * resonantChange
+
+		if useCoupling {
+			for channel, trial := range d.channelTrial {
+				tension := channelSecant * (d.channelValue[channel] + trial)
+				d.channelTension[channel] += step * (tension - d.channelTension[channel])
+			}
+		}
+	}
+
+	return batterStrain, resonantStrain, residual > couplingResidualLimit
+}
+
+// channelResidual is the largest change the channel tensions still ask for.
+func (d *DoubleHead) channelResidual(secant float64) float64 {
+	residual := 0.0
+
+	for channel, trial := range d.channelTrial {
+		tension := secant * (d.channelValue[channel] + trial)
+		residual = max(residual, math.Abs(tension-d.channelTension[channel]))
+	}
+
+	return residual
+}
+
 // beginCouplingStep seeds the fixed point: the endpoint guess is the current
 // state, the midpoint displacement is the current displacement, and the channel
 // tensions follow from those two exactly as the head tensions do.
@@ -162,8 +275,9 @@ func (d *DoubleHead) beginCouplingStep() {
 //
 // For small G it is the sum of quartics the table was derived for. Without the cap
 // those take over at a hard strike: at 10 m/s one channel reached six times the
-// tension the uniform one may, and the default drum bent by 324 cents where real
-// toms reach 130 to 165. A cap per channel is not enough, because ten of them add up.
+// tension the uniform one may, and the default drum bent by 324 cents at a pitch
+// where recorded toms reach 150 to 250. A cap per channel is not enough, because ten
+// of them add up. With TensionLimitRetainedModes the cap is out of reach.
 //
 // The cap costs no energy accounting. The potential is a function of the one scalar
 // Q = G^2, and Q changes over a step by exactly sum_c (g_c' + g_c)(g_c' - g_c), so
@@ -172,6 +286,7 @@ func (d *DoubleHead) channelLaw() channelLaw {
 	return channelLaw{nonlinearHead{
 		coefficientNPerM3: d.coupling.coefficientNPerM,
 		maxTensionNPerM:   d.channelTensionCap,
+		heldAtLimit:       d.tensionsHeldAtLimit,
 	}}
 }
 

@@ -181,8 +181,10 @@ type DoubleHead struct {
 	// channelTensionCap bounds the channels together as the uniform tension is
 	// bounded. See channelLaw.
 	channelTensionCap float64
-	channelNorm       float64
-	channelEnd        tensionReference
+	// tensionsHeldAtLimit is nonlinearHead.heldAtLimit for the whole drum.
+	tensionsHeldAtLimit bool
+	channelNorm         float64
+	channelEnd          tensionReference
 	// couplingDivergedSteps counts samples whose coupled fixed point was
 	// abandoned and re-solved without the coupling. See tickCoupled.
 	couplingDivergedSteps uint64
@@ -342,6 +344,10 @@ func NewDoubleHead(config PhysicalDrum) (*DoubleHead, error) {
 
 	model.installCoupling(config, batterModes)
 
+	if config.Nonlinearity.TensionLimit == TensionLimitRetainedModes {
+		model.installRetainedTensionLimit()
+	}
+
 	model.contact = newContact(config)
 	model.contact.setSubsteps(strikePointMassKg(batterModes))
 
@@ -389,6 +395,12 @@ func (d *DoubleHead) installCoupling(config PhysicalDrum, batterModes []Mode) {
 		return
 	}
 
+	// The channels hold everything but the uniform stress, so in the von Karman
+	// form the uniform tension keeps only that stress's part of the film.
+	if config.Nonlinearity.Coupling.Form == CouplingVonKarman {
+		d.batterNonlinear.coefficientNPerM3 *= uniformTensionShare
+	}
+
 	d.couplingActive = true
 	d.couplingBar = make([]float64, len(batterModes))
 	d.couplingEnd = make([]float64, len(batterModes))
@@ -411,6 +423,34 @@ func (d *DoubleHead) installCoupling(config PhysicalDrum, batterModes []Mode) {
 	// is the RMS of the local tension over the head, times that same sqrt(A).
 	d.channelTensionCap = config.Nonlinearity.MaximumTensionRatio *
 		config.Batter.TensionNPerM * math.Sqrt(math.Pi) * config.Batter.RadiusM
+}
+
+// installRetainedTensionLimit replaces the configured limits by the ones the
+// built drum can take. It runs after installCoupling because the channels share the
+// batter's.
+func (d *DoubleHead) installRetainedTensionLimit() {
+	batter, resonant := d.config.Batter, d.config.Resonant
+	rate := d.config.SampleRateHz
+
+	batterRatio := retainedTensionRatio(d.modes[:d.batterModeCount], batter, rate)
+
+	d.batterNonlinear = d.batterNonlinear.heldAt(batterRatio, batter.TensionNPerM)
+	d.resonantNonlinear = d.resonantNonlinear.heldAt(
+		retainedTensionRatio(d.modes[d.batterModeCount:], resonant, rate),
+		resonant.TensionNPerM,
+	)
+
+	d.tensionsHeldAtLimit = true
+	d.channelTensionScale = max(1, batter.TensionNPerM)
+	d.channelTensionCap = batterRatio * batter.TensionNPerM *
+		math.Sqrt(math.Pi) * batter.RadiusM
+}
+
+// TensionLimitsNPerM reports the largest tension increase each head may reach. It
+// is zero for a head without a tension law. How far a render stays below it says
+// whether the limit is a safety net or a part of the sound.
+func (d *DoubleHead) TensionLimitsNPerM() (batter, resonant float64) {
+	return d.batterNonlinear.maxTensionNPerM, d.resonantNonlinear.maxTensionNPerM
 }
 
 // CouplingCoefficientCount reports the retained quartic coefficients. Zero means
