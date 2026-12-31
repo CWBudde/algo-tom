@@ -65,32 +65,59 @@ func TestReadCurveIsFlatWithoutABend(t *testing.T) {
 	}
 }
 
-// TestRingTimeIgnoresTheNoiseFloor plants the same decay in takes of three lengths with
-// noise 35 dB below the peak. A fit that runs into the noise reads a longer ring from a
-// longer file.
+// TestRingTimeIgnoresTheNoiseFloor plants one decay in takes that end in different ways.
+// A fit that runs into the noise reads a longer ring from a longer file, and one that
+// looks for the noise at the end of the file misses it behind silence or a fade.
 func TestRingTimeIgnoresTheNoiseFloor(t *testing.T) {
 	const t60Seconds = 1.1
 
-	random := rand.New(rand.NewSource(1))
+	for _, take := range []struct {
+		name                         string
+		seconds, noise, fade, silent float64
+	}{
+		{name: "1.2 s", seconds: 1.2, noise: 0.035},
+		{name: "3 s", seconds: 3, noise: 0.035},
+		{name: "6 s", seconds: 6, noise: 0.035},
+		{name: "silence after 1.5 s", seconds: 1.5, noise: 0.035, silent: 0.5},
+		{name: "silence after 3 s", seconds: 3, noise: 0.035, silent: 0.5},
+		{name: "short fade", seconds: 3, noise: 0.035, fade: 0.4},
+		{name: "long fade", seconds: 3, noise: 0.035, fade: 1.5},
+		{name: "cut off ringing", seconds: 1},
+		{name: "cut off ringing, then silence", seconds: 1, silent: 1},
+	} {
+		for seed := range int64(4) {
+			samples := noisyTake(rand.New(rand.NewSource(seed)), t60Seconds,
+				take.seconds, take.noise, take.fade, take.silent)
 
-	for _, length := range []float64{1.2, 3, 6} {
-		samples := make([]float64, int(length*testRateHz))
+			curve, err := readCurve(samples, testRateHz, 177)
+			if err != nil {
+				t.Fatal(err)
+			}
 
-		for index := range samples {
-			seconds := float64(index) / testRateHz
-			samples[index] = math.Pow(10, -3*seconds/t60Seconds)*math.Cos(2*math.Pi*177*seconds) +
-				0.1*random.NormFloat64()
-		}
-
-		curve, err := readCurve(samples, testRateHz, 177)
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		if ratio := curve.t60Seconds / t60Seconds; ratio < 0.9 || ratio > 1.1 {
-			t.Errorf("a %.1f s take rings %.2f s, planted %.2f", length, curve.t60Seconds, t60Seconds)
+			// Written so that NaN fails.
+			if ratio := curve.t60Seconds / t60Seconds; !(ratio > 0.92 && ratio < 1.08) {
+				t.Errorf("%s, seed %d: rings %.2f s, planted %.2f", take.name, seed, curve.t60Seconds, t60Seconds)
+			}
 		}
 	}
+}
+
+// noisyTake is a 177 Hz partial of amplitude 1 in white noise, faded out over its last
+// fade seconds and followed by silence.
+func noisyTake(random *rand.Rand, t60Seconds, seconds, noise, fade, silent float64) []float64 {
+	samples := make([]float64, int((seconds+silent)*testRateHz))
+
+	for index := range int(seconds * testRateHz) {
+		at := float64(index) / testRateHz
+		samples[index] = math.Pow(10, -3*at/t60Seconds)*math.Cos(2*math.Pi*177*at) +
+			noise*random.NormFloat64()
+
+		if left := seconds - at; left < fade {
+			samples[index] *= left / fade
+		}
+	}
+
+	return samples
 }
 
 func TestRingTimeIsNotReadFromAShortFall(t *testing.T) {
