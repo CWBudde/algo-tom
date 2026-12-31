@@ -62,7 +62,7 @@ everything after them:
 ### Open work (P10)
 
 **Corrected 2026-12-30.** N10, N14 and N19 wait for a recording. N22 waits for a
-decision or for a measured stick speed. N19's 630 Hz peak is mostly a stiffness
+decision, now that stick speeds are in (Result 24). N19's 630 Hz peak is mostly a stiffness
 choice in this repository's own model. The tail window the archived fits were
 scored through was a fifth of its declared length (objective-validation Result 16),
 so re-score them before comparing their totals.
@@ -1879,6 +1879,14 @@ than the item described. The number is kept because things point at it.
       with `NLIN` at 1. The takes cannot say which, because nobody measured the stick. Both
       change the shipped sound, so this is a labelled product decision, better made
       with a measured stick speed.
+
+      **Measured 2026-12-30 (Result 24), decision open.** Published strokes carry
+      2.5 to 3.8 times the impulse of the model's full strike. The tension
+      coefficient is right for a 12" head and lacks its 1/area at other sizes.
+      Proposed: a full strike of 10 m/s and the coefficient scaled with the area,
+      or 12 m/s without the scaling. Either needs about 14 dB less output gain, new
+      render digests and a new calibration fixture, and changes quiet playing too,
+      because the velocity control scales with the full strike.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one

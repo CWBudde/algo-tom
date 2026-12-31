@@ -2039,6 +2039,144 @@ The attack does not help with the velocity either. In the control, crest factors
 found the right setting in 4 of 11 cases, and the recorded ones run from 2.77 to
 5.96 where the drums give 3.15 to 3.71.
 
+## Result 24 — how hard a full strike is, and what the tension coefficient should be
+
+Result 23 left two explanations for a glide that is too small: the coefficients, or
+the 3 m/s of a full strike. Published measurements bear on both.
+
+### 24a — the protocol
+
+_Written 2026-12-30, before anything below was rendered._ Known beforehand and
+therefore not a test: the bends at 3, 6, 9 and 12 m/s in Result 23c, and the
+arithmetic on the shipped pulse in the next paragraph.
+
+**What the shipped strike is.** The prescribed pulse carries mallet mass times
+speed and no rebound, so mass and speed are one number in the sound: 0.045 Ns at a
+full strike.
+
+**What was measured.**
+
+| Source                                     | Drum                         | Reading                                                          |
+| ------------------------------------------ | ---------------------------- | ---------------------------------------------------------------- |
+| Dahl & Altenmüller 2008, Table 1           | 14" rototom, Ambassador head | seven strokes, 50–90 N, 5.1–5.7 ms, 0.114–0.172 Ns               |
+| Dahl, Grossbach & Altenmüller 2011, Fig. 3 | the same kind                | forte 4–6 m/s for one player, about 7–12 m/s for another         |
+| the same, Fig. 4, read by eye to ±0.4 ms   | the same kind                | 6.9 ms at 5 N, 6.4 at 20 N, 5.8 at 45 N, 5.4 at 68 N             |
+| Rossing 1992, p. 46                        | bass drum, 80–100 cm         | "typical": 6 mm of deflection raises the frequency by about 10 % |
+
+No stroke of the 2008 table has a stated dynamic level, no source measured an 8"
+tom, and nobody measured the drummer of the reference takes.
+
+**A. Stick mass.** A twin of the rototom: one head, 0.3556 m, struck 12.5 cm from
+the rim, Hertzian contact as `DefaultContact` has it, tuned to 100, 150 and 200 Hz
+because its pitch is not given. For stick masses of 5, 10, 15 and 20 g, find the
+speed that gives the peak force of each stroke in the table and compare the
+impulse. _A mass is supported_ if the impulse is within 25 % for at least five
+strokes of seven at every tuning. The contact time against force is reported beside
+Fig. 4 and decides nothing.
+
+**B. Tension coefficient.** Berger's law for a film of thickness \(h\) gives
+\(\beta = Eh / \left(2(1-\nu^2)A\right)\), so it falls with the head's area \(A\).
+`tomparams.Config` changes the radius and leaves the coefficient alone.
+
+1. _The formula_ holds if it puts Rossing's 6 mm between 5 and 20 % on a bass drum
+   of 82 cm with a 0.25 mm head at 40 to 60 Hz, with \(E\) from 3.5 to 5.5 GPa and
+   \(\nu = 0.38\).
+2. _The shipped coefficient_ is physical for the 12" default if it is within a
+   factor of 1.5 of the formula at \(E = 4.5\) GPa.
+3. If both hold, the 8" drum should have 2.25 times the coefficient it gets.
+
+**C. The bend.** The matched drums of Result 23 that are free of beating, `NLIN` 1,
+full strikes at 3, 8, 10, 12 and 14 m/s, with the coefficient as shipped and times 2.25. _A combination passes_ if at least half of the drums reach the 44.8 ¢ of the
+hardest take.
+
+**D. What else changes.** On the default drum, for each speed: peak level, spectral
+centroid of the first 50 ms, bend, how much of the tension cap is used, and the
+samples solved without mode coupling. Reported, not judged.
+
+**What will be recommended.** The lowest speed from 8 m/s up that passes C, with the
+coefficient that B supports. If none passes, the gap has a third cause and nothing
+is recommended. A stick mass that A supports stays; if A supports another one,
+speed and mass are recommended together so that the impulse is the measured one.
+No rule changes a default.
+
+### 24b — what came out
+
+_Run 2026-12-30_, `go run ./scripts/glide-curve -strikes ABCD
+reference/tt08x08/lp/hd/v*.wav`.
+
+**A. No stick mass is supported.** None gets five strokes of seven at every tuning.
+
+| Mass | Impulse over the measured one at 100 / 150 / 200 Hz | Speeds needed |
+| ---: | --------------------------------------------------: | ------------: |
+|  5 g |                                  0.75 / 0.77 / 0.71 |     10–18 m/s |
+| 10 g |                                  1.52 / 1.33 / 1.18 |      8–17 m/s |
+| 15 g |                                  2.23 / 1.82 / 1.62 |      6–15 m/s |
+| 20 g |                                  2.77 / 2.25 / 1.81 |      5–14 m/s |
+
+The entries are means over the seven strokes. 15 g is too heavy at every tuning. A
+probe outside the protocol moved the tip stiffness tenfold either way: ten times
+stiffer puts 10 g at 0.90–0.94 and 15 g at 1.4–1.5, and 5 g at 0.4. So **about 10 g
+fits best**, and that depends on a tuning and a stiffness nobody measured.
+
+None of this reaches the shipped sound, whose prescribed pulse knows only mass
+times speed. There the comparison is direct: a full strike carries 0.045 Ns and the
+seven real ones carry 0.114 to 0.172, **2.5 to 3.8 times as much**. At the shipped
+15 g that is 7.6 to 11.5 m/s.
+
+**B. The shipped coefficient is the physical one for a 12" drum.** The formula gives
+9.07e6 N/m³ for the batter head against 9.6e6 shipped, and 6.48e6 against 6.4e6 for
+the resonant head. Those values were chosen by how the bend sounded.
+
+The bass drum does not settle the formula. With the head's own mass alone it rises
+by 4.4 to 14.7 %, inside the range asked for in eight cases of nine. With the air
+that moves along, which the protocol forgot, it rises by 1.3 to 6.9 % and mostly
+misses. That Rossing's figure is a rounded one for no particular drum does not help.
+
+So rule B3 does not fire. What does not depend on the bass drum is the area: Berger's
+coefficient carries \(1/A\) by construction, and `tomparams.Config` leaves it out.
+
+**C. The bend.** Sixteen drums free of beating, `NLIN` 1:
+
+| Full strike | Coefficient as shipped | Reach 44.8 ¢ | Coefficient × 2.25 | Reach 44.8 ¢ |
+| ----------: | ---------------------: | -----------: | -----------------: | -----------: |
+|       3 m/s |                  6.4 ¢ |      0 of 16 |              9.4 ¢ |      0 of 16 |
+|       8 m/s |                 30.6 ¢ |      0 of 16 |             38.3 ¢ |      5 of 16 |
+|      10 m/s |                 37.8 ¢ |      5 of 16 |             51.5 ¢ |  **9 of 16** |
+|      12 m/s |                 50.7 ¢ |  **8 of 16** |             66.3 ¢ |     10 of 16 |
+|      14 m/s |                 51.0 ¢ |  **9 of 16** |             75.3 ¢ |     10 of 16 |
+
+The 3 and 12 m/s rows as shipped repeat Result 23c to the digit. At 3 m/s the
+coefficient alone does not help: **the strike is the main cause.**
+
+**What is recommended.** By the letter of the rules, 12 m/s with the coefficient as
+shipped. That is 0.180 Ns, just above every impulse measured. With the area in the
+coefficient 10 m/s is enough, and its 0.150 Ns lies inside the measured range. That
+second reading was made after seeing the result.
+
+**D. What else changes**, on the 12" default drum, where the area factor is 1:
+
+| Full strike | Peak level | Centroid, 50 ms |   Bend |
+| ----------: | ---------: | --------------: | -----: |
+|       3 m/s |  −1.2 dBFS |         3681 Hz |  2.3 ¢ |
+|       8 m/s |      +11.1 |            3383 | 54.5 ¢ |
+|      10 m/s |      +12.8 |            3244 | 73.4 ¢ |
+|      12 m/s |      +13.7 |            3185 | 93.5 ¢ |
+|      14 m/s |      +16.4 |            3278 | unread |
+
+- **The output gain has to come down by about 14 dB** at 10 m/s, or a full strike
+  clips.
+- The strike does not get brighter. The prescribed pulse has the same shape at any
+  speed, so only the bend and the level move.
+- The tension cap is 93 % used at 3 m/s and fully used from 8 m/s up, but only for
+  an instant. On four of the matched drums, with the coefficient
+  times 2.25, caps of 0.1, 0.2 and 0.23 changed the
+  bend read at 3 m/s by at most 8 ¢.
+- No sample had to be solved without mode coupling.
+
+**What this does not say.** Which speed the reference drummer reached, or what an 8"
+tom does to a stick. And a full strike three times as fast is a full strike at every
+position of the velocity control, so quiet playing changes with it.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -2113,5 +2251,10 @@ found the right setting in 4 of 11 cases, and the recorded ones run from 2.77 to
 13. **The model bends too little to be compared with the recorded glide** (Result
     23). Matched to the drum's pitch and decay, it reaches a median of 9 ¢ at the
     end of the `NLIN` knob where the hardest take bends by 45. Read no `NLIN` off a
-    fit to these takes. Whether the coefficient or the speed of a full strike is
-    too small needs a measured stick speed.
+    fit to these takes. ~~Whether the coefficient or the speed of a full strike is
+    too small needs a measured stick speed.~~ It is mostly the strike: item 14.
+14. **A full strike carries too little: 0.045 Ns, where real ones carry 0.114 to
+    0.172** (Result 24). At 10 to 12 m/s half of the matched drums bend as far as
+    the hardest take. The tension coefficient is the physical one for a 12" head
+    and is not scaled with the head's area, so an 8" drum gets 2.25 times too
+    little. Changing either is a labelled product decision (`PLAN.md` N22).
