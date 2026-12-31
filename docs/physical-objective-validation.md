@@ -2619,6 +2619,11 @@ What will be concluded, decided in advance:
 3. **Anchoring is recommended** for a series that shares a pitch if the problem persists
    and the anchored fits are not worse.
 
+_Added 2026-12-31, while the searches ran and before any had finished:_ seed 1 runs on the
+arm64 Mac it was started on, seeds 2 to 4 on an amd64 server, from the same commit. Both
+arms of a seed share a machine, which is what the rules compare. The two machines print
+the same baseline, readings and anchor for all four fits.
+
 No default changes on the strength of this. The budget is Result 18's and small, so a
 poor score says that the search did not get there, and not that the model cannot.
 
