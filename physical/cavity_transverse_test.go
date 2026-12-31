@@ -201,10 +201,11 @@ func transverseBandEnergyDB(
 	return 10 * math.Log10(total/(strongest*strongest))
 }
 
-// transverseProbeConfig is the shipped drum at the shipped quality tier, which
-// is what the claim is about.
+// transverseProbeConfig is a drum whose air spring is weak, so that the partial can be
+// told from the head modes by where it sits. The shipped drum has the full spring; its
+// air mode mixes with the (1,3) of the heads and is no partial of its own.
 func transverseProbeConfig() PhysicalDrum {
-	return DefaultPhysicalDrum()
+	return earlierDrum()
 }
 
 // transverseProbeStiffnessScale is the Cavity.StiffnessScale every frequency
@@ -214,14 +215,14 @@ func transverseProbeConfig() PhysicalDrum {
 // mode's own frequency c*j'/(2*pi*a) does not contain the stiffness scale — that
 // scales K_c, which is how hard the air pushes back, not where it resonates — but
 // the *coupled* mode is loaded by the heads and that load does. Measured, the
-// partial sits 0.7 % above the bare air-mode formula at the shipped 0.083, 6.8 %
+// partial sits 0.7 % above the bare air-mode formula at 0.083, 6.8 %
 // above at 0.3, and 14.2 % above at the rigid ceiling of 1. So the sharp
 // statement these tests make — the partial is where the air-mode formula puts it
 // — is a weak-coupling statement, and a refit of the stiffness would invalidate
 // the numbers rather than the mechanism.
 const transverseProbeStiffnessScale = 0.083
 
-func requireShippedStiffnessScale(t *testing.T, config PhysicalDrum) {
+func requireProbeStiffnessScale(t *testing.T, config PhysicalDrum) {
 	t.Helper()
 
 	if config.Cavity.StiffnessScale == transverseProbeStiffnessScale {
@@ -252,7 +253,7 @@ func TestTransverseCavityPartialTracksSoundSpeedAndRadius(t *testing.T) {
 		name   string
 		mutate func(*PhysicalDrum)
 	}{
-		{"shipped", func(*PhysicalDrum) {}},
+		{"as it is", func(*PhysicalDrum) {}},
 		{"c=300", func(config *PhysicalDrum) { config.Cavity.SoundSpeedMPerS = 300 }},
 		{"c=400", func(config *PhysicalDrum) { config.Cavity.SoundSpeedMPerS = 400 }},
 		{"radius x0.85", func(config *PhysicalDrum) {
@@ -267,7 +268,7 @@ func TestTransverseCavityPartialTracksSoundSpeedAndRadius(t *testing.T) {
 
 			config := transverseProbeConfig()
 			testCase.mutate(&config)
-			requireShippedStiffnessScale(t, config)
+			requireProbeStiffnessScale(t, config)
 
 			predicted := transverseCavityHz(t, config, 1, 1)
 			magnitude, strongest := transverseSpectrum(t, config)
@@ -311,7 +312,7 @@ func TestTransverseCavityPartialIgnoresHeadTension(t *testing.T) {
 			config := transverseProbeConfig()
 			config.Batter.TensionNPerM *= scale
 			config.Resonant.TensionNPerM *= scale
-			requireShippedStiffnessScale(t, config)
+			requireProbeStiffnessScale(t, config)
 
 			// The premise: the heads really did move. Without this the test
 			// would pass on a configuration that changed nothing.
@@ -405,7 +406,7 @@ func TestLumpedCavityHasNoTransversePartial(t *testing.T) {
 // field removed — Pickup's documentation says a zero NearFieldScale leaves "very
 // nearly the axisymmetric modes alone", and that holds for the far-field weight
 // but not for what reaches this band — so the lumped arm's reading is the
-// batter's skirt rather than silence. And the shipped Cavity.StiffnessScale of
+// batter's skirt rather than silence. And the probe's Cavity.StiffnessScale of
 // 0.083 sets the coupling this path carries. 5.6 dB against that background is
 // what the output-side half of the criterion is worth; the mechanism itself is
 // measured internally.
@@ -428,7 +429,7 @@ func TestTransverseCavityGivesM1ModesOutput(t *testing.T) {
 	}
 
 	lumpedConfig, lumpedMagnitude, lumpedStrongest := probe(1)
-	modalConfig, modalMagnitude, modalStrongest := probe(DefaultPhysicalDrum().Cavity.ModeCount)
+	modalConfig, modalMagnitude, modalStrongest := probe(transverseProbeConfig().Cavity.ModeCount)
 
 	resonantModes, err := generateHeadModes(modalConfig, modalConfig.Resonant)
 	if err != nil {

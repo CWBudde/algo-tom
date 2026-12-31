@@ -7,8 +7,16 @@ import (
 	algofft "github.com/cwbudde/algo-fft"
 )
 
-func TestDefaultStickContactMatchesMeasuredTomRange(t *testing.T) {
+// TestDefaultStickContactMatchesMeasuredOffCentreRange holds the pulse the model
+// plays to the softest and the hardest stroke of Wagner's crescendo at 0.31 of the
+// radius, 6.64 and 4.25 ms. The 8 to 5.5 ms asked for here before were Dahl's, for
+// blows at the centre, and belong to ContactPulseHalfSine.
+func TestDefaultStickContactMatchesMeasuredOffCentreRange(t *testing.T) {
 	t.Parallel()
+
+	const toleranceFraction = 0.10 // as TestMeasuredPulseFollowsWagnersCrescendo
+
+	softest, hardest := wagnerCrescendo[0], wagnerCrescendo[len(wagnerCrescendo)-1]
 
 	config := DefaultPhysicalDrum()
 	quiet, err := NewSingleHead(config)
@@ -20,29 +28,20 @@ func TestDefaultStickContactMatchesMeasuredTomRange(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := quiet.Trigger(0); err != nil {
+	if err := quiet.Trigger(softest.speedRatio); err != nil {
 		t.Fatal(err)
 	}
 	if err := loud.Trigger(1); err != nil {
 		t.Fatal(err)
 	}
 
-	quietSeconds := float64(quiet.PulseSamples()) / config.SampleRateHz
-	loudSeconds := float64(loud.PulseSamples()) / config.SampleRateHz
-	sampleTolerance := 0.5 / config.SampleRateHz
-	if math.Abs(quietSeconds-quietStickContactSeconds) > sampleTolerance {
-		t.Fatalf(
-			"quiet contact = %.6f s, want %.6f s within half a sample",
-			quietSeconds,
-			quietStickContactSeconds,
-		)
+	quietMs := float64(quiet.PulseSamples()) / config.SampleRateHz * 1e3
+	loudMs := float64(loud.PulseSamples()) / config.SampleRateHz * 1e3
+	if math.Abs(quietMs/softest.offCentreMs-1) > toleranceFraction {
+		t.Fatalf("quiet contact = %.2f ms, measured %.2f", quietMs, softest.offCentreMs)
 	}
-	if math.Abs(loudSeconds-loudStickContactSeconds) > sampleTolerance {
-		t.Fatalf(
-			"loud contact = %.6f s, want %.6f s within half a sample",
-			loudSeconds,
-			loudStickContactSeconds,
-		)
+	if math.Abs(loudMs/hardest.offCentreMs-1) > toleranceFraction {
+		t.Fatalf("loud contact = %.2f ms, measured %.2f", loudMs, hardest.offCentreMs)
 	}
 	if loud.PulseSamples() >= quiet.PulseSamples() {
 		t.Fatalf(
@@ -124,29 +123,14 @@ func TestContactPulsePreservesPrescribedImpulse(t *testing.T) {
 	}
 }
 
-// TestCentreStrikeSoundIsFundamentalLedInTheAttack asserts where the
-// fundamental is supposed to lead, which is neither the window nor the strike
-// position this test used to use.
+// TestCentreStrikeSoundStaysWithTheFundamental: a centre hit excites the
+// axisymmetric modes, so the fundamental leads it, and on a tom it goes on leading.
+// Recorded 12-inch toms hold theirs for 0.6 to 3.2 s (objective-validation Result 27).
 //
-// It first required the (0,1) to be the strongest partial over 1.4 s. That is
-// the signature of the defect P8 corrects, not of a drum: the axisymmetric
-// fundamental dumps its energy into the cavity and the opposite head fastest, so
-// it defines the initial pitch of the thump and is gone well before the sustain.
-//
-// It then required the same of the *default* configuration's attack, which the
-// corrected microphone model shows is not a property of the model at all but of
-// where the drum is hit. Measured across strike radius and window length:
-//
-//	radius  43 ms   85 ms   171 ms
-//	0.00    117.2   105.5   105.5    fundamental throughout
-//	0.12    117.2   105.5   164.1
-//	0.30    164.1   164.1   164.1    the (1,1) pair throughout
-//
-// A centre hit is fundamental-led and an off-centre hit is (1,1)-led. That is
-// the real behaviour of a tom — it is why players strike toward the middle for a
-// full tone — so the invariant belongs to the centre hit, and pinning it to
-// whatever the shipped strike radius happens to be would forbid moving it.
-func TestCentreStrikeSoundIsFundamentalLedInTheAttack(t *testing.T) {
+// This test used to want the sustain to pass to a higher mode, because a fundamental
+// with a T60 of 0.21 s was gone by then. That figure was a snare's. What does move is
+// the pitch: it starts sharp and settles on the small-signal fundamental.
+func TestCentreStrikeSoundStaysWithTheFundamental(t *testing.T) {
 	t.Parallel()
 
 	config := DefaultPhysicalDrum()
@@ -159,8 +143,7 @@ func TestCentreStrikeSoundIsFundamentalLedInTheAttack(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// 171 ms: long enough to resolve 104 from 165 Hz, short enough to sit
-	// inside the fundamental's 211 ms T60.
+	// 171 ms, the window in which the pitch falls.
 	const fftSize = 8192
 	samples := make([]float64, fftSize)
 	resonantBecameAudible := false
@@ -189,45 +172,37 @@ func TestCentreStrikeSoundIsFundamentalLedInTheAttack(t *testing.T) {
 		t.Fatal("resonant head was not dynamically excited")
 	}
 
-	attackHz := strongestSpectralPeakHz(t, samples, config.SampleRateHz, 60, 1_000)
-	// Around the retuned 150.1 Hz fundamental, whose cavity-coupled lower branch
-	// renders at 152.3 Hz. The window was [90,130] against the old 104 Hz default.
-	if attackHz < 130 || attackHz > 175 {
-		t.Fatalf(
-			"centre-strike strongest attack peak = %.2f Hz, want fundamental in [130,175] Hz",
-			attackHz,
-		)
+	pitchHz, err := PitchHz(config, 20)
+	if err != nil {
+		t.Fatal(err)
 	}
 
-	// And the complementary half of the same property: by the time the
-	// fundamental has decayed the sustain belongs to the higher modes, so the
-	// hit has a pitch envelope instead of one steady tone.
+	// The upper end is the bend of the slackest recorded 12-inch tom, 365 cents at
+	// 30 ms, and is still below the (1,1) at 250 Hz.
+	attackHz := strongestSpectralPeakHz(t, samples, config.SampleRateHz, 60, 1_000)
+	if attackHz < pitchHz || attackHz > pitchHz*math.Exp2(365.0/1200) {
+		t.Errorf("attack peak %.2f Hz, want at most 365 cents above %.2f", attackHz, pitchHz)
+	}
+
 	sustain := make([]float64, 32_768)
 	for index := range sustain {
 		sustain[index] = model.Tick().Radiated
 	}
 
+	binHz := config.SampleRateHz / float64(len(sustain))
 	sustainHz := strongestSpectralPeakHz(t, sustain, config.SampleRateHz, 60, 1_000)
-	t.Logf("attack peak %.2f Hz, sustain peak %.2f Hz", attackHz, sustainHz)
-	if sustainHz <= attackHz*1.1 {
-		t.Fatalf(
-			"sustain peak %.2f Hz did not move above the attack peak %.2f Hz",
-			sustainHz,
-			attackHz,
-		)
+	t.Logf("fundamental %.2f Hz, attack peak %.2f, sustain peak %.2f", pitchHz, attackHz, sustainHz)
+	if math.Abs(sustainHz-pitchHz) > 2*binHz {
+		t.Errorf("sustain peak %.2f Hz left the fundamental at %.2f", sustainHz, pitchHz)
 	}
 }
 
 // TestDefaultSoundKeepsTheFundamentalAudible is the other half of the property
 // above. The shipped strike is off centre, so the fundamental is not required to
-// lead — but a drum whose fundamental has gone missing has no body at all, and
-// with the (1,1) pair leading nothing else in the suite would notice.
+// lead, but a drum whose fundamental has gone missing has no body at all.
 //
-// The bound is a regression guard, not a target. Measured against strike radius,
-// the fundamental sits 2.07 dB below the strongest partial at 0.12, 7.23 at
-// 0.22, 9.78 at the shipped 0.30 and 11.22 at 0.36 — monotone, with no sweet
-// spot to find. So this catches the fundamental disappearing, and where inside
-// the range the drum sits is a tuning decision that HIT.R exposes.
+// The bound is a regression guard, not a target. The fundamental of the present
+// default is the strongest partial; on the drum before it was 9.8 dB down.
 func TestDefaultSoundKeepsTheFundamentalAudible(t *testing.T) {
 	t.Parallel()
 

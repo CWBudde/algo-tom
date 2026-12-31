@@ -5,8 +5,10 @@ import (
 	"testing"
 )
 
-// contactDrum is the default drum at 44.1 kHz, the rate the frequencies quoted
-// in this file and in docs/physical-excitation-gap.md were read at.
+// contactDrum is the drum of v0.2.0 at 44.1 kHz. Every frequency and level quoted in
+// this file, in docs/physical-contact.md and in docs/physical-excitation-gap.md was
+// read on it: they are about what a half-sine or a Hertzian spring does to a force, and
+// the drum is only what they were read with.
 //
 // It also supplies the bank every level in this file is referred to. The
 // prescribed-pulse tests below analyse an analytic force pulse rather than a
@@ -16,7 +18,7 @@ import (
 // the batter bank, which ContactHertzian does not touch — so this and
 // hertzianDrum refer to the same 150.10 Hz.
 func contactDrum() PhysicalDrum {
-	config := DefaultPhysicalDrum()
+	config := earlierDrum()
 	config.SampleRateHz = 44100
 
 	return config
@@ -28,6 +30,14 @@ func hertzianDrum() PhysicalDrum {
 	config.Strike.Contact.Model = ContactHertzian
 
 	return config
+}
+
+// hertzianDrums adds the default, for what must hold on any drum.
+func hertzianDrums() map[string]PhysicalDrum {
+	shipped := DefaultPhysicalDrum()
+	shipped.Strike.Contact.Model = ContactHertzian
+
+	return map[string]PhysicalDrum{"default": shipped, "v0.2.0": hertzianDrum()}
 }
 
 // contactForceSequence renders one strike and returns the contact force the
@@ -239,14 +249,17 @@ func TestHertzianContactShallowsAndMovesTheComb(t *testing.T) {
 	}
 }
 
-// TestHertzianContactDurationIsPredictedNotPrescribed checks the number the
-// model is not told.
+// TestHertzianContactPredictsWagnersCrescendo checks the number the model is not told.
 //
 // Nothing in the Hertzian path carries a contact time: it has a tip stiffness,
 // an exponent, a mallet mass and a striking speed, and the duration falls out of
-// integrating them against the head. Landing inside the 5.5-8 ms that Dahl 1997
-// and Wagner 2006 measure is therefore a result, and the single strongest piece
-// of evidence that the mechanism is right even where the model's numbers are not.
+// integrating them against the head. On the default drum it follows the crescendo
+// Wagner measured at the same strike radius from piano to forte, which is the single
+// strongest piece of evidence that the mechanism is right.
+//
+// The drum before it gave 8.0 to 7.2 ms, against 6.6 to 4.25 measured. It was held to
+// Dahl's 5.5 to 8 ms, which are for blows at the centre, and its head came back late
+// because the air behind it was twelve times too soft.
 //
 // One touch, not three. Wagner measured a stick that separates at 3.5 ms and is
 // caught twice more by the wave returning off the rim, and this model does not
@@ -254,34 +267,35 @@ func TestHertzianContactShallowsAndMovesTheComb(t *testing.T) {
 // appeared to produce turned out to be a discretization artifact that converged
 // away. The count is asserted so that a future change which genuinely produces
 // them has to come and edit this line.
-func TestHertzianContactDurationIsPredictedNotPrescribed(t *testing.T) {
+func TestHertzianContactPredictsWagnersCrescendo(t *testing.T) {
 	t.Parallel()
 
-	_, metrics := contactForceSequence(t, hertzianDrum(), 1)
+	const toleranceFraction = 0.10 // as TestMeasuredPulseFollowsWagnersCrescendo
 
-	t.Logf(
-		"predicted contact: first lobe %.2f ms, dwell %.2f ms, %d touch(es), "+
-			"peak %.1f N, impulse %.4f Ns",
-		metrics.FirstLobeSeconds*1e3, metrics.DwellSeconds*1e3,
-		metrics.TouchCount, metrics.PeakForceN, metrics.ImpulseNS,
-	)
+	config := hertzianDrums()["default"]
 
-	dwellMs := metrics.DwellSeconds * 1e3
-	if dwellMs < 5.5 || dwellMs > 8 {
-		t.Errorf(
-			"predicted contact dwell = %.2f ms, outside the 5.5-8 ms Dahl 1997 and "+
-				"Wagner 2006 measure for a struck tom",
-			dwellMs,
-		)
+	for _, stroke := range wagnerCrescendo {
+		_, metrics := contactForceSequence(t, config, stroke.speedRatio)
+		dwellMs := metrics.DwellSeconds * 1e3
+
+		t.Logf("%.3f of forte: dwell %.2f ms, measured %.2f, peak %.1f N, impulse %.4f Ns",
+			stroke.speedRatio, dwellMs, stroke.offCentreMs, metrics.PeakForceN, metrics.ImpulseNS)
+
+		if math.Abs(dwellMs/stroke.offCentreMs-1) > toleranceFraction {
+			t.Errorf("%.3f of forte: predicted dwell %.2f ms, Wagner measured %.2f",
+				stroke.speedRatio, dwellMs, stroke.offCentreMs)
+		}
 	}
 
-	if metrics.TouchCount != 1 {
-		t.Errorf(
-			"predicted touch count = %d, want 1 — docs/physical-contact.md records "+
-				"that this model produces a single smooth contact and that anything "+
-				"else was numerical, so update it before changing this",
-			metrics.TouchCount,
-		)
+	for name, config := range hertzianDrums() {
+		if _, metrics := contactForceSequence(t, config, 1); metrics.TouchCount != 1 {
+			t.Errorf(
+				"%s: predicted touch count = %d, want 1 — docs/physical-contact.md records "+
+					"that this model produces a single smooth contact and that anything "+
+					"else was numerical, so update it before changing this",
+				name, metrics.TouchCount,
+			)
+		}
 	}
 }
 
@@ -295,24 +309,25 @@ func TestHertzianContactDurationIsPredictedNotPrescribed(t *testing.T) {
 func TestHertzianContactIsSubstepConverged(t *testing.T) {
 	t.Parallel()
 
-	config := hertzianDrum()
-	reference := contactSpectrumAtSubsteps(t, config, contactMaxSubsteps)
-	shipped := contactSpectrumAtSubsteps(t, config, 0)
+	for name, config := range hertzianDrums() {
+		reference := contactSpectrumAtSubsteps(t, config, contactMaxSubsteps)
+		shipped := contactSpectrumAtSubsteps(t, config, 0)
 
-	for index, frequencyHz := range contactProbeHz {
-		difference := math.Abs(shipped[index] - reference[index])
+		for index, frequencyHz := range contactProbeHz {
+			difference := math.Abs(shipped[index] - reference[index])
 
-		t.Logf("%.0f Hz: shipped %.1f dB, 64-substep %.1f dB, delta %.1f",
-			frequencyHz, shipped[index], reference[index], difference)
+			t.Logf("%s, %.0f Hz: shipped %.1f dB, 64-substep %.1f dB, delta %.1f",
+				name, frequencyHz, shipped[index], reference[index], difference)
 
-		if difference > 1.5 {
-			t.Errorf(
-				"contact spectrum at %.0f Hz moves %.1f dB between the shipped "+
-					"substep count and %d substeps, above the 1.5 dB bound — the "+
-					"contact is not resolved, and an unresolved contact chatters in a "+
-					"way that mimics a real re-contact",
-				frequencyHz, difference, contactMaxSubsteps,
-			)
+			if difference > 1.5 {
+				t.Errorf(
+					"%s: contact spectrum at %.0f Hz moves %.1f dB between the shipped "+
+						"substep count and %d substeps, above the 1.5 dB bound — the "+
+						"contact is not resolved, and an unresolved contact chatters in a "+
+						"way that mimics a real re-contact",
+					name, frequencyHz, difference, contactMaxSubsteps,
+				)
+			}
 		}
 	}
 }
@@ -363,37 +378,40 @@ func contactSpectrumAtSubsteps(
 // the contact becomes a source: energy appears from nowhere, quietly, and only
 // at high velocities. The mallet's kinetic energy is the ceiling on everything
 // the head can end up holding.
+//
+// The stiffest tip Validate accepts is included at both common rates: that is where an
+// unresolved contact gains energy first, and why the range ends there.
 func TestHertzianContactCannotAddEnergy(t *testing.T) {
 	t.Parallel()
 
-	config := hertzianDrum()
-	model, err := NewDoubleHead(config)
-	if err != nil {
-		t.Fatal(err)
-	}
+	_, stiffest := boundOf("strike.contact.stiffnessNPerMAlpha")
 
-	if err := model.Trigger(1); err != nil {
-		t.Fatal(err)
-	}
+	for name, config := range hertzianDrums() {
+		for _, rate := range []float64{44_100, 48_000} {
+			for _, stiffness := range []float64{config.Strike.Contact.StiffnessNPerMAlpha, stiffest} {
+				config.SampleRateHz = rate
+				config.Strike.Contact.StiffnessNPerMAlpha = stiffness
 
-	kineticJ := 0.5 * config.Strike.MalletMassKg *
-		config.Strike.VelocityMPerS * config.Strike.VelocityMPerS
-	peakJ := 0.0
+				report, err := MeasureStrike(config, 1)
+				if err != nil {
+					t.Fatal(err)
+				}
 
-	for range int(config.SampleRateHz * 0.05) {
-		peakJ = max(peakJ, model.Tick().TotalMechanicalEnergyJ)
-	}
+				t.Logf("%s, %.0f Hz, %.0e N/m^1.5: stick %.4g J, head at most %.4g J (%.1f %%)",
+					name, rate, stiffness, report.StickEnergyJ, report.HeadPeakEnergyJ,
+					100*report.HeadPeakEnergyJ/report.StickEnergyJ)
 
-	t.Logf("mallet kinetic energy %.4g J, peak stored %.4g J (%.1f %%)",
-		kineticJ, peakJ, 100*peakJ/kineticJ)
-
-	if peakJ > kineticJ {
-		t.Errorf(
-			"head stored %.4g J from a %.4g J strike — the contact is injecting "+
-				"energy, which means the force projection and the head readback "+
-				"disagree",
-			peakJ, kineticJ,
-		)
+				// Written so that a NaN fails as well.
+				if !(report.HeadPeakEnergyJ <= report.StickEnergyJ) {
+					t.Errorf(
+						"%s, %.0f Hz, %.0e N/m^1.5: head stored %.4g J from a %.4g J strike — "+
+							"the contact is injecting energy, which means the force projection "+
+							"and the head readback disagree",
+						name, rate, stiffness, report.HeadPeakEnergyJ, report.StickEnergyJ,
+					)
+				}
+			}
+		}
 	}
 }
 
@@ -414,7 +432,7 @@ func TestHertzianContactCannotAddEnergy(t *testing.T) {
 // plausible-looking alternative estimator gives a different answer, one of them
 // with the opposite sign.
 //
-//   - One strike at velocity 1 into DefaultPhysicalDrum() at 44.1 kHz.
+//   - One strike at velocity 1 into the drum of v0.2.0 at 44.1 kHz.
 //     Strike.Contact.Model is the only difference between the two columns and
 //     Nonlinearity.Coupling.Enabled the only difference between the two halves.
 //   - "Modal only" means Attack.Enabled = false and nothing else. The cavity,
@@ -435,7 +453,7 @@ func TestHertzianContactReachesPastTheModalCeiling(t *testing.T) {
 	// The recorded table. Prescribed and Hertzian are levels relative to
 	// contactReferenceHz; the delta is what docs/physical-contact.md quotes.
 	//
-	// The coupled half is the shipped configuration. The uncoupled half is the
+	// The coupled half is the drum as it shipped. The uncoupled half is the
 	// control, and it is what the pre-P9 table was measured under: the nonlinear
 	// mode coupling deposits energy at 2f_a +/- f_b regardless of what |F(f)|
 	// does there, so it fills part of the very band the half-sine's zero comb
@@ -606,10 +624,9 @@ func TestContactReferenceIsARenderedPartial(t *testing.T) {
 // fundamental, and it could no longer be checked against anything.
 //
 // Deriving it here rather than writing 150.08 keeps it tied to the config: the
-// fundamental is a consequence of TensionNPerM, RadiusM and SurfaceDensityKgPerM2
-// (config.go's B.TUNE spans 300-3500 N/m, i.e. 75-251 Hz), so a hard-coded
-// frequency would silently stop being the fundamental the moment any of those
-// moved.
+// fundamental is a consequence of TensionNPerM, RadiusM and SurfaceDensityKgPerM2,
+// so a hard-coded frequency would silently stop being the fundamental the moment
+// any of those moved.
 //
 // generateHeadModes is used in preference to the shorter
 // NaturalFrequencyHz(head, BesselZero(0, 1)) because it returns the mode as
@@ -768,54 +785,61 @@ func contactPulseLevelDB(pulse []float64, sampleRateHz, frequencyHz, referenceHz
 func TestHertzianContactTimeIsSetByTheHeadNotTheTip(t *testing.T) {
 	t.Parallel()
 
-	config := hertzianDrum()
-	model, err := NewDoubleHead(config)
-	if err != nil {
-		t.Fatal(err)
-	}
+	// What a 900-fold stiffness range spans. On a rigid target it is 900^0.4, a factor
+	// of 15. The default is above the 1.6 the documents record because its head returns
+	// sooner, and a soft tip then costs a larger part of the contact: with the soft air
+	// spring of the earlier drum it is back at 1.42.
+	widest := map[string]float64{"v0.2.0": 1.6, "default": 1.9}
 
-	rigidSeconds := hertzContactSeconds(
-		hertzStiffnessNPerMAlpha(config.Strike),
-		config.Strike.Contact.Exponent,
-		reducedMassKg(
-			config.Strike.MalletMassKg,
-			strikePointMassKg(model.modes[:model.batterModeCount]),
-		),
-		config.Strike.VelocityMPerS,
-	)
+	for name, config := range hertzianDrums() {
+		model, err := NewDoubleHead(config)
+		if err != nil {
+			t.Fatal(err)
+		}
 
-	_, metrics := contactForceSequence(t, config, 1)
-	ratio := metrics.DwellSeconds / rigidSeconds
-
-	t.Logf("rigid-target contact %.3f ms, coupled contact %.3f ms, ratio %.1f",
-		rigidSeconds*1e3, metrics.DwellSeconds*1e3, ratio)
-
-	if ratio < 10 {
-		t.Errorf(
-			"coupled contact is only %.1f times the rigid-target time — the head "+
-				"has stopped dominating the contact, which changes what "+
-				"docs/physical-contact.md concludes about the hardness control",
-			ratio,
+		rigidSeconds := hertzContactSeconds(
+			hertzStiffnessNPerMAlpha(config.Strike),
+			config.Strike.Contact.Exponent,
+			reducedMassKg(
+				config.Strike.MalletMassKg,
+				strikePointMassKg(model.modes[:model.batterModeCount]),
+			),
+			config.Strike.VelocityMPerS,
 		)
-	}
 
-	soft, hard := config, config
-	soft.Strike.Contact.StiffnessNPerMAlpha /= 30
-	hard.Strike.Contact.StiffnessNPerMAlpha *= 30
+		_, metrics := contactForceSequence(t, config, 1)
+		ratio := metrics.DwellSeconds / rigidSeconds
 
-	_, softMetrics := contactForceSequence(t, soft, 1)
-	_, hardMetrics := contactForceSequence(t, hard, 1)
-	span := softMetrics.DwellSeconds / hardMetrics.DwellSeconds
+		t.Logf("%s: rigid-target contact %.3f ms, coupled contact %.3f ms, ratio %.1f",
+			name, rigidSeconds*1e3, metrics.DwellSeconds*1e3, ratio)
 
-	t.Logf("stiffness / 30: %.3f ms, stiffness x 30: %.3f ms, span %.2f",
-		softMetrics.DwellSeconds*1e3, hardMetrics.DwellSeconds*1e3, span)
+		if ratio < 10 {
+			t.Errorf(
+				"%s: coupled contact is only %.1f times the rigid-target time — the head "+
+					"has stopped dominating the contact, which changes what "+
+					"docs/physical-contact.md concludes about the hardness control",
+				name, ratio,
+			)
+		}
 
-	if span > 1.6 {
-		t.Errorf(
-			"a 900-fold stiffness range spans %.2f in contact duration, more than "+
-				"the 1.6 recorded — the tip has regained authority over the contact "+
-				"time and docs/physical-contact.md needs remeasuring",
-			span,
-		)
+		soft, hard := config, config
+		soft.Strike.Contact.StiffnessNPerMAlpha /= 30
+		hard.Strike.Contact.StiffnessNPerMAlpha *= 30
+
+		_, softMetrics := contactForceSequence(t, soft, 1)
+		_, hardMetrics := contactForceSequence(t, hard, 1)
+		span := softMetrics.DwellSeconds / hardMetrics.DwellSeconds
+
+		t.Logf("%s: stiffness / 30: %.3f ms, stiffness x 30: %.3f ms, span %.2f",
+			name, softMetrics.DwellSeconds*1e3, hardMetrics.DwellSeconds*1e3, span)
+
+		if span > widest[name] {
+			t.Errorf(
+				"%s: a 900-fold stiffness range spans %.2f in contact duration, more than "+
+					"the %.1f recorded — the tip has regained authority over the contact "+
+					"time and docs/physical-contact.md needs remeasuring",
+				name, span, widest[name],
+			)
+		}
 	}
 }

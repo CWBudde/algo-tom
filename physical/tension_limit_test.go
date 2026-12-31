@@ -190,8 +190,8 @@ func vonKarmanStressDrums() map[string]PhysicalDrum {
 		scale := 0.1524 / radiusM
 		config.Batter.RadiusM = radiusM
 		config.Resonant.RadiusM = radiusM
-		RetuneTension(&config.Batter, tensionNPerM)
-		RetuneTension(&config.Resonant, tensionNPerM)
+		retuneTension(&config.Batter, tensionNPerM)
+		retuneTension(&config.Resonant, tensionNPerM)
 		config.Nonlinearity.BatterTensionCoefficientNPerM3 *= 2 * scale * scale
 		config.Nonlinearity.ResonantTensionCoefficientNPerM3 *= 2 * scale * scale
 		config.Attack.Enabled = false
@@ -285,10 +285,7 @@ func TestVonKarmanDrumsNeverGainEnergyInARoll(t *testing.T) {
 func TestVonKarmanLosslessEnergyIsConserved(t *testing.T) {
 	t.Parallel()
 
-	config := vonKarmanConfig(DefaultPhysicalDrum())
-	silenceLosses(&config.Batter)
-	silenceLosses(&config.Resonant)
-	config.Cavity.LossPerSecond = 0
+	config := withoutLosses(vonKarmanConfig(DefaultPhysicalDrum()))
 	config.Attack.Enabled = false
 
 	model, err := NewDoubleHead(config)
@@ -371,11 +368,9 @@ func TestRetainedLimitSurvivesTheValidatedExtremes(t *testing.T) {
 func TestALooseDrumBendsAsDahlMeasured(t *testing.T) {
 	t.Parallel()
 
-	config := vonKarmanConfig(isolatedNonlinearConfig())
+	config := drumTunedTo(t, vonKarmanConfig(isolatedNonlinearConfig()), 110)
 	config.Strike.VelocityMPerS = 10
 	config.Strike.MalletMassKg = 0.015
-	RetuneTension(&config.Batter, 1250*(110/150.1)*(110/150.1))
-	setUniformLoss(&config.Batter, 8)
 	config.Strike.Contact.Model = ContactHertzian
 
 	model, err := NewDoubleHead(config)

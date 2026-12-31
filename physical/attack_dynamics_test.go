@@ -192,6 +192,22 @@ func TestVoiceBrightensWithVelocityWithTheAttackLayerOn(t *testing.T) {
 		)
 	}
 
+	// The shipped exponent is lower. From the softest quarter of a series to the
+	// hardest, four recorded 12-inch series gain 3.0 to 6.5 dB at 2-5 kHz and 3.4 to
+	// 10.0 at 5-10 kHz against 60-1000 Hz.
+	softLow, softMiddle, softHigh := strikeBandsDB(t, DefaultPhysicalDrum(), 0.1)
+	hardLow, hardMiddle, hardHigh := strikeBandsDB(t, DefaultPhysicalDrum(), 1)
+	gainMiddle := (hardMiddle - hardLow) - (softMiddle - softLow)
+	gainHigh := (hardHigh - hardLow) - (softHigh - softLow)
+	t.Logf("default gains %.1f dB at 2-5 kHz and %.1f at 5-10 kHz", gainMiddle, gainHigh)
+
+	if gainMiddle < 3.0 || gainMiddle > 6.5 || gainHigh < 3.4 || gainHigh > 10.0 {
+		t.Errorf(
+			"the default gains %.1f and %.1f dB, recorded 3.0 to 6.5 and 3.4 to 10.0",
+			gainMiddle, gainHigh,
+		)
+	}
+
 	for _, band := range []struct {
 		name  string
 		slope float64
@@ -205,6 +221,18 @@ func TestVoiceBrightensWithVelocityWithTheAttackLayerOn(t *testing.T) {
 // strikeBandsDB is the energy of the first 43 ms at 60-1000 Hz, 2-5 kHz and
 // 5-10 kHz.
 func strikeBandsDB(t *testing.T, config PhysicalDrum, velocity float64) (low, middle, high float64) {
+	t.Helper()
+
+	levelDB := strikeSpectrum(t, config, velocity)
+
+	return levelDB(60, 1_000), levelDB(2_000, 5_000), levelDB(5_000, 10_000)
+}
+
+// strikeSpectrum returns the energy of the first 43 ms of a strike between two
+// frequencies, in dB.
+func strikeSpectrum(
+	t *testing.T, config PhysicalDrum, velocity float64,
+) func(lowHz, highHz float64) float64 {
 	t.Helper()
 
 	// spectralMagnitudes applies a Hann window, so the strike goes in the middle:
@@ -228,18 +256,22 @@ func strikeBandsDB(t *testing.T, config PhysicalDrum, velocity float64) (low, mi
 	}
 
 	magnitudes := spectralMagnitudes(t, samples)
-	bandDB := func(lowHz, highHz float64) float64 {
-		binHz := config.SampleRateHz / fftSize
-		energy := 0.0
 
-		for index, magnitude := range magnitudes {
-			if hz := float64(index) * binHz; hz >= lowHz && hz < highHz {
-				energy += magnitude * magnitude
-			}
+	return func(lowHz, highHz float64) float64 {
+		return bandEnergyDB(magnitudes, config.SampleRateHz, lowHz, highHz)
+	}
+}
+
+// bandEnergyDB sums the bins of a real transform between two frequencies.
+func bandEnergyDB(magnitudes []float64, sampleRateHz, lowHz, highHz float64) float64 {
+	binHz := sampleRateHz / float64(2*(len(magnitudes)-1))
+	energy := 0.0
+
+	for index, magnitude := range magnitudes {
+		if hz := float64(index) * binHz; hz >= lowHz && hz < highHz {
+			energy += magnitude * magnitude
 		}
-
-		return 10 * math.Log10(energy)
 	}
 
-	return bandDB(60, 1_000), bandDB(2_000, 5_000), bandDB(5_000, 10_000)
+	return 10 * math.Log10(energy)
 }

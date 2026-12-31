@@ -5,108 +5,111 @@ import (
 	"testing"
 )
 
-// TestRetuningHoldsConstantQ is the property the tuning knob was missing.
+// drumAtPitch tunes both heads of the default together until it sounds pitchHz. This is
+// what the two tuning knobs do: tomparams.Config writes the tensions and leaves every
+// loss coefficient alone. Up to v0.2.0 it scaled those with the wave speed, which held
+// zeta and let the ring time fall only as fast as the pitch rose.
+func drumAtPitch(t *testing.T, pitchHz float64) PhysicalDrum {
+	t.Helper()
+
+	config := DefaultPhysicalDrum()
+
+	for range 20 {
+		sounds, err := PitchHz(config, testPitchWindowDB)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// The pitch of a membrane is the root of its tension; the air and the bending
+		// stiffness change that rule a little, so it takes a few steps.
+		ratio := pitchHz / sounds
+		config.Batter.TensionNPerM *= ratio * ratio
+		config.Resonant.TensionNPerM *= ratio * ratio
+	}
+
+	return config
+}
+
+// TestATighterDrumRingsShorterAsRecorded is the rule for the product, against the one
+// tom recorded at several tunings (Result 27b). Its fundamental rings 2.83 s at 118 Hz
+// and 1.11 s at 177 Hz, 2.5 times shorter for 2.2 times the tension.
 //
-// Before RetuneTension existed, the loss coefficients were absolute constants
-// quoted at one tension, so moving B.TUNE moved ζ with it: 2.20 % at the bottom
-// of its travel against 0.72 % at the top, which stretched a 300 Hz partial's
-// T60 from 0.166 s to 0.423 s. Turning the drum up therefore made it ring
-// longer as well as higher, and "it only sounds good at high B.TUNE" was partly
-// a report about that.
-func TestRetuningHoldsConstantQ(t *testing.T) {
+// The film loses the same at every tension. What grows is the sound given off, and at
+// the fundamental that is the larger part from the shipped tuning upwards.
+func TestATighterDrumRingsShorterAsRecorded(t *testing.T) {
 	t.Parallel()
 
-	reference := DefaultPhysicalDrum()
-	targetZeta := reference.Batter.Loss1MPerSecond /
-		WaveSpeedMPerS(reference.Batter)
+	// Room, mount and heads of that tom are not known, and a second reading of the slack
+	// tuning gives 3.15 s, 11 % more. Twice that is what a drum of the same size may miss.
+	const tolerance = 0.22
 
-	for _, tension := range []float64{300, 600, 1250, 2000, 3500} {
-		config := DefaultPhysicalDrum()
-		config.Resonant.Enabled = false
-		RetuneTension(&config.Batter, tension)
+	recorded := []struct{ pitchHz, t60 float64 }{{118, 2.83}, {177, 1.11}}
+	rings := make([]float64, len(recorded))
+	tensions := make([]float64, len(recorded))
 
-		modes, err := GenerateModes(config)
-		if err != nil {
-			t.Fatal(err)
+	for index, take := range recorded {
+		config := drumAtPitch(t, take.pitchHz)
+		fundamental := linearModes(t, buildDrum(t, config), 0, 1)[0]
+		rings[index], tensions[index] = fundamental.t60(), config.Batter.TensionNPerM
+
+		t.Logf("%.1f Hz at %.0f N/m rings %.2f s, recorded %.2f s",
+			fundamental.hz, tensions[index], rings[index], take.t60)
+
+		if math.Abs(rings[index]/take.t60-1) > tolerance {
+			t.Errorf("at %.0f Hz the fundamental rings %.2f s, recorded %.2f s",
+				take.pitchHz, rings[index], take.t60)
+		}
+	}
+
+	// Radiation predicts a ring shorter in proportion to the tension, a constant zeta one
+	// shorter by its root, 1.5 times. The recordings are past the former.
+	shorter, tighter := rings[0]/rings[1], tensions[1]/tensions[0]
+	if shorter < 0.9*tighter {
+		t.Errorf("%.2f times the tension shortens the ring only %.2f times", tighter, shorter)
+	}
+}
+
+// TestTensionLeavesTheFilmLossAlone separates the two parts of that rule for one mode at
+// two tensions: the film's rate stays, its zeta therefore falls as the pitch rises, and
+// the radiated part grows at least as fast as the tension.
+func TestTensionLeavesTheFilmLossAlone(t *testing.T) {
+	t.Parallel()
+
+	slack, err := GenerateModes(drumAtPitch(t, 118))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tight, err := GenerateModes(drumAtPitch(t, 177))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, order := range [][2]int{{0, 1}, {1, 1}, {2, 1}, {0, 2}} {
+		low, lowKept := modeByOrder(slack, order[0], order[1])
+		high, highKept := modeByOrder(tight, order[0], order[1])
+
+		if !lowKept || !highKept {
+			t.Fatalf("mode (%d,%d) is not in both banks", order[0], order[1])
 		}
 
-		for _, mode := range modes {
-			// The (0,1) carries the coupling correction and is deliberately
-			// outside the constant-Q band; it scales with the tuning too, which
-			// the T60 check below covers.
-			if mode.AzimuthalOrder == 0 && mode.RadialOrder == 1 {
-				continue
-			}
+		if relativeDifference(low.StructuralDecayPerSecond, high.StructuralDecayPerSecond) > 1e-12 {
+			t.Errorf("(%d,%d): the film loses %.4f /s slack and %.4f /s tight",
+				order[0], order[1], low.StructuralDecayPerSecond, high.StructuralDecayPerSecond)
+		}
 
-			zeta := mode.DecayRatePerSecond / mode.AngularFrequency
-			if zeta < targetZeta*0.9 || zeta > targetZeta*1.35 {
-				t.Fatalf(
-					"at %.0f N/m, mode (%d,%d) at %.1f Hz has zeta %.4f, want %.4f",
-					tension,
-					mode.AzimuthalOrder,
-					mode.RadialOrder,
-					mode.FrequencyHz,
-					zeta,
-					targetZeta,
-				)
-			}
+		pitch := high.FrequencyHz / low.FrequencyHz
+		tension := pitch * pitch
+		if grown := high.RadiationDecayPerSecond / low.RadiationDecayPerSecond; grown < tension {
+			t.Errorf("(%d,%d): %.2f times the tension radiates %.2f times as fast",
+				order[0], order[1], tension, grown)
 		}
 	}
 }
 
-// TestRetuningMovesPitchAndNotMuchElse states the same thing the way a player
-// would: the knob is a pitch control. T60 still falls as the pitch rises,
-// because that is what constant Q means, but it falls in proportion rather than
-// by the factor of three the drifting ζ used to add on top.
-func TestRetuningMovesPitchAndNotMuchElse(t *testing.T) {
-	t.Parallel()
-
-	fundamentalOf := func(tension float64) Mode {
-		config := DefaultPhysicalDrum()
-		config.Resonant.Enabled = false
-		RetuneTension(&config.Batter, tension)
-
-		modes, err := GenerateModes(config)
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		mode, ok := modeByOrder(modes, 0, 1)
-		if !ok {
-			t.Fatal("no fundamental")
-		}
-
-		return mode
-	}
-
-	low := fundamentalOf(600)
-	high := fundamentalOf(2400)
-
-	// Four times the tension is twice the wave speed is twice the pitch.
-	if ratio := high.FrequencyHz / low.FrequencyHz; math.Abs(ratio-2) > 0.01 {
-		t.Fatalf("2x pitch expected from 4x tension, got %.4f", ratio)
-	}
-
-	// And T60 halves, so the number of cycles it rings for is unchanged.
-	lowCycles := low.FrequencyHz / low.DecayRatePerSecond
-	highCycles := high.FrequencyHz / high.DecayRatePerSecond
-	t.Logf(
-		"(0,1) %.1f Hz T60 %.0f ms against %.1f Hz T60 %.0f ms",
-		low.FrequencyHz, t60Milliseconds(low.DecayRatePerSecond),
-		high.FrequencyHz, t60Milliseconds(high.DecayRatePerSecond),
-	)
-
-	if relative := math.Abs(highCycles/lowCycles - 1); relative > 0.02 {
-		t.Fatalf(
-			"ring length in cycles moved by %.1f%% across two octaves of tuning",
-			100*relative,
-		)
-	}
-}
-
-// TestDefaultTuningIsARackTom guards the pitch itself. At the 600 N/m this
-// shipped with, the 12-inch batter head's fundamental was 104 Hz — a floor tom,
-// and the reason the drum only read correctly near the top of B.TUNE's range.
+// TestDefaultTuningIsARackTom guards the pitch itself, with the air the head carries. At
+// the 600 N/m this once shipped with, the 12-inch batter head's fundamental was 104 Hz
+// even without that air, a floor tom.
 func TestDefaultTuningIsARackTom(t *testing.T) {
 	t.Parallel()
 

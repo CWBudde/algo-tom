@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
 
@@ -71,7 +72,7 @@ func TestDecodeConfigLeavesTheAttackOffWhereThereWasNone(t *testing.T) {
 	for version := legacyConfigVersion; version <= fittedCavityConfigVersion; version++ {
 		attack := decodeStoredConfig(t, version).Attack
 
-		want := DefaultPhysicalDrum().Attack
+		want := earlierDrum().Attack
 		want.Enabled = false
 
 		if attack != want {
@@ -91,7 +92,7 @@ func TestOldDocumentsKeepTheGainOfTheirStrike(t *testing.T) {
 	t.Parallel()
 
 	for version := legacyConfigVersion; version <= fittedCavityConfigVersion; version++ {
-		legacy := DefaultPhysicalDrum()
+		legacy := earlierDrum()
 		legacy.Version = version
 		legacy.Strike.VelocityMPerS = 3
 		legacy.Pickup.OutputGain = 0.6
@@ -108,6 +109,71 @@ func TestOldDocumentsKeepTheGainOfTheirStrike(t *testing.T) {
 
 		if decoded.Pickup.OutputGain != 0.0048 {
 			t.Errorf("version %d: output gain = %v, want 0.0048", version, decoded.Pickup.OutputGain)
+		}
+	}
+}
+
+// TestStoredDocumentsDecodeToTheirOldValues compares every field with what v0.2.0
+// decoded the same documents to, so that no default that moves later can move an old
+// drum with it. The reference file was written by that release's own decoder.
+func TestStoredDocumentsDecodeToTheirOldValues(t *testing.T) {
+	t.Parallel()
+
+	data, err := os.ReadFile(filepath.Join("testdata", "config-decoded-v0.2.0.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var decodedThen map[string]json.RawMessage
+	if err := json.Unmarshal(data, &decodedThen); err != nil {
+		t.Fatal(err)
+	}
+
+	for version := legacyConfigVersion; version < ConfigVersion; version++ {
+		var want PhysicalDrum
+		if err := json.Unmarshal(decodedThen[fmt.Sprintf("v%02d", version)], &want); err != nil {
+			t.Fatal(err)
+		}
+
+		if got := decodeStoredConfig(t, version); !reflect.DeepEqual(got, want) {
+			t.Errorf("v%d decodes to\n%#v\nbut was\n%#v", version, got, want)
+		}
+	}
+}
+
+// TestDocumentsOfV020KeepTheirDrum covers the documents the version number cannot tell
+// apart: v0.2.0 wrote version 11 too, without the fields that came later. Their absence
+// has to mean the model of that release, all of it. The file is its encoded default.
+func TestDocumentsOfV020KeepTheirDrum(t *testing.T) {
+	t.Parallel()
+
+	data, err := os.ReadFile(filepath.Join("testdata", "config-v11-v0.2.0.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := DecodeConfig(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if want := earlierDrum(); !reflect.DeepEqual(got, want) {
+		t.Errorf("a v0.2.0 document decodes to\n%#v\nwant\n%#v", got, want)
+	}
+
+	for name, isAbsent := range map[string]bool{
+		"airLoad":                   got.AirLoad == AirLoad{},
+		"strike.restitution01":      got.Strike.Restitution01 == 0,
+		"strike.contact.pulse":      got.Strike.Contact.Pulse == ContactPulseHalfSine,
+		"nonlinearity.tensionLimit": got.Nonlinearity.TensionLimit == TensionLimitConfigured,
+		"nonlinearity.coupling.form": got.Nonlinearity.Coupling.Form ==
+			CouplingLocalQuartic,
+		"attack.strengthExponent": got.Attack.StrengthExponent == 0,
+		"attack.tiltDbPerOctave":  got.Attack.TiltDBPerOctave == 0,
+		"pickup.model":            got.Pickup.Model == PickupTwoTerm,
+	} {
+		if !isAbsent {
+			t.Errorf("a v0.2.0 document acquired %s", name)
 		}
 	}
 }

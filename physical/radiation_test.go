@@ -5,10 +5,10 @@ import (
 	"testing"
 )
 
-// onAxisConfig puts the microphone on the head's axis and switches the
+// onAxisConfig puts the two-term microphone on the head's axis and switches the
 // near-field term off, which isolates the far-field weight.
 func onAxisConfig() PhysicalDrum {
-	config := DefaultPhysicalDrum()
+	config := earlierDrum()
 	config.Pickup.Radius01 = 0
 	config.Pickup.AngleRad = 0
 	config.Pickup.NearFieldScale = 0
@@ -204,11 +204,14 @@ func TestFarFieldMomentMatchesTheClosedForm(t *testing.T) {
 // With the far-field weight alone a 12-inch head below 600 Hz is so nearly a
 // monopole that the whole (1,1) family is inaudible, which is right for a distant
 // microphone and wrong for the close one a tom is actually recorded with.
+//
+// This is about PickupTwoTerm. PickupRayleigh, the default, has no separate near-field
+// term, and TestRayleighPickupMatchesBoundaryElements holds its balance.
 func TestNearFieldTermCarriesTheNonAxisymmetricModes(t *testing.T) {
 	t.Parallel()
 
 	firstOvertoneLevel := func(scale float64) float64 {
-		config := DefaultPhysicalDrum()
+		config := earlierDrum()
 		config.Pickup.NearFieldScale = scale
 		modes, err := GenerateModes(config)
 		if err != nil {
@@ -234,7 +237,7 @@ func TestNearFieldTermCarriesTheNonAxisymmetricModes(t *testing.T) {
 	}
 
 	farFieldOnly := firstOvertoneLevel(0)
-	shipped := firstOvertoneLevel(DefaultPhysicalDrum().Pickup.NearFieldScale)
+	shipped := firstOvertoneLevel(earlierDrum().Pickup.NearFieldScale)
 	t.Logf(
 		"(1,1) relative to (0,1): far field alone %.1f dB, shipped %.1f dB",
 		farFieldOnly,

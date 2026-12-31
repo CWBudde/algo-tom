@@ -139,11 +139,15 @@ func TestPaperDataCavityBranchesInterlace(t *testing.T) {
 		t.Fatalf("first curve is scale %v, want the uncoupled 0", curves[0].StiffnessScale)
 	}
 
+	// The branches are peaks on the grid of the figure, so each is known to one step.
+	// The interlacing itself is exact.
+	grid := data.CavityResponse.FrequencyHz
+	step := grid[1] / grid[0]
 	previousRatio := 0.0
 
 	for index, curve := range curves {
-		if curve.LowerBranchHz < uncoupledLower ||
-			curve.LowerBranchHz > uncoupledUpper {
+		if curve.LowerBranchHz < uncoupledLower/step ||
+			curve.LowerBranchHz > uncoupledUpper*step {
 			t.Errorf(
 				"scale %v: lower branch %.2f Hz outside the interlacing bound [%.2f, %.2f]",
 				curve.StiffnessScale,

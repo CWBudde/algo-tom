@@ -80,10 +80,25 @@ func TestNaturalFrequencyMembraneRatio(t *testing.T) {
 	}
 }
 
+// On both drums: the air a mode carries stores energy and loses none, so it slows the
+// film's loss by the mass ratio and touches nothing else in the sum.
 func TestModalLossLawAndCorrection(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	for name, config := range map[string]PhysicalDrum{
+		"v0.2.0":  earlierDrum(),
+		"default": DefaultPhysicalDrum(),
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assertModalLossLaw(t, config)
+		})
+	}
+}
+
+func assertModalLossLaw(t *testing.T, config PhysicalDrum) {
+	t.Helper()
+
 	config.Batter.ModeDecayCorrections = []ModeDecayCorrection{{
 		AzimuthalOrder:     0,
 		RadialOrder:        1,
@@ -95,9 +110,10 @@ func TestModalLossLawAndCorrection(t *testing.T) {
 	}
 
 	first := modes[0]
-	wantStructural := config.Batter.Loss0PerSecond +
+	wantStructural := (config.Batter.Loss0PerSecond +
 		config.Batter.Loss1MPerSecond*first.WavenumberPerM +
-		config.Batter.Loss2M2PerSecond*first.WavenumberPerM*first.WavenumberPerM
+		config.Batter.Loss2M2PerSecond*first.WavenumberPerM*first.WavenumberPerM) /
+		(1 + first.AddedMassRatio)
 	if first.StructuralDecayPerSecond != wantStructural {
 		t.Fatalf(
 			"first structural decay = %v, want three-parameter law %v",
@@ -194,7 +210,20 @@ func TestModeCorrectionCannotMakeDecayNegative(t *testing.T) {
 func TestGenerateModesOrderingPairsAndNormalization(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
+	for name, config := range map[string]PhysicalDrum{
+		"v0.2.0":  earlierDrum(),
+		"default": DefaultPhysicalDrum(),
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			assertModeBasis(t, config)
+		})
+	}
+}
+
+func assertModeBasis(t *testing.T, config PhysicalDrum) {
+	t.Helper()
+
 	config.Batter.TensionAsymmetry = TensionAsymmetry{}
 	modes, err := GenerateModes(config)
 	if err != nil {
@@ -224,7 +253,11 @@ func TestGenerateModesOrderingPairsAndNormalization(t *testing.T) {
 		boundarySlope := math.Jn(mode.AzimuthalOrder+1, mode.BesselZero)
 		expectedMass := config.Batter.SurfaceDensityKgPerM2 *
 			expectedAngularIntegral * config.Batter.RadiusM * config.Batter.RadiusM *
-			boundarySlope * boundarySlope / 2
+			boundarySlope * boundarySlope / 2 * (1 + mode.AddedMassRatio)
+		if (mode.AddedMassRatio > 0) != (config.AirLoad.MassScale > 0) {
+			t.Errorf("mode %d carries %v of its mass in air at a mass scale of %v",
+				index, mode.AddedMassRatio, config.AirLoad.MassScale)
+		}
 		if relativeDifference(mode.ModalMassKg, expectedMass) > 1e-14 {
 			t.Errorf("mode %d mass = %.15g, analytic normalization = %.15g", index, mode.ModalMassKg, expectedMass)
 		}

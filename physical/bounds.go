@@ -9,19 +9,16 @@ import "math"
 // bounds derived. They are now derived. See PLAN.md N12b.
 const (
 	// attackLevelRelativeCeiling is the level at which the attack layer *on its
-	// own* reaches 0 dBFS at the shipped output gain and velocity 1. Above it
-	// every setting is guaranteed to clip whatever the modal bank does, so the
-	// range carries no further information.
+	// own* reaches 0 dBFS at velocity 1, on the shipped drum that needs the most.
+	// Above it every setting is guaranteed to clip whatever the modal bank does, so
+	// the range carries no further information.
 	//
-	// Measured at 0.1643 on the shipped bank, where the layer contributes 6.0860
-	// per unit, and rounded up. It was 0.15, the ATK.L knob's own maximum, until a
-	// full strike went from 3 to 10 m/s: the layer follows the contact force, which
-	// rose 10.5 dB, and the output gain came down by 11.5. The knob now ends below
-	// this ceiling.
+	// Measured at 0.1643 on the default of v0.2.0, where the layer contributes 6.0860
+	// per unit, and rounded up. The present default gets there at 0.0400: its strike
+	// carries more, its film loses less and its gain is higher. The ceiling stays with
+	// the older drum because documents written for it carry levels up to 0.15.
 	//
-	// It is a property of the shipped bank and gain. A recalibration must
-	// re-derive it; TestValidatedLevelCeilingsAreMeasuredBounds fails if it
-	// drifts.
+	// TestValidatedLevelCeilingsAreMeasuredBounds re-derives it.
 	attackLevelRelativeCeiling = 0.165
 
 	// pickupOutputGainCeiling is 100x the calibrated gain.
@@ -33,7 +30,7 @@ const (
 	// rather than only describing today's. The multiplication is written out so
 	// that moving the calibrated gain moves the ceiling with it, and a test
 	// pins the two together.
-	pickupOutputGainCeiling = 100 * 0.00128
+	pickupOutputGainCeiling = 100 * 0.00156
 )
 
 // configBounds is the one place a validated *constant* range is written down.
@@ -66,7 +63,10 @@ var configBounds = map[string]struct{ low, high float64 }{
 	"strike.hardness01":    {0, 1},
 	"strike.restitution01": {0, 1},
 
-	"strike.contact.stiffnessNPerMAlpha": {1, 1e12},
+	// Six times what Hertz's formula gives for a rigid bead of 5 mm on polyester. At
+	// 1e10 the capped substeps no longer resolve the contact at 44.1 kHz, and the head
+	// takes 2.7 times the energy the stick had; at 1e12 the default drum overflowed.
+	"strike.contact.stiffnessNPerMAlpha": {1, 3e9},
 	"strike.contact.exponent":            {1, 4},
 	"strike.contact.hysteresisSPerM":     {0, 1},
 	"strike.contact.maxDurationSeconds":  {1e-4, 0.5},

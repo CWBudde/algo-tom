@@ -45,8 +45,8 @@ const (
 
 var specs = []Spec{
 	ParamDiameter:        Exp("physicalTom.diameter", "SIZE", "head diameter", "m", 0.16, 0.50, 0.3048, 3),
-	ParamBatterTension:   Exp("physicalTom.batterTension", "B.TUNE", "batter head tension", "N/m", 300, 3500, 1250, 0),
-	ParamResonantTension: Exp("physicalTom.resonantTension", "R.TUNE", "resonant head tension", "N/m", 300, 3500, 1040, 0),
+	ParamBatterTension:   Exp("physicalTom.batterTension", "B.TUNE", "batter head tension", "N/m", 470, 5470, 1953, 0),
+	ParamResonantTension: Exp("physicalTom.resonantTension", "R.TUNE", "resonant head tension", "N/m", 470, 5470, 1625, 0),
 	ParamDamping:         Exp("physicalTom.damping", "DAMP", "head damping scale", "", 0.25, 4, 1, 2),
 	ParamStrikeRadius:    Lin("physicalTom.strikeRadius", "HIT.R", "strike radius", "", 0, 0.95, 0.30, 2),
 	ParamStrikeAngle:     Lin("physicalTom.strikeAngle", "HIT.A", "strike angle", "°", -180, 180, 0.2*180/math.Pi, 0),
@@ -54,13 +54,13 @@ var specs = []Spec{
 	ParamShellDepth:      Exp("physicalTom.shellDepth", "DEPTH", "shell depth", "m", 0.05, 0.60, 0.20, 3),
 	ParamCavityCoupling:  Lin("physicalTom.cavityCoupling", "AIR", "cavity coupling", "", 0, 1, 1, 2),
 	ParamNonlinearity:    Lin("physicalTom.nonlinearity", "NLIN", "nonlinear tension amount", "", 0, 2, 1, 2),
-	ParamPickupRadius:    Lin("physicalTom.pickupRadius", "MIC.R", "pickup radius", "", 0, 0.95, 0.32, 2),
+	ParamPickupRadius:    Lin("physicalTom.pickupRadius", "MIC.R", "pickup radius", "", 0, 0.95, 0.65, 2),
 	ParamPickupAngle:     Lin("physicalTom.pickupAngle", "MIC.A", "pickup angle", "°", -180, 180, 0.6*180/math.Pi, 0),
 	ParamQuality:         Choice("physicalTom.quality", "QUAL", "quality tier", []string{"Draft", "Standard", "High"}, 1),
 	ParamAsymmetry:       Lin("physicalTom.asymmetry", "ASYM", "degenerate mode split", "%", 0, 2, 0.4, 2),
 	ParamAsymmetryAxis:   Lin("physicalTom.asymmetryAxis", "AXIS", "tension asymmetry axis", "°", -90, 90, 0, 0),
 	ParamDampingTilt:     Lin("physicalTom.dampingTilt", "D.TILT", "damping frequency tilt", "", 0, 3, 1, 2),
-	ParamAttackLevel:     Lin("physicalTom.attackLevel", "ATK.L", "attack layer level", "", 0, 0.15, 0.05, 3),
+	ParamAttackLevel:     Lin("physicalTom.attackLevel", "ATK.L", "attack layer level", "", 0, 0.04, 0.008, 3),
 	ParamAttackTone:      Exp("physicalTom.attackTone", "ATK.T", "attack layer centre", "Hz", 500, 8000, 4000, 0),
 }
 
@@ -171,12 +171,12 @@ func Config(values01 []float64, decayAmount, sampleRateHz float64) (physical.Phy
 
 	config.Batter.RadiusM = diameterM / 2
 	config.Resonant.RadiusM = diameterM / 2
-	// RetuneTension, not a bare assignment: the loss coefficients in the default
-	// config are quoted at its tension, so writing a new tension over them would
-	// leave ζ — and with it the whole decay calibration — drifting with the
-	// tuning knob. It used to, by a factor of three across B.TUNE's travel.
-	physical.RetuneTension(&config.Batter, value(ParamBatterTension))
-	physical.RetuneTension(&config.Resonant, value(ParamResonantTension))
+	// The loss coefficients stay as they are: at a given wavenumber the film loses
+	// the same whatever the tension, and the part that does grow with it, radiation,
+	// is computed from the tension itself. So a tighter drum rings shorter, as the
+	// recorded ones do.
+	config.Batter.TensionNPerM = value(ParamBatterTension)
+	config.Resonant.TensionNPerM = value(ParamResonantTension)
 
 	// DAMP scales every loss rate together; the strip DEC knob then trims them
 	// all by its documented reciprocal 0.5×–1.5× time scale. D.TILT is applied

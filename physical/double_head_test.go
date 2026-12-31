@@ -136,7 +136,19 @@ func TestDoubleHeadStrikeExcitesResonantHead(t *testing.T) {
 func TestDoubleHeadLosslessEnergyExchangeIsConservative(t *testing.T) {
 	t.Parallel()
 
-	config := losslessDoubleHeadConfig()
+	for name, config := range shippedAndEarlier() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			config.Nonlinearity.Enabled = false
+			checkLosslessExchange(t, withoutLosses(config))
+		})
+	}
+}
+
+func checkLosslessExchange(t *testing.T, config PhysicalDrum) {
+	t.Helper()
+
 	model, err := NewDoubleHead(config)
 	if err != nil {
 		t.Fatal(err)
@@ -398,9 +410,26 @@ func TestDoubleHeadRenderDoesNotAllocate(t *testing.T) {
 func losslessDoubleHeadConfig() PhysicalDrum {
 	config := DefaultPhysicalDrum()
 	config.Nonlinearity.Enabled = false
+
+	return withoutLosses(config)
+}
+
+// shippedAndEarlier are the two drums a property of the engine has to hold on: the
+// shipped one with its air load, film and free tension, and the one before it.
+func shippedAndEarlier() map[string]PhysicalDrum {
+	return map[string]PhysicalDrum{
+		"shipped": DefaultPhysicalDrum(),
+		"earlier": earlierDrum(),
+	}
+}
+
+// withoutLosses takes out everything that dissipates. Radiation is a loss too, and
+// the air's mass, which is none, stays.
+func withoutLosses(config PhysicalDrum) PhysicalDrum {
 	silenceLosses(&config.Batter)
 	silenceLosses(&config.Resonant)
 	config.Cavity.LossPerSecond = 0
+	config.AirLoad.RadiationScale = 0
 
 	return config
 }
