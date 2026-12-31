@@ -128,6 +128,8 @@ func TestMeasureStrikeReportsWhatTheHeadTook(t *testing.T) {
 	t.Parallel()
 
 	config := DefaultPhysicalDrum()
+	config.Strike.MalletMassKg = 0.015
+	config.Strike.VelocityMPerS = 10
 	config.Strike.Contact.Model = ContactHertzian
 
 	report, err := MeasureStrike(config, 0.5)

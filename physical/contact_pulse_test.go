@@ -55,8 +55,20 @@ const (
 	wagnerFortePeakN     = 89.2
 )
 
-func measuredPulseDrum() PhysicalDrum {
+// halfSineDrum strikes with 15 g at 10 m/s, no rebound and the plain half-sine. It says
+// so, rather than trusting the default to stay that way.
+func halfSineDrum() PhysicalDrum {
 	config := DefaultPhysicalDrum()
+	config.Strike.MalletMassKg = 0.015
+	config.Strike.VelocityMPerS = 10
+	config.Strike.Restitution01 = 0
+	config.Strike.Contact.Pulse = ContactPulseHalfSine
+
+	return config
+}
+
+func measuredPulseDrum() PhysicalDrum {
+	config := halfSineDrum()
 	config.Strike.Contact.Pulse = ContactPulseMeasured
 
 	return config
@@ -109,11 +121,7 @@ func levelReImpulseDB(force []float64, sampleRateHz, frequencyHz float64) float6
 func TestTheZeroValuePulseIsTheHalfSine(t *testing.T) {
 	t.Parallel()
 
-	config := DefaultPhysicalDrum()
-	if config.Strike.Contact.Pulse != ContactPulseHalfSine ||
-		config.Strike.Restitution01 != 0 {
-		t.Fatal("the default drum no longer strikes with the plain half-sine")
-	}
+	config := halfSineDrum()
 
 	for _, velocity01 := range []float64{0, 0.3, 1} {
 		seconds := 0.008 - 0.0025*velocity01
@@ -211,7 +219,7 @@ func TestMeasuredPulseHasWagnersForceSpectrum(t *testing.T) {
 	}
 
 	measured := deviationDB(measuredPulseDrum())
-	shipped := deviationDB(DefaultPhysicalDrum())
+	shipped := deviationDB(halfSineDrum())
 	t.Logf("rms deviation up to 1.5 kHz: measured pulse %.1f dB, half-sine %.1f dB",
 		measured, shipped)
 
@@ -294,7 +302,7 @@ func TestRestitutionScalesThePrescribedImpulseOnly(t *testing.T) {
 	t.Parallel()
 
 	for _, pulse := range []ContactPulse{ContactPulseHalfSine, ContactPulseMeasured} {
-		config := DefaultPhysicalDrum()
+		config := halfSineDrum()
 		config.Strike.Contact.Pulse = pulse
 		_, dead := peakAndSum(prescribedForce(config, 0.6))
 
@@ -309,6 +317,8 @@ func TestRestitutionScalesThePrescribedImpulseOnly(t *testing.T) {
 
 	// The Hertzian stick finds its own rebound.
 	config := hertzianDrum()
+	config.Strike.Restitution01 = 0
+	config.Strike.Contact.Pulse = ContactPulseHalfSine
 	plain, _ := contactForceSequence(t, config, 1)
 	config.Strike.Restitution01 = 0.8
 	config.Strike.Contact.Pulse = ContactPulseMeasured
@@ -377,7 +387,7 @@ func TestMeasuredPulseLeavesNoZeroOnTheSecondMode(t *testing.T) {
 		return lowest
 	}
 
-	halfSine, measured := worst(DefaultPhysicalDrum()), worst(measuredPulseDrum())
+	halfSine, measured := worst(halfSineDrum()), worst(measuredPulseDrum())
 	t.Logf("worst (1,1) drive over velocity 0.2 to 1: half-sine %.1f dB, measured %.1f dB",
 		halfSine, measured)
 
