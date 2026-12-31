@@ -40,12 +40,14 @@ is a mode of zero frequency and is the whole of the old lumped model. Note that
 \(j'_{01} = 3.8317\) is the first \_positive_ zero of \(J_0' = -J_1\) and is a
 different, non-degenerate mode.
 
-**Axially uniform only, deliberately.** An axial order \(l\) would make the
-pressure vary along the shell, and the coupling coefficient would then be \(+1\)
-at the batter head and \((-1)^l\) at the resonant one instead of the same at
-both — a different and larger change than this. The first axial mode also sits at
-\(c/2L = 858\) Hz for the shipped 0.2 m depth, above the transverse modes this
-exists to add. This is a first cut, not the complete cavity.
+**Axially uniform, plus the mass of the rest.** An axial order \(l\) makes the
+pressure vary along the shell, with a coupling of \(+1\) at the batter head and
+\((-1)^l\) at the resonant one. The first axial mode sits at \(c/2L = 858\) Hz for
+the shipped 0.2 m depth, and this document used to conclude that the family could
+be left out. It cannot: far below its resonance a mode is a mass, and all orders
+\(l \ge 1\) together are the inertia of the air column between the heads. `AirLoad`
+adds that mass; see [The air the heads have to
+move](#the-air-the-heads-have-to-move).
 
 At the shipped 12-inch radius the retained six states are
 
@@ -99,10 +101,10 @@ verbatim in that case. For every other cavity mode the radial integral
 J*m\!\left(j'*{m\nu}\frac{r}{R}\right) r\,\mathrm{d}r
 \]
 
-has no clean closed form — the two Bessel functions have different arguments and
-different boundary conditions, so the Lommel collapse the swept area enjoys does
-not happen — and is evaluated by 96-point Gauss-Legendre quadrature once per
-coupled pair when the model is built. Nothing in `Render` touches it. A test
+is evaluated by 96-point Gauss-Legendre quadrature once per coupled pair when the
+model is built. (It has a closed form as well,
+\(z J_{m+1}(z) J_m(j')/(z^2-j'^2)\), because \(J_m(z) = 0\) collapses this Lommel
+integral too. An earlier version of this section said it had none.) Nothing in `Render` touches it. A test
 checks the quadrature against the analytic swept area at \(j' = 0\), where they
 must agree; they do, to \(2\times10^{-16}\).
 
@@ -205,9 +207,10 @@ shell,
 
 with the diverted fraction \(1/(\omega^2M_aC_a)\) falling as \(1/f^2\) above
 \(f_H\), and three 10 mm vents giving \(f_H = 55.8\) Hz and about 14 %. A
-typical single vent therefore softens the effective stiffness by a few per cent
-at the fundamental and less at every higher mode, where a twelvefold reduction
-would need roughly **92 %** of the flow diverted. The vent is not the mechanism.
+twelvefold reduction would need roughly **92 %** of the flow diverted, so the vent
+is not the mechanism. It does not even have the right sign: above \(f_H\) the plug
+moves against the pressure and makes the cavity stiffer, by 4.8 % at 150 Hz for
+the 10 mm vent. An earlier version of this section called that a softening.
 
 #### Shell flex is arithmetically impossible
 
@@ -256,10 +259,12 @@ drum**:
 [Fischer, _Modal Analysis of a Snare Drum_, Illinois 2014](https://courses.physics.illinois.edu/phys406/sp2017/Student_Projects/Spring14/Matthew_Fischer_Physics_406_Final_Project_Sp14.pdf)
 found 186 Hz with one head and 215 Hz after adding the resonant head at unchanged
 tuning. `cavity_split_test.go` says as much in its first line, and its
-\([1.10, 1.20]\) acceptance window is a snare's. A snare is a **leakier enclosure
-than a tom** — vent, snare beds, throw-off slots — and recomputing Fischer's
-instrument from first principles over-predicts its split by **4.3–8.7×**, which
-is what a wrong anchor looks like rather than what wrong physics looks like.
+\([1.10, 1.20]\) acceptance window comes from there. **1.16 is not a doublet ratio.**
+186 Hz is a head with nothing below it and 215 Hz is the lower branch of the same
+head with a second one fitted; Fischer never names an upper branch. This document
+also explained the small number by a snare being "a leakier enclosure than a tom".
+Snares do not show that: Wagner's has its branches at 240 and 366 Hz, a ratio of
+1.53.
 
 Two of the tom measurements the fit should have used:
 
@@ -274,8 +279,13 @@ Two of the tom measurements the fit should have used:
   altogether. Recompute from the source before committing either to code, and do
   not cite them as measurements of his.
 
-**How Fischer's two numbers map onto the doublet is itself ambiguous**, and this
-document used to assert one reading. 186 → 215 was taken here as
+**Interlacing does not forbid the reading above, and was used here as if it did.**
+What follows in this paragraph is the older argument. It holds between two heads
+without air. A single head on an open shell drags the whole air plug along, so
+fitting the second head raises its frequency by a third or so, and 215 against 186
+is a lower branch against a single head.
+
+This document used to assert one reading. 186 → 215 was taken here as
 \(f_\mathrm{upper}/f_\mathrm{lower}\); but the interlacing argument below says
 the lower branch is pinned between the two heads' uncoupled fundamentals and
 cannot carry a 16 % rise, so 215 could equally be the upper branch against a
@@ -301,9 +311,9 @@ is small:
   forbids and which is above the rigid ceiling. Shipping \(s = 1\) therefore
   ships a pinned parameter — itself a finding, because something else is about
   3 % short.
-- **The interleaving constraint is unmet, and it is the stronger one.** The same
-  passage puts the **(1,1) at 179 Hz, _between_ the two (0,1) branches**. The
-  model does not reproduce that ordering at any stiffness scale.
+- **The interleaving constraint is met.** The same passage puts the **(1,1) at 179
+  Hz, _between_ the two (0,1) branches**. An earlier version said the model does not
+  reproduce that ordering at any stiffness scale; it does above about 0.45.
 - **The glide gets diluted.** The cavity adds stiffness the strike does not
   modulate, so raising \(s\) shrinks the Berger shift: coupled loud-hit glide
   falls from ~52 cents at 0.083 to ~37 at \(s = 1\), against tom measurements of
@@ -318,8 +328,9 @@ is small:
 Two consequences of the rank-one coupling bound what any choice of \(s\) can do:
 
 - Only the **stiffened** branch moves appreciably. Eigenvalue interlacing keeps
-  the lower branch between the two heads' uncoupled (0,1) frequencies, so the
-  quantity to fit is the separation between the branches, not the absolute
+  the lower branch between the two heads' own (0,1) frequencies, as they are with
+  the other head held still and not as they are on an open shell. The quantity to
+  fit is the separation between the branches, not the absolute
   position of the audible one.
 - Every \(m>0\) mode has zero swept area, so \(s\) has no effect on them through
   the uniform mode at all — exactly. It does act on them through the transverse
@@ -327,9 +338,166 @@ Two consequences of the rank-one coupling bound what any choice of \(s\) can do:
   so they change the shape of the response near their own frequencies rather than
   the doublet the fit is made against.
 
-The two-head coupling loss that damps the (0,1) is a separate mechanism,
-calibrated in [`physical-calibration.md`](physical-calibration.md), and is
-unaffected by any of this — the lumped cavity is not where that loss comes from.
+The loss that damps the (0,1) is radiation, and it belongs to one of the two
+branches only; see [Radiation belongs to the pair](#radiation-belongs-to-the-pair).
+
+## The air the heads have to move
+
+`AirLoad` adds the air that moves with the heads and the sound they radiate. It is
+off by default, and off it changes no sample. Both fields are scales on computed
+values: nothing in this section is fitted to a drum.
+
+### Mass, per mode
+
+A film weighs 0.25–0.5 kg/m² and a 12-inch (0,1) drags about 0.2 kg/m² of air. Two
+fields contribute.
+
+**Outside**, the drum is a closed rigid cylinder with moving ends. A
+boundary-element solution of that body gives the added density as a multiple of
+\(\rho R\), and it hardly depends on the depth (0.4 to 3 radii move it by 0.4 %):
+
+| mode  | closed cylinder | infinite baffle |
+| ----- | --------------- | --------------- |
+| (0,1) | 0.630           | 0.746           |
+| (0,2) | 0.232           | 0.262           |
+| (1,1) | 0.314           | 0.330           |
+| (2,1) | 0.219           | 0.226           |
+| (3,1) | 0.171           | 0.175           |
+
+`exteriorMassCoefficient` is
+\((1 + 1/(2 + 3m + (n-1)(2.6 - 1.2/(1+m/2))))/z\), within 1 % of the solution up to
+\(m = 8\). The baffled column agrees with an independent Hankel integral.
+
+**Inside**, each radial family \(j'\) of the cylinder is a closed tube. Summed over all
+axial orders its reaction on a head is \(\rho\coth(kL)/k\), \(k = j'/a\), of which the
+retained \(l = 0\) oscillator already carries \(\rho/(k^2L)\). The rest is mass. For
+the uniform family it is \(\rho L/3\) per head.
+
+With \(\mu_i\) the ratio of air to film, the mode's mass grows by \(1+\mu_i\) and its
+frequency falls by \(\sqrt{1+\mu_i}\). Strike acceleration, tension stiffness,
+coupling gains and stored energy follow from the mass; the structural loss rate
+falls by \(1+\mu_i\), since air stores energy and the loss law describes the film.
+
+### Mass, shared by the two heads
+
+Moving the same way, two heads carry the whole air column; moving against each
+other, a third of it. No mass per mode can say that. The tube's reaction of one
+head on the other is \(\rho/(k\sinh kL)\), less the oscillator's share, which is
+
+\[
+X_c = -\frac{\rho}{N_c}\left(\frac{1}{k^2L} - \frac{1}{k\sinh kL}\right),
+\qquad X_{(0,0)} = -\frac{\rho L}{6\,\pi a^2},
+\]
+
+a mass on the flow \(U_c = \sum_i \widetilde C_{ic}\dot q_i\) that already drives
+cavity mode \(c\) (\(N_c\) is the norm of its shape over the disc). The uniform mode
+also gets the exterior mass one end makes at the other,
+\(\rho/4\pi D\) with \(D = 1.52a + 1.10L\). The per-mode masses are reduced by
+\(X_c\widetilde C_{ic}^2\), so the diagonal stays what the field says.
+
+For the transverse modes this matters as soon as the cavity has its full stiffness.
+\(l = 0\) alone overstates how strongly the heads pull on each other, by 2.3 times for
+the (1,1) at the default size, and then the model cannot place two (1,1) lines as
+close together as Richardson measured them.
+
+**What the reduction loses.** `cmd/predict-doublet` keeps the complete mass matrix.
+Against it the reduced model reads the lower branch 0.3–0.8 % high (at most 13
+cents) and the upper one 2–4 %, on the 12-inch default, an 8x8, Gärder's 14-inch tom
+and Wagner's snare. The missing terms are the ones between radial orders on one
+head. Above about half the first axial resonance the static mass is too small.
+
+### Radiation belongs to the pair
+
+A body small against the wavelength radiates through its net volume flow. The two
+heads of the default drum lose 31 /s when both move inward and 3.7 /s when they
+move the same way, where one head alone loses 17.5 (boundary elements). In the low
+limit one head alone gives
+
+\[
+\gamma = \frac{\rho T}{2c\sigma^2},
+\]
+
+for every \((0,n)\), independent of the size. So a loss assigned to a mode of one
+head cannot be right for both branches.
+
+The net-flow part is the impedance of a pulsating sphere, a resistance
+\(\rho c/4\pi r_0^2\) in parallel with a mass \(\rho/4\pi r_0\). Its resistance is
+\(\rho\omega^2/4\pi c\) at low frequency and levels off at \(\omega = c/r_0\). A
+constant resistance would be right at one frequency only and leave the higher
+\((0,n)\) almost undamped. \(r_0 = 0.56a + 0.475L\) follows the boundary-element
+mutual resistance to 3 % below \(ka = 0.5\); above that the true one falls faster.
+The sphere's mass also reproduces how the mutual mass falls with frequency.
+**No mass counts twice**: \(X_{(0,0)}\) is the static mass less \(\rho/4\pi r_0\), so the
+sum at low frequency is the static mass whatever `RadiationScale` is.
+
+What is left acts on each mode by itself: the pair's dipole part for \(m = 0\), and
+for \(m > 0\) the baffled radiation integral times 0.70, the mean of the solution
+over \(m \le 3\) and \(ka < 1.6\) (it runs from 0.62 to 0.78).
+
+### The solve, and why it stays passive
+
+The load is in series with the cavity modes, so it costs no states in the
+\(k \times k\) system. With \(g_c = 2X_c/\Delta t + G_c\), \(G_0 = R/(1 + R\Delta t/2M)\),
+and \(A_c = 2/\Delta t + \lambda + \omega_c^2\Delta t/2\), row \(c\) has \(K_c + A_cg_c\) in
+place of \(K_c\), and the old flow moves to the right-hand side.
+
+- Force and flow use the same coefficients, so the midpoint rule gives the exact
+  balance: the change of film, spring, column and sphere energy is minus the losses.
+- \(R \ge 0\) and the per-mode rates are not negative.
+- \(X_c\) may be negative, but the kinetic energy may not. That holds when the largest
+  eigenvalue of \(Y G Y\) is below 1, with \(Y = \sqrt{-X}\) and
+  \(G_{cb} = \sum_i \widetilde C_{ic}\widetilde C_{ib}/m_i\). `limitMass` checks it when the
+  drum is built and reduces \(X\) if it has to, which only light heads on a pipe
+  need. The same condition makes every pivot of the elimination positive.
+
+The render costs 2–3 % more.
+
+A head whose cavity is off or uncoupled, and `SingleHead`, is taken to stand on an
+open shell: its air column is \(L + 0.61a\) long and moves with it.
+
+### Against published drums
+
+Nothing is fitted. Tensions come from the (1,1) lines.
+
+| drum                                   | quantity              | measured            | with air              | without       |
+| -------------------------------------- | --------------------- | ------------------- | --------------------- | ------------- |
+| 8 single heads (three sources)         | (0,1)                 | 88–188 Hz           | −12 to +34 cents      | +239 to +439  |
+| Kettledrum, known tension (Rhaouti)    | (1,1)–(5,1)           | 147/221/288/357/424 | 148/221/291/358/424   | 216–495       |
+| Kettledrum, radiation only (Christian) | T60 (1,1)/(2,1)/(3,1) | 0.8/1.8/4.6 s       | 0.9/2.2/6.0 s         |               |
+| Wagner, 14x5 in snare, two heads       | (0,1) branches        | 240 / 366 Hz        | 239 / 364 Hz          | 236 / 406     |
+| Gärder, 14 in and 15 in tom, two heads | lower (0,1)           | 116, 129 Hz         | 122, 127 Hz           | 132, 139      |
+| Richardson, 12x9 in tom, ten tunings   | lower (0,1)           |                     | −2.2 %, scatter 0.8 % | +3.5 %, 0.8 % |
+
+(Two-headed rows at stiffness scale 1, resonant film 0.353 kg/m².) The kettledrum's
+(4,1) and (5,1) come out longer than published, and its (0,1) at 0.27 s against
+0.06; a cylinder is not a kettle.
+
+The recordings also show the lossy upper branch. Tuned to the 134 Hz fundamental of
+a 12x8 in tom, the model puts it at 251 Hz with a T60 of 0.22 s. That set has a
+partial at 251 Hz with 0.24 s.
+
+### Is the stiffness scale 1?
+
+The rule for this was written down before the numbers. On the single heads and on
+Wagner's snare the answer is yes: at 0.5 Wagner's branches are 86 and 280 cents low,
+at 0.083 209 and 640. On two-headed toms a gap remains.
+
+- **Richardson's ten tunings: undecided.** The scatter over the tunings is 0.8 % at 1
+  and 4.9 % at 0.083, but the mean is −2.2 % where the rule asked for 2.0, and it
+  would shrink further at scales above the ceiling.
+- **Castro's 12x10 in grid (doi:10.5281/zenodo.22783358, 144 states): not
+  confirmed.** The equally tuned states test the mass alone, since the scale has no
+  effect there. The (0,1) comes out 66 cents low with the air and 44 cents high
+  without it, so by the rule the full mass is refuted on this set. In the unequal
+  states the best scale is 1.6 with the air, above the ceiling, and 0.5–0.6
+  without. At 1 the mean is −55 cents, no worse than in the equal states.
+
+Both sets reject 0.083, by 266 cents with the air and 134 without. The supported
+reading is that the air spring is the rigid one and that two-headed toms have
+something else that lifts the in-phase (0,1) by 2–4 %. It is absent from single
+heads, and it does not depend on the tuning ratio. One candidate is the shell. Two
+heads moving the same way push a hanging drum back and forth, and 3 kg of shell and
+hardware raise that mode by about 25 cents. That is an estimate and not in the model.
 
 The stored mechanical energy is
 
@@ -449,6 +617,15 @@ default is therefore at the physical floor rather than a factor of eleven below 
 target: a real shell with a vent and unsealed wood loses more, but the head modes'
 \(\zeta\) was never the right yardstick for an air mode.
 
+**A public recording gives a ceiling.** Wijnand et al. (2026,
+doi:10.46298/jtcam.13030, data doi:10.5281/zenodo.22344228) put a microphone inside
+a 32.4 cm tom whose lower head is a loudspeaker. The transverse air mode near 686 Hz
+rings for a median 0.56 s, a total loss of 25 /s. The model of that drum with `AirLoad`
+on puts the mode at 658 Hz and gives 0.57 s for \(\lambda = 20\) and a head loss of
+\(d_1 = 0.15\) m/s, or 0.63 s for 25 without any head loss. So \(\lambda\) of a real shell
+lies between 5 and about 20, and the upper end includes whatever the loudspeaker
+cone absorbs.
+
 **How far above that floor a real shell sits cannot be read from the repository.**
 Three paths would add to it, and the arithmetic above settles none of them, because all of it is
 about **stiffness** and a leak's compliance is a different question from its
@@ -471,7 +648,7 @@ dissipation:
   both heads, and inventing them would make them indistinguishable from errors
   elsewhere.
 
-**So \(\lambda\) stays at 5 and this section stays open.** Choosing a number to
+**The default is still 5; 10, the middle of that bracket, is the better value.** Choosing a number to
 flatten the 630 Hz band would be fitting the one free parameter in the region to
 the one measurement that exposes it, which is not a calibration. What would
 settle it is the measurement
@@ -906,7 +1083,7 @@ which is 3.7 % and 10.7 % of `js/wasm` render time. The transverse cavity's cost
 is therefore still mostly unpaid, and paying it means optimizing the mode bank,
 not shrinking it further.
 
-Still excluded: axial cavity order, shell modes, vents, non-axisymmetric leakage,
+Still excluded: axial cavity resonances (their mass is in `AirLoad`), shell modes, vents, non-axisymmetric leakage,
 and empirical head-to-head cross-coupling, until measurements or a
 higher-fidelity reference show that they are necessary.
 
@@ -926,12 +1103,12 @@ go run ./cmd/predict-doublet \
 
 All inputs are explicit SI values. This calculation is separate from the
 synthesis engine and does not fit the capture or use shipping preset scales.
-It takes the single-head limit as a free membrane (no air loading), then
-compares zero coupling and the rigid, sealed uniform-pressure cavity. The
-first coupled row solves the two-fundamental problem; subsequent rows retain
-2, 4, 8 and 16 axisymmetric radial modes per head to expose truncation error.
+`air_loaded` is the forecast: one head on an open shell, then both branches on the
+rigid, sealed cavity, with the complete mass matrix of the air outside and inside.
+The other rows leave the air mass out. They were the forecast before, and as one
+they were wrong: a bare membrane is 240–440 cents above a real single head. They
+remain as limits, the zero-coupling pair and the uniform-pressure cavity over 1 to
+16 radial modes per head.
 These are undamped pole frequencies, not predicted audible amplitudes,
-damped peak positions or uncertainty intervals. Geometry, venting, supports
-and real losses may limit how exactly they match measured peaks. Compare
-the three frequencies and repeatability of a head-off/head-on capture before
-treating any residual as evidence for a spatial-air model.
+damped peak positions or uncertainty intervals. On the two tuning series above the
+forecast reads the lower branch 2–4 % low.
