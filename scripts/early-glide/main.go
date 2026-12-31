@@ -3,6 +3,10 @@
 // docs/physical-objective-validation.md, Result 27.
 //
 //	go run ./scripts/early-glide -hz 177 reference/tt12x08/hp/hdc/v*.wav
+//	go run ./scripts/early-glide -model
+//
+// The second form strikes the shipped drum at the size and pitch of seven recorded
+// toms and reads it the same way (Result 28).
 //
 // scripts/glide-curve starts at 50 ms, when most of the bend is over. This one
 // times zero crossings of the low-passed take instead of fitting a phase, so the
@@ -56,9 +60,18 @@ type curve struct {
 func main() {
 	hertz := flag.Float64("hz", 0, "the drum's late fundamental in Hz, within a few percent")
 
+	model := flag.Bool("model", false, "read the shipped drum instead of recordings")
+
 	flag.Parse()
 
-	if err := run(*hertz, flag.Args()); err != nil {
+	var err error
+	if *model {
+		err = reportShipped()
+	} else {
+		err = run(*hertz, flag.Args())
+	}
+
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "early-glide: %v\n", err)
 		os.Exit(1)
 	}
@@ -69,13 +82,7 @@ func run(hertz float64, paths []string) error {
 		return errNoPitch
 	}
 
-	fmt.Printf("| take | late Hz |")
-
-	for _, seconds := range probeSeconds {
-		fmt.Printf(" %.0f ms |", 1000*seconds)
-	}
-
-	fmt.Printf(" T60 s |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n")
+	printHeader("take")
 
 	for _, path := range paths {
 		take, err := match.LoadReference(path, match.ChannelMono)
@@ -88,16 +95,30 @@ func run(hertz float64, paths []string) error {
 			return fmt.Errorf("%s: %w", path, err)
 		}
 
-		fmt.Printf("| %s | %.1f |", path, read.lateHz)
-
-		for _, cents := range read.cents {
-			fmt.Printf(" %.0f |", cents)
-		}
-
-		fmt.Printf(" %.2f |\n", read.t60Seconds)
+		printRow(path, read)
 	}
 
 	return nil
+}
+
+func printHeader(subject string) {
+	fmt.Printf("| %s | late Hz |", subject)
+
+	for _, seconds := range probeSeconds {
+		fmt.Printf(" %.0f ms |", 1000*seconds)
+	}
+
+	fmt.Printf(" T60 s |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n")
+}
+
+func printRow(name string, read curve) {
+	fmt.Printf("| %s | %.1f |", name, read.lateHz)
+
+	for _, cents := range read.cents {
+		fmt.Printf(" %.0f |", cents)
+	}
+
+	fmt.Printf(" %.2f |\n", read.t60Seconds)
 }
 
 // readCurve reads one take whose fundamental settles near hertz.
