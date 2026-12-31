@@ -2586,6 +2586,40 @@ recorded one, a full strike, read as the hardest take was. Cents above the late 
 decode to the values they had, field by field; the engine renders the v0.2.0 drum to the
 committed digests.
 
+## Result 30 — which of the changes can be heard
+
+Result 28 changed the shipped sound in five ways (`PLAN.md` N23 to N27). Whether anybody
+hears them was never tested.
+
+### 30a — the listening protocol
+
+_Written 2026-12-31, before anybody listened._
+
+- **Pairs.** The drum that ships against the same drum with **one** of the five changes
+  set back to v0.2.0. A test holds that the five together are the whole difference between
+  the two drums, so nothing that changed is left out.
+- **What is heard.** A stroke at velocity 0.4 and one at 1.0, 3.2 s in all. Both sides
+  have the same small-signal pitch, 150 Hz, and the same loudness over the phrase (ITU-R
+  BS.1770). For N23 that takes a new batter tension, 1173 N/m where v0.2.0 had 1250. How
+  loud the soft stroke is against the full one is part of a change and is not matched.
+- **Task.** ABX, sixteen trials for each change, X drawn afresh every time. The order of
+  the changes and which side is A are drawn for each listener. The listener may play
+  everything as often as they like and is told a score only after the sixteenth trial.
+- **Command.** `go run ./scripts/listening-test -listener <name>`. The answers go to
+  `fits/listening-test/`, which is not committed.
+
+What will be concluded, decided in advance:
+
+1. **At least 12 of 16 right: audible** to that listener. Guessing gets there in 3.8 % of
+   tests, and at least once in five tests in 18 %, so a single 12 among five is weak.
+2. **Fewer than 12: not shown to be audible.** That is not the same as inaudible. A
+   listener who hears a difference half of the time, and guesses otherwise, is right in
+   three of four trials and still misses the twelve in 37 % of tests.
+3. **Audible is not better.** Nothing here says which version sounds more like a tom.
+4. What the first listener hears goes to twenty listeners. What they do not hear does not.
+
+_No result yet._
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
