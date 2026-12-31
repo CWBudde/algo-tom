@@ -287,6 +287,9 @@ func run(args []string, stdout, stderr io.Writer) error {
 	velocityPoints := flags.Int("velocity-grid", 12,
 		"how many velocities -profile-velocities and -holdout choose from")
 
+	pitchAnchored := flags.Bool("anchor-pitch", false,
+		"solve the batter tension of every candidate from the takes' measured pitch instead of searching for it")
+
 	channel := flags.String("channel", string(match.ChannelMono), "channel reduction: mono, left or right")
 	outputPath := flags.String("o", "-", "JSON report path, or - for stdout")
 	// Defaulted from the analysis span rather than written out, because the two
@@ -425,6 +428,13 @@ func run(args []string, stdout, stderr io.Writer) error {
 	if *profileVelocities && *identify.scope != "" {
 		return fmt.Errorf("%w: -hessian differentiates searched velocities and cannot be combined with -profile-velocities",
 			errInvalidFitOption)
+	}
+
+	if *pitchAnchored {
+		if err := anchorConflicts(*reportOnly, *rescorePath != "",
+			*identify.scope != "", *seededRestarts != 0); err != nil {
+			return err
+		}
 	}
 
 	if *wavTake < 1 || *wavTake > len(references.paths) {
@@ -603,7 +613,19 @@ func run(args []string, stdout, stderr io.Writer) error {
 		},
 	}
 
+	// Taken before the anchor is set: the baseline is the shipped drum as shipped.
 	baseline := newEvaluator(base)
+
+	anchorHz := 0.0
+
+	if *pitchAnchored {
+		if base, err = anchorPitch(base, fixed, stderr); err != nil {
+			return err
+		}
+
+		anchorHz = base.anchor.targetHz
+		report.Search.PitchAnchorHz = anchorHz
+	}
 
 	// The shipped defaults, at the velocity the product's own audition uses —
 	// unless -report-only asked for another one. A search keeps quoting its
@@ -630,7 +652,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 	if len(targets) > 1 {
 		_, _ = fmt.Fprintf(stderr,
 			"joint fit: one bank against %d takes, %d free parameters and %d searched velocities\n",
-			len(targets), len(free), base.dimensions()-len(free))
+			len(targets), len(base.free), base.dimensions()-len(base.free))
 	}
 
 	if len(withheldTargets) != 0 {
@@ -713,6 +735,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 			CavityLossPerSecond: cavityLossOverride,
 			SearchBlind:         *searchBlind,
 			ProfiledVelocities:  profiled,
+			PitchAnchorHz:       anchorHz,
 			ModeCorrections:     corrections.String(),
 			Quality:             *quality,
 			Variant:             *variant,
@@ -1182,6 +1205,8 @@ func writeSummary(stdout io.Writer, report Report) {
 		note := ""
 
 		switch {
+		case fitted.Solved:
+			note = " (solved from the pitch)"
 		case fitted.Fixed:
 			note = " (fixed)"
 		case fitted.Pinned:

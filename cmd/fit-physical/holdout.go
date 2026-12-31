@@ -103,6 +103,7 @@ func withhold(base *evaluator, paths []string, targets []match.Features, grid in
 	scorer.references = targets
 	scorer.referencePaths = paths
 	scorer.velocityGrid = velocityGrid(grid)
+	scorer.anchor = nil
 	scorer.free = make([]int, len(base.bank))
 
 	for index := range scorer.free {

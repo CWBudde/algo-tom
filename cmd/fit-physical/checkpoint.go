@@ -88,6 +88,10 @@ type Fingerprint struct {
 	// ProfiledVelocities is the size of the velocity grid, or 0 when velocities
 	// were searched. It changes the length of a stored position too.
 	ProfiledVelocities int `json:"profiledVelocities,omitempty"`
+	// PitchAnchorHz is the pitch -anchor-pitch tuned every candidate to, or 0. The
+	// option takes a dimension out of a stored position, and another pitch would read
+	// the same position as another drum.
+	PitchAnchorHz float64 `json:"pitchAnchorHz,omitempty"`
 	// ModeCorrections changes the instrument rather than the search space, so
 	// unlike SearchBlind a resume across it would read every stored vector
 	// correctly and score it against a different drum — which is worse, because
@@ -131,6 +135,10 @@ func (f Fingerprint) disagreement(other Fingerprint) string {
 		{
 			"profiled velocities, so the search space is a different width",
 			f.ProfiledVelocities == other.ProfiledVelocities,
+		},
+		{
+			"pitch anchor, so the batter tension of a stored position is another one",
+			f.PitchAnchorHz == other.PitchAnchorHz,
 		},
 		{"seeded restarts", f.SeededRestarts == other.SeededRestarts},
 		{"seed width", f.SeedWidth == other.SeedWidth},

@@ -58,15 +58,30 @@ func writeSyntheticReferenceAt(t *testing.T, name string, sampleRate int) string
 func writeSyntheticReferenceAs(t *testing.T, name string, channels, sampleRate int) string {
 	t.Helper()
 
-	const seconds = 1.5
-
-	tones := []struct {
-		frequencyHz, amplitude, t60Seconds float64
-	}{
+	return writeTones(t, name, channels, sampleRate, []tone{
 		{118, 1.00, 1.50},
 		{190, 0.35, 1.00},
 		{330, 0.20, 0.70},
-	}
+	})
+}
+
+// tone is one decaying sinusoid of a synthetic take.
+type tone struct {
+	frequencyHz, amplitude, t60Seconds float64
+}
+
+// writeSyntheticReferenceTones writes a mono take of the given partials, for the
+// cases that turn on where a drum is tuned.
+func writeSyntheticReferenceTones(t *testing.T, name string, tones []tone) string {
+	t.Helper()
+
+	return writeTones(t, name, 1, 44100, tones)
+}
+
+func writeTones(t *testing.T, name string, channels, sampleRate int, tones []tone) string {
+	t.Helper()
+
+	const seconds = 1.5
 
 	data := make([]float32, int(seconds*float64(sampleRate)))
 	for _, tone := range tones {
