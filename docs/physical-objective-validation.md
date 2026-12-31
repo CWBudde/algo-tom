@@ -1598,6 +1598,8 @@ Given a bank they are also independent of each other, so each can be picked off 
 grid. `cmd/fit-physical -profile-velocities` does that, at a cost that does not
 grow with the number of takes.
 
+> Seven of the eight fits below are tuned to the wrong pitch; see Result 26.
+
 **Searched velocities misranked the archived fits** (_measured 2026-12-29_, both
 banks frozen and re-scored through the Result 16 window with `-rescore-report`, a
 12-point grid):
@@ -1831,6 +1833,8 @@ three worst on one drum and the worst on the other. Their last fourteen iteratio
 at 3.3 to 4.2 and the three stuck ones at 10.2 to 10.8.
 
 ### 20c — starting from the partial frequencies does not help
+
+> The lowest strong partial alone does settle the tension; see Result 26d.
 
 `-seeded-restarts` starts a search where the modal frequencies fit the recording's
 partials, which should settle the tension. An exploratory check on random drums,
@@ -2293,6 +2297,133 @@ synthetic takes at the same noise that only drift together, the tool reads less 
 - **On its own it does not close N10**; what listeners can hear does (Result 27c). One strength, one microphone, a felt mallet, and a
   machine that always hits the same spot. What a player adds by varying strength and
   place is a change of strike, which the model already has parameters for.
+
+## Result 26 — fits that settled on the wrong mode
+
+Most of the archived fits to `tt08x08/lp/hd` are not tuned like the drum. Their
+batter tension sits where the model's (1,1) falls on the recording's fundamental, so
+the drum they describe is about a fifth too low. Nothing in the reports said so.
+
+### 26a — how it was read
+
+_Measured 2026-12-31, after the fact._ There was no protocol: the archived fits had
+been made, and the pattern had been seen before this was written.
+
+- **The pitch of a take** is its lowest strong partial, the lowest one within 20 dB of
+  the loudest. That is the rule and the window the glide has always used
+  (`GlidePartialWindowDB`), taken over and not tuned. The frequency comes from the
+  detection windows, 0.05 to 0.85 s after the onset, so the sharp first 50 ms of a
+  hard stroke are not in it.
+- **On the sixteen takes** it gives 239.0 to 240.6 Hz, and so does any window from 3 to
+  25 dB. The estimator finds no partial below 206 Hz in any of them. Result 9 to 11
+  read this partial as the (0,1), and that reading is assumed here.
+- **The pitch of a fit** is read the same way off its renders, and solved: the coupled
+  (0,1) and (1,1) of the undamped two-head model (`physical.CoupledModes`), because the
+  air and the second head move both.
+- **Off** means more than 100 cents. **A swap** means that the wrong mode lies within
+  150 cents of the recorded pitch. Both lines were drawn after seeing the table; any
+  from 74 to 479 cents and from 140 to 182 sort these eleven fits the same way.
+
+`go run ./scripts/pitch-anchor reports <report>...` prints the table from the reports,
+which are not committed.
+
+### 26b — the archived fits
+
+| Fit                    |  Total | Tension, N/m | Fitted (0,1) | Fitted (1,1) | Recorded | Pitch error | Reading          |
+| ---------------------- | -----: | -----------: | -----------: | -----------: | -------: | ----------: | ---------------- |
+| profiled, odd, seed 1  | 13.885 |          625 |     162.2 Hz |     253.3 Hz | 239.5 Hz |      −675 ¢ | (1,1) on (0,1)   |
+| profiled, odd, seed 2  | 15.636 |          631 |     161.3 Hz |     254.5 Hz | 239.5 Hz |      −684 ¢ | (1,1) on (0,1)   |
+| profiled, even, seed 1 | 14.008 |          574 |     155.7 Hz |     242.7 Hz | 239.9 Hz |      −749 ¢ | (1,1) on (0,1)   |
+| profiled, even, seed 2 | 17.479 |          659 |     168.0 Hz |     260.0 Hz | 239.9 Hz |      −616 ¢ | (1,1) on (0,1)   |
+| searched, odd, seed 1  | 16.012 |          794 |     181.6 Hz |     285.4 Hz | 239.5 Hz |      −480 ¢ | off, but no swap |
+| searched, odd, seed 2  | 17.745 |          783 |     178.8 Hz |     283.5 Hz | 239.5 Hz |      −506 ¢ | off, but no swap |
+| searched, even, seed 1 | 14.432 |         1289 |     230.0 Hz |     363.6 Hz | 239.9 Hz |       −73 ¢ | in tune          |
+| searched, even, seed 2 | 18.795 |          621 |     162.8 Hz |     252.3 Hz | 239.9 Hz |      −671 ¢ | (1,1) on (0,1)   |
+| `series-deep`          | 15.186 |         1437 |     241.8 Hz |     384.0 Hz | 239.6 Hz |       +15 ¢ | in tune          |
+| `series`               | 15.835 |         1275 |     232.9 Hz |     361.2 Hz | 239.6 Hz |       −49 ¢ | in tune          |
+| `series-quick`         | 34.796 |          690 |     168.4 Hz |     266.3 Hz | 239.6 Hz |      −611 ¢ | off, but no swap |
+
+The first eight are Result 18's, fitted to the odd or the even takes. Totals compare
+only within a set of takes and one way of treating velocities. The pitch error is that
+of the solved (0,1).
+
+**The objective does not object.** The best total of the eight belongs to a drum 675
+cents flat, and on the even takes the drum in tune (14.432) ends behind a swapped one
+(14.008). A partial the fit invents below the recording's lowest costs nothing, levels
+are read against the loudest matched pair, and partials are paired within a tolerance
+that grows to 390 cents. Changing any of that is a new objective version and is not done
+here. **So an anchored search need not reach a lower total than a free one.**
+
+On the known drums of Results 19 to 21, where the truth is written down, the pitch
+separates the searches completely. In the 25 of 36 that found the tension within 0.1 the
+solved (0,1) is at most 113 cents off; in the 11 that did not, 263 or more. Eight of
+those 11 are swaps by the rule above, in both directions.
+
+### 26c — what this does to Results 18 to 21
+
+It weakens them. It does not reverse any.
+
+- **Result 18.** The arms were compared on drums of which one in eight was in tune, so
+  "no different" says little about solving velocities. That no fitted bank beat one
+  recording stands for those banks. It is no evidence about a bank in tune, of which
+  there is one here. Part of the spread between seeds is the basin they fell into.
+- **The 13.885 fit is not a match to listen to or to ship.**
+- **Result 19.** Its drum _fitted_ is a rounding of that fit. It remains a valid target,
+  because its parameters are known, but it is not what the recorded drum looks like.
+- **Results 20 and 21** found that the batter tension separates good searches from stuck
+  ones. This says what most of the wrong tensions are. Result 20c is true of the measure
+  it tried, the distance from all partials to their nearest modes, and does not extend to
+  using the lowest strong partial alone.
+
+### 26d — solving the tension instead
+
+`fit-physical -anchor-pitch` takes the batter tension out of the search. Every candidate
+is tuned so that its own coupled (0,1) is at the recorded pitch, given the resonant head
+and the air spring it has. The solve costs about 10 ms per candidate. Several takes must
+agree: more than half within 100 cents of their median, and of those the lowest reading
+counts, because a stroke can only tighten the head. Otherwise the run stops.
+
+_Validated 2026-12-31_ on 40 random drums, `random-1` to `random-40` of
+`scripts/known-drum`, twelve takes each, with `go run ./scripts/pitch-anchor drums`. No
+search is involved.
+
+| With every other parameter given            | Drums |
+| ------------------------------------------- | ----: |
+| Tension within 0.05 of the knob             |    19 |
+| Further off                                 |     5 |
+| Refused, because the takes share no pitch   |    16 |
+| Refused, because no tension gives the pitch |     0 |
+
+- **Where the pitch is read right the solve is exact**, to 0.002 of the knob on 18 drums.
+  The nineteenth, `random-4`, is within 0.05 by luck: its reading is a noise peak 70
+  cents below the drum.
+- **Four of the five misses are one artefact.** They read a peak at 154 Hz that belongs to
+  the model's attack layer, which draws the same noise for every stroke and so repeats
+  it in every take. A recording does not. The errors are −0.15 to −0.48, though, and the
+  anchor did not notice. The fifth, `random-27` at +0.056, bends by 180 cents, so its
+  four softest takes lie more than 100 cents below the median and were left out.
+- **The refusals are mostly heavily damped drums**, where the attack noise outlasts the
+  (0,1).
+- **Another window would not have helped much.** At 6, 10, 12, 15, 20 and 25 dB the counts
+  within 0.05 are 21, 22, 23, 20, 19 and 19, and the misses 2, 3, 4, 4, 5 and 6. 12 dB
+  looks best on these drums, and they are not the reason to choose it.
+- **Two of Result 21's six drums are among the misses**, `random-6` and `random-15`.
+  A comparison of searches with and without the anchor has to expect that.
+
+With every _other_ searched parameter drawn at random instead, 50 banks for each of the
+19 drums, 93 % of the solved tensions are still within 0.05, 2 % are further off and 5 %
+of the banks cannot reach the pitch. The median error is 0.007. The pitch settles the
+tension nearly by itself, and the other head and the air only trim it.
+
+**What it does not do.** It makes every candidate agree with the reading, a wrong reading
+included, so look at the takes before trusting it. Where the resonant head is much
+slacker than the batter, the lowest strong partial can be the other head's and says
+little about this one.
+
+**It has not been shown to give better fits.** Two searches of 64 candidates on the odd
+takes only show that it runs: the drums came out at 1408 and 1386 N/m, 239.0 Hz both,
+with every take within 11 cents. Repeating Result 18 with the anchor, rules written
+first, is what would answer the question.
 
 ## Result 27 — the decisions, read against the literature
 
