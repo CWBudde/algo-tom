@@ -26,8 +26,8 @@ const (
 	pitchToleranceCents = 100
 
 	// swapToleranceCents is how close the wrong mode must come to the recorded pitch
-	// to be called a swap. The five archived swaps miss by 21 to 139 cents, the two
-	// other fits that are off by 290 and more.
+	// to be called a swap. The five archived swaps miss by 21 to 139 cents, the other
+	// fits that are off by 183 and more.
 	swapToleranceCents = 150
 )
 

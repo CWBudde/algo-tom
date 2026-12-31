@@ -646,7 +646,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 	for index, target := range targets {
 		_, _ = fmt.Fprintf(stderr,
 			"reference: %-40s %3d partials, fundamental %.2f Hz, glide %.1f cents\n",
-			references.paths[index], len(target.Partials), fundamentalHz(target), target.GlideCents)
+			references.paths[index], len(target.Partials), fundamentalHz(target, options), target.GlideCents)
 	}
 
 	if len(targets) > 1 {
@@ -1162,12 +1162,12 @@ func search(
 	return best, evaluations, nil
 }
 
-func fundamentalHz(features match.Features) float64 {
-	if len(features.Partials) == 0 {
-		return 0
-	}
+// fundamentalHz is the pitch the rest of the report uses, and not simply the lowest
+// partial: v01 of tt08x08/lp/hd has one at 206 Hz, 26 dB below its note at 239.
+func fundamentalHz(features match.Features, options match.Options) float64 {
+	partial, _ := match.LowestStrongPartial(features.Partials, options.GlidePartialWindowDB)
 
-	return features.Partials[0].FrequencyHz
+	return partial.FrequencyHz
 }
 
 // summarize is the one-line form of a score, and every term carries its ×gate
