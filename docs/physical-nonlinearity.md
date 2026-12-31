@@ -30,8 +30,13 @@ terms are identically zero. All of Berger's error lives in the _second_ moment.
 Writing \(g=|\nabla w|^2\), the quartic membrane potential goes as
 \(\int g^2\,dA\), while Berger uses \((\int g\,dA)^2/A\) — the projection of
 \(g\) onto the constant function. That it is a projection rather than a series
-truncation is why \(U_\mathrm{B}\le U_\mathrm{exact}\) always, by
+truncation is why \(U_\mathrm{B}\) never exceeds the local quartic, by
 Cauchy–Schwarz.
+
+> **Corrected 2026-12-31.** This paragraph used to call the local quartic exact and
+> to conclude that Berger always lies below the truth. The local quartic is a film
+> that cannot move in its own plane. A real one can, and that lowers its energy: on
+> the (0,1) alone to 0.82 of Berger's. See [The relaxed film](#the-relaxed-film).
 
 The real-time model uses the smooth bounded extension
 
@@ -60,11 +65,10 @@ stiffness
 \]
 
 `Nonlinearity.BatterTensionCoefficientNPerM3` and its resonant-head
-counterpart set \(\beta\). `MaximumTensionRatio` sets \(r\). The conservative
-default uses \(3.0\times10^5\) N/m³ on the batter head,
-\(2.0\times10^5\) N/m³ on the resonant head, and \(r=0.2\). These coefficients
-are reduced-model calibration values, not claims about a particular film's
-Young modulus.
+counterpart set \(\beta\). `MaximumTensionRatio` sets \(r\). The default uses
+\(9.6\times10^6\) N/m³ on the batter head, \(6.4\times10^6\) N/m³ on the resonant
+head, and \(r=0.15\). The coefficients were chosen by ear and agree with
+\(Eh/(2(1-\nu^2)A)\) for polyester film ([Calibration status](#calibration-status)).
 
 ## What the mean-field reduction cannot do
 
@@ -161,10 +165,14 @@ condenses the in-plane displacement through an Airy stress function, giving a
 quartic with an inverse-biharmonic kernel; Berger is that family's _uniform_
 limit, with the in-plane stress spatially constant, and the local quartic is its
 _local_ limit, with the in-plane stress following the local slope and no elastic
-redistribution at all. The truth sits between those two brackets. What adopting
-the local quartic would claim is therefore the **structure** of the coupling —
-which frequencies can be generated, and by which mode sets — and not its
-magnitude. The coefficient is fitted either way.
+redistribution at all. What adopting the local quartic would claim is therefore the
+**structure** of the coupling — which frequencies can be generated, and by which
+mode sets — and not its magnitude.
+
+> **Corrected 2026-12-31.** This paragraph went on to say that the truth lies
+> between the two. It does not: a film held at its edge stores less than either on
+> the (0,1), and its coupling terms can have the opposite sign to the local
+> quartic's. See [The relaxed film](#the-relaxed-film).
 
 ## P9/M1: the coupling channels
 
@@ -608,6 +616,210 @@ measurements, and dropping to 128 is a labelled product decision — the digests
 `TestCoupledRenderIsBitExact` are what make it visible as one — not an
 optimization.
 
+## The relaxed film
+
+_Added 2026-12-31. Selected by `Coupling.Form: "vonKarman"`; absent, nothing changes._
+
+The channels above keep the film where the deflection stretches it. A real film
+settles. In-plane sound crosses a 12" head in 80 µs and its lowest radial resonance
+is near 7.8 kHz, so for the motions that matter here the film is in in-plane
+equilibrium at every instant.
+
+### The energy is still a sum of squares
+
+A deflection \(w\) imposes the strain \(\tfrac12\nabla w\otimes\nabla w\). With the edge
+held in the plane, the energy left after the film has relaxed is the largest one that
+any stress in balance can claim:
+
+\[
+U=\max\_{\mathrm{div}\,N=0}\left[\tfrac12\int N:\nabla w\otimes\nabla w\,dA
+-\frac{1}{2Eh}\int\left((1+\nu)N:N-\nu(\mathrm{tr}N)^2\right)dA\right]
+=\frac{Eh}{8}\sum_k\left(\int M_k:\nabla w\otimes\nabla w\,dA\right)^2,
+\]
+
+for any complete set \(M_k\) of divergence-free stresses that is orthonormal in the
+second integral. So the channel form survives with
+
+\[
+D^c\_{ij}=\sqrt{1-\nu^2}\int M_c:\nabla\varphi_i\otimes\nabla\varphi_j\,dA,
+\qquad \tilde\beta=\frac{Eh}{2(1-\nu^2)},
+\]
+
+and with it the structural \(U\ge0\), the scalar discrete gradient and the solver.
+Only the numbers in the table change.
+
+`airy.go` writes the stresses as Airy functions \(F=r^nP(r^2)\cos n\theta\). Two per
+angular order are biharmonic and exist because the held edge pulls. The rest are
+\((1-r^2)^2P_k^{(2,n)}(2r^2-1)\), whose Laplacians are Zernike polynomials, so they are
+orthogonal as they stand. The channels are the stresses the pump pairs raise,
+orthonormalised. They hold all the energy the pumps store together, and therefore
+all the force they put on any other mode.
+
+**The uniform stress is one of them** (\(F=r^2\)) and it is what the tension law
+already carries. Its share of Berger's coefficient is \((1+\nu)/2=0.69\), not one:
+Berger spreads the _strain_ evenly, a held film spreads the _stress_. The model
+applies that factor itself, so `BatterTensionCoefficientNPerM3` keeps its meaning.
+With `CoefficientNPerM` at zero the channels take the film's stiffness from the same
+field, \(\tilde\beta=\beta A\).
+
+Assumed: an isotropic film with \(\nu=0.38\) (DuPont's data for Mylar), an edge that
+does not move in the plane, no in-plane inertia. The edge matters most. A free one
+would leave 0.142 of the 0.911 below. Torin's thesis (Edinburgh 2016) takes the free
+edge and gets 7 ¢ on a fundamental where the drum gave 46 and Berger 78, so real
+heads are nearer to a held one.
+
+### Against independent solutions
+
+| Quartic term, \(Eh=R=1\) | Berger | Local quartic | Relaxed film |
+| ------------------------ | -----: | ------------: | -----------: |
+| (0,1)⁴                   |  1.115 |         1.225 |        0.911 |
+| (0,1)³ (0,2)             |      0 |        −1.063 |       +0.569 |
+| (0,1)³ (0,3)             |      0 |        −0.967 |       −0.123 |
+| (0,1)² (0,2)²            |   5.05 |         12.11 |         5.56 |
+
+- **Published.** A flat membrane held at its edge under a uniform load has a known
+  answer (Hencky 1915, corrected by Fichter, NASA TP-3658, 1997). Twelve modes of
+  this energy give a centre deflection of 0.6769, 0.6530 and 0.6258
+  \((qa/Eh)^{1/3}a\) at \(\nu\) of 0.2, 0.3 and 0.4, against 0.6775, 0.6534 and 0.6262.
+- **Computed another way.** For 14 pairs of modes up to order 4, 21 harmonics, a
+  finite element solution for the film's _displacements_ gives the same energy to
+  1 part in 10⁵. It bounds the energy from above and this one from below.
+- The axisymmetric column repeats a separate integration of the ring equation.
+
+What a listener gets out of the coupling therefore changes: the term that feeds the
+(0,2) has half the size and the other sign, and the one that feeds the (0,3) an
+eighth.
+
+## How far a tom bends
+
+_Added 2026-12-31._ The tension cap of 0.15 was set to put the 12" fixture at 149 ¢,
+inside a range of 130 to 165 ¢ that this record called published. It is not a range
+of toms. 133 ¢ is one hard hit on a 14" drum _without_ a resonant head (Gärder,
+Chalmers 2005), and 165 ¢ is 10 %, which Fletcher & Bassett (1978) and Rossing (1992)
+give for a **bass** drum. Toms:
+
+| Source                          | Drum                   | Hard hit                                 |
+| ------------------------------- | ---------------------- | ---------------------------------------- |
+| Dahl 1997, p. 61 and Fig. 5     | 12", two heads, 110 Hz | 289 ¢ (text), ~355 at the start (figure) |
+| Kirby & Sandler, DAFx-20, Fig 5 | 10", 130 Hz            | ~359 ¢ at ff, 195 at f, 122 at mp        |
+
+The figures are read by eye. The recordings of this project, hardest take, in cents
+above the late frequency:
+
+| Set            | Late   | 20 ms |  30 |  50 | 100 | 150 |
+| -------------- | ------ | ----: | --: | --: | --: | --: |
+| 12" lp         | 120 Hz |   551 | 317 | 281 | 197 | 136 |
+| 12" mp         | 138 Hz |   320 | 246 | 180 | 104 |  83 |
+| 12" hp, centre | 177 Hz |   144 | 152 | 117 |  52 |  24 |
+| 8" lp          | 240 Hz |   194 | 152 |  94 |  36 |  27 |
+
+All of them fall fastest at the start. The slacker the head, the further it bends,
+so no single target exists.
+
+### The limit
+
+A `tanh` that a strike reaches holds the pitch for 100 ms and lets go. It also lets
+the head travel too far: the default's (0,1) reaches 10.3 mm on the isolated head,
+and 6.0 without it, where Torin's laser reads about 6 mm on a very hard hit. `TensionLimit: "retainedModes"` leaves \(\Delta T=\beta S\) alone up to a limit and
+holds the tension there beyond it. Its potential goes on as its own tangent, so the
+discrete gradient stays exact.
+
+The limit comes from the modes that exist. The implicit midpoint rule turns an
+oscillator at \(\omega\) at \(\tfrac2h\arctan\tfrac{\omega h}2\), which is below half the
+sample rate for every \(\omega\), so a tension rise cannot alias a mode at all. What
+remains to be asked is that every retained mode is still heard below \(0.45f_s\):
+
+\[
+\omega_i^2+r\frac{T_0}{\mu}k_i^2\le\left(2f_s\tan(0.45\pi)\right)^2 .
+\]
+
+That gives \(r\) in the thousands for the default at 48 kHz, 153 at 8 kHz, and never
+less than 15 for any bank.
+The channels share it, as they share the cap. The validator holds the cubic force to
+its alias band at rest and no longer at the limit. In the sweep below its highest
+product stays under \(0.46f_s\) from 32 kHz up and under \(0.24f_s\) from 44.1 kHz; at
+22 kHz the largest tier can fold (\(0.59f_s\)), at levels nobody has measured.
+
+Measured over 25 random drums from the whole knob range at each tier and at eight
+rates from 8 to 96 kHz, five full strikes 30 to 130 ms apart, both contact models:
+the tension rises to 27 times the static one on 16 cm heads at 300 N/m, and **at most
+13 % of the limit is used**. Every step was solved. Such steps need more passes than
+the 8 the old solver allows (up to 9 at 48 kHz, about 20 to 40 below 22 kHz, 101 in
+one case at 11 kHz), so this mode has a solver with a shortened step and a cap of 128. The
+default drum averages 3.0, as before.
+
+At 8 to 22 kHz some knob settings do not validate, because the cubic force or the
+attack band does not fit below half the sample rate. That was so before.
+
+### Old and new
+
+Isolated head, losses 8 s⁻¹, struck at the centre, cents above rest. _Old_ is the
+local quartic with the 0.15 cap, _new_ the relaxed film without a cap. The contact is
+Hertzian; the impulse is stick mass times speed.
+
+| Drum       | Impulse | Old: 20 / 30 / 50 / 100 / 150 ms | New: 20 / 30 / 50 / 100 / 150 ms |
+| ---------- | ------: | -------------------------------- | -------------------------------- |
+| 12" 110 Hz | 0.05 Ns | 157 / 149 / 114 / 55 / 30        | 93 / 80 / 61 / 29 / 13           |
+| 12" 110 Hz | 0.10 Ns | 225 / 210 / 183 / 164 / 89       | 254 / 223 / 172 / 87 / 43        |
+| 12" 110 Hz | 0.15 Ns | 228 / 214 / 194 / 193 / 151      | 364 / 328 / 259 / 136 / 67       |
+| 12" 110 Hz | 0.23 Ns | 225 / 214 / 194 / 206 / 205      | 532 / 486 / 395 / 216 / 111      |
+| 12" 150 Hz | 0.05 Ns | 55 / 52 / 38 / 16 / 6            | 25 / 20 / 14 / 7 / 3             |
+| 12" 150 Hz | 0.10 Ns | 142 / 130 / 92 / 48 / 27         | 93 / 80 / 60 / 28 / 12           |
+| 12" 150 Hz | 0.15 Ns | 191 / 175 / 150 / 96 / 51        | 156 / 137 / 106 / 50 / 24        |
+| 12" 150 Hz | 0.23 Ns | 209 / 197 / 192 / 153 / 94       | 248 / 221 / 170 / 87 / 41        |
+| 12" 177 Hz | 0.05 Ns | 26 / 23 / 18 / 8 / 3             | 9 / 8 / 6 / 2 / 1                |
+| 12" 177 Hz | 0.10 Ns | 80 / 70 / 51 / 21 / 10           | 42 / 36 / 27 / 12 / 5            |
+| 12" 177 Hz | 0.15 Ns | 133 / 121 / 84 / 45 / 23         | 80 / 72 / 53 / 25 / 11           |
+| 12" 177 Hz | 0.23 Ns | 187 / 176 / 153 / 99 / 52        | 158 / 140 / 106 / 51 / 24        |
+| 8" 240 Hz  | 0.05 Ns | 82 / 72 / 55 / 27 / 13           | 64 / 55 / 41 / 19 / 8            |
+| 8" 240 Hz  | 0.10 Ns | 133 / 126 / 111 / 67 / 34        | 56 / 48 / 36 / 16 / 7            |
+| 8" 240 Hz  | 0.15 Ns | 145 / 136 / 117 / 67 / 33        | 40 / 34 / 25 / 11 / 5            |
+| 8" 240 Hz  | 0.23 Ns | 171 / 170 / 162 / 127 / 77       | 72 / 62 / 46 / 22 / 10           |
+
+With the prescribed half-sine:
+
+| Drum       | Impulse | Old: 20 / 30 / 50 / 100 / 150 ms | New: 20 / 30 / 50 / 100 / 150 ms |
+| ---------- | ------: | -------------------------------- | -------------------------------- |
+| 12" 110 Hz | 0.05 Ns | 151 / 150 / 149 / 140 / 116      | 371 / 329 / 262 / 137 / 66       |
+| 12" 110 Hz | 0.10 Ns | 153 / 151 / 151 / 150 / 147      | 475 / 426 / 344 / 186 / 93       |
+| 12" 110 Hz | 0.15 Ns | 153 / 151 / 151 / 151 / 150      | 454 / 410 / 330 / 180 / 89       |
+| 12" 110 Hz | 0.23 Ns | 153 / 150 / 151 / 152 / 152      | 351 / 308 / 249 / 136 / 66       |
+| 12" 150 Hz | 0.05 Ns | 117 / 110 / 94 / 53 / 26         | 103 / 89 / 66 / 31 / 14          |
+| 12" 150 Hz | 0.10 Ns | 146 / 145 / 140 / 120 / 81       | 153 / 134 / 101 / 48 / 22        |
+| 12" 150 Hz | 0.15 Ns | 149 / 149 / 148 / 141 / 121      | 139 / 120 / 91 / 43 / 20         |
+| 12" 150 Hz | 0.23 Ns | 151 / 151 / 151 / 150 / 143      | 123 / 102 / 82 / 36 / 17         |
+| 12" 177 Hz | 0.05 Ns | 50 / 43 / 32 / 15 / 7            | 35 / 30 / 22 / 10 / 4            |
+| 12" 177 Hz | 0.10 Ns | 114 / 106 / 91 / 50 / 24         | 59 / 50 / 37 / 17 / 8            |
+| 12" 177 Hz | 0.15 Ns | 139 / 136 / 127 / 91 / 51        | 56 / 46 / 35 / 16 / 7            |
+| 12" 177 Hz | 0.23 Ns | 149 / 148 / 144 / 129 / 94       | 47 / 39 / 30 / 13 / 6            |
+| 8" 240 Hz  | 0.05 Ns | 11 / 9 / 7 / 3 / 1               | 10 / 9 / 6 / 3 / 1               |
+| 8" 240 Hz  | 0.10 Ns | 43 / 38 / 28 / 13 / 6            | 145 / 126 / 96 / 45 / 21         |
+| 8" 240 Hz  | 0.15 Ns | 82 / 73 / 57 / 28 / 13           | 226 / 199 / 152 / 75 / 35        |
+| 8" 240 Hz  | 0.23 Ns | 122 / 115 / 100 / 59 / 29        | 209 / 183 / 143 / 70 / 33        |
+
+- **At 110 Hz and 0.15 Ns the new form gives 364 ¢ falling to 67 ¢ at 150 ms.** Dahl's
+  drum starts near 355 and is back after about 150 ms. No number was fitted to it.
+- With the Hertzian contact every 12" drum bends further the harder it is hit and
+  falls fastest at the start.
+- **The prescribed half-sine cannot do that once the cap is gone.** It pushes for
+  5.5 ms whatever the head does, and a stiffer head has swung back against it by
+  then: at 150 Hz a harder strike bends _less_ (153, 139, 123 ¢).
+- At 177 Hz the hardest strike reaches 140 ¢ at 30 ms, against 152 recorded.
+- The 8" drum does not come out right with the Hertzian contact (34 to 62 ¢ against
+  152). A 15 g stick on that head meets it several times. That is the contact, not
+  the tension.
+
+### `NLIN` near zero
+
+`tomparams.Config` scales the two tension coefficients with `NLIN` and leaves
+`Coupling.CoefficientNPerM` alone. At `NLIN` 0.001 the drum still differs from the
+linear one by −5.4 dB of its own level, and at exactly 0 the coupling switches off. In
+the relaxed form with a zero `CoefficientNPerM` the coupling follows the batter
+coefficient and the difference fades to −33.9 dB. The local form would need
+`config.Nonlinearity.Coupling.CoefficientNPerM *= nonlinearScale` in
+`tomparams.Config`, which changes the sound at every setting but `NLIN` 1. Neither is
+done here.
+
 ## Discrete passivity
 
 The update retains the P3 implicit-midpoint cavity solve and evaluates the
@@ -651,6 +863,9 @@ sample. With nonlinearity disabled, the linear zero-cavity path still uses the
 original exact state transition.
 
 ## Bounds and alias control
+
+This section is about the configured limit. For the other one see
+[The limit](#the-limit).
 
 Both tension coefficients are validated in \([0,10^9]\) N/m³, and both render
 finite at that limit — the smooth cap makes stability independent of displacement
