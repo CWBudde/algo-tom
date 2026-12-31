@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"math/rand"
 	"testing"
 )
 
@@ -10,7 +11,7 @@ const testRateHz = 48_000.0
 // bentTake is a decaying partial whose pitch falls from startCents above lateHz
 // with the given time constant, with a second partial beside it as every drum has.
 func bentTake(lateHz, startCents, tauSeconds, t60Seconds float64) []float64 {
-	samples := make([]float64, int(1.2*testRateHz))
+	samples := make([]float64, int(2*testRateHz))
 	lead := int(0.02 * testRateHz)
 	phase := 0.0
 
@@ -61,6 +62,45 @@ func TestReadCurveIsFlatWithoutABend(t *testing.T) {
 		if math.Abs(cents) > 10 {
 			t.Errorf("at %.0f ms: %.1f cents where nothing bends", 1000*probeSeconds[index], cents)
 		}
+	}
+}
+
+// TestRingTimeIgnoresTheNoiseFloor plants the same decay in takes of three lengths with
+// noise 35 dB below the peak. A fit that runs into the noise reads a longer ring from a
+// longer file.
+func TestRingTimeIgnoresTheNoiseFloor(t *testing.T) {
+	const t60Seconds = 1.1
+
+	random := rand.New(rand.NewSource(1))
+
+	for _, length := range []float64{1.2, 3, 6} {
+		samples := make([]float64, int(length*testRateHz))
+
+		for index := range samples {
+			seconds := float64(index) / testRateHz
+			samples[index] = math.Pow(10, -3*seconds/t60Seconds)*math.Cos(2*math.Pi*177*seconds) +
+				0.1*random.NormFloat64()
+		}
+
+		curve, err := readCurve(samples, testRateHz, 177)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if ratio := curve.t60Seconds / t60Seconds; ratio < 0.9 || ratio > 1.1 {
+			t.Errorf("a %.1f s take rings %.2f s, planted %.2f", length, curve.t60Seconds, t60Seconds)
+		}
+	}
+}
+
+func TestRingTimeIsNotReadFromAShortFall(t *testing.T) {
+	curve, err := readCurve(bentTake(140, 0, 1, 12), testRateHz, 140)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !math.IsNaN(curve.t60Seconds) {
+		t.Errorf("read %.2f s from a take that fell by 5 dB", curve.t60Seconds)
 	}
 }
 

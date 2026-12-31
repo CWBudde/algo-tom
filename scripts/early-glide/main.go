@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"slices"
 
 	"github.com/cwbudde/algo-tom/physical/match"
 )
@@ -31,6 +32,10 @@ const (
 	ringFromSeconds = 0.15
 	ringStepSeconds = 0.06
 	ringRangeDB     = 40
+
+	ringFloorSteps    = 5
+	ringFloorMarginDB = 10
+	ringLeastFallDB   = 15
 )
 
 var (
@@ -229,11 +234,14 @@ func pitchBetween(crossings []float64, sampleRateHz, from, to float64) (float64,
 	return sum / float64(count), nil
 }
 
-// ringTime fits a line to the level from 150 ms until it has fallen by 40 dB.
+// ringTime fits a line to the level from 150 ms on, down to 40 dB lower or to 10 dB
+// above the end of the take, whichever comes first. What a take ends at is its noise
+// floor or, if it is cut off, still the drum; either way the line stops short of it.
+// Less than 15 dB of fall is no evidence of a ring time, and NaN.
 func ringTime(smooth []float64, sampleRateHz float64) float64 {
 	step := int(ringStepSeconds * sampleRateHz)
 
-	var count, sumX, sumY, sumXX, sumXY, top float64
+	var levels []float64
 
 	for from := int(ringFromSeconds * sampleRateHz); from+step <= len(smooth); from += step {
 		energy := 0.0
@@ -241,16 +249,25 @@ func ringTime(smooth []float64, sampleRateHz float64) float64 {
 			energy += sample * sample
 		}
 
-		level := 10 * math.Log10(energy/float64(step)+1e-30)
-		if count == 0 {
-			top = level
-		}
+		levels = append(levels, 10*math.Log10(energy/float64(step)+1e-30))
+	}
 
-		if level < top-ringRangeDB {
+	if len(levels) == 0 {
+		return math.NaN()
+	}
+
+	// The loudest of the last few steps, because noise this narrow fluctuates.
+	floor := slices.Max(levels[max(0, len(levels)-ringFloorSteps):])
+	lowest := max(levels[0]-ringRangeDB, floor+ringFloorMarginDB)
+
+	var count, sumX, sumY, sumXX, sumXY float64
+
+	for index, level := range levels {
+		if level < lowest {
 			break
 		}
 
-		seconds := float64(from) / sampleRateHz
+		seconds := float64(index) * ringStepSeconds
 		count++
 		sumX += seconds
 		sumY += level
@@ -258,5 +275,10 @@ func ringTime(smooth []float64, sampleRateHz float64) float64 {
 		sumXY += seconds * level
 	}
 
-	return -60 * (count*sumXX - sumX*sumX) / (count*sumXY - sumX*sumY)
+	slope := (count*sumXY - sumX*sumY) / (count*sumXX - sumX*sumX)
+	if fall := -slope * (count - 1) * ringStepSeconds; !(fall >= ringLeastFallDB) {
+		return math.NaN()
+	}
+
+	return -60 / slope
 }
