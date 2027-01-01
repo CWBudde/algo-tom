@@ -3446,6 +3446,39 @@ a shorter attack layer, and only then can the two tests of the residual be repea
 recordings can be faded out earlier or be shorter than 1.6 s. In the first case the fade is read
 for noise that is too low, in the second no noise is read; neither stops a run.
 
+## Result 39 — the series fit under the objective that knows the noise
+
+### 39a — the protocol
+
+_Written 2027-01-02, before any of the searches counted here was started._
+
+- **Searches.** The 24 of Result 36a again: eight on all sixteen takes and eight on each half,
+  60 iterations or 2,244 candidates each, pitch held, velocities solved. Only the objective is
+  new, that of Result 38 with the fingerprint `674d8bdd44c6`.
+- **Seeds 25 to 32**, which no study has used. Seeds 17 to 24 would start from populations whose
+  luck is known.
+- **Command.** `scripts/study-withheld.sh <seed> <directory>` with `ARMS=anchored`,
+  `FOLDS="all 1 2"` and `ITERATIONS=60`.
+
+What will be concluded, decided in advance:
+
+1. **The fit, and the score on withheld takes**, by rules 1 and 2 of Result 36a. The fits beat
+   one recording if their pooled withheld score is below that of the single take.
+2. **The search gained from the new objective** if the fit's total is below 12.144, which is what
+   the fit of Result 36 scores under it. Each is the best of eight.
+3. **The attack layer got shorter** if the median ring time of its lowest band over the eight joint
+   fits is at most 0.51 s. In the eight of Result 36 it is 1.02 s, so that is half. The layer has
+   no ring time of its own to search: it follows the film loss, which the modes need as well.
+   If it does not get shorter, that coupling is the first suspect.
+4. **The residual is tested again** by rule 3 of Result 36a: the static filter, the band limits
+   and the added loss on the (1,1), each with its old threshold.
+5. **The (0,1) rings wrongly** by rule 3 of Result 37a: all eight joint fits on one side and a
+   median error of at least a factor of 1.46.
+6. **No parameter of the fit is a measurement of the drum.** The range over the eight is reported.
+
+The withheld scores of single seeds are reported and decide nothing. The paper is not changed by
+this; whether it should be is decided when the result is there.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
