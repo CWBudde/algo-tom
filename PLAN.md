@@ -67,7 +67,7 @@ decided by is not about toms, the air spring was fitted to a misread snare, the 
 time of the fundamental is a snare's, and the air has no mass in this model. The work
 that follows is N22 to N30 and needs no recording. N10 is closed, N14 and N19 are
 narrower than they were. **N22 to N28, N31 and N32 are done** (Results
-28, 29, 32 and 33); N29, N30 and N33 are open. N29 has been tried without a verdict (Result 34).
+28, 29, 32 and 33), and so is N33; N29 and N30 are open. N29 has been tried without a verdict (Result 34).
 
 **As of 2026-12-30**, corrected the next day: N14 and N19 wait for a recording. N19's
 630 Hz peak was mostly a stiffness choice in this repository's own model and is gone. The
@@ -1991,10 +1991,13 @@ numbers the others are set by._
 - [x] **N32: give the new drum some room in the browser.** _Done 2026-12-31, Result 33._ The
       solver starts from where the last three samples point. It needs 12 % fewer iterations
       for the same solution and runs at 0.98 of v0.1.0's speed again.
-- [ ] **N33: let the pitch check of a report look at every take.** It judges the median, and
+- [x] **N33: let the pitch check of a report look at every take.** It judged the median, and
       strokes that are too low and too high cancel: one fit of Result 34b has 15 of 16 off
       and no warning. Done when that report is flagged and the ones with every stroke in
       place are not.
+      _Done 2027-01-01._ A fit is off when at least half of its takes are, and a single
+      take that is off, fitted or withheld, gets a warning of its own. Scored again, that
+      fit reads "off on 7 of 8 takes" and one with every stroke in place reads nothing.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one

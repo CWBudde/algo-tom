@@ -2967,7 +2967,10 @@ to ask again with this count and new seeds, and not an answer to the question as
 
 **The pitch check of a report has the same blind spot.** In the anchored fit "even, 8" 15 of
 16 strokes are off, some low and some high, the median of the fitted ones is +1 cent, and the
-report gives no warning (`PLAN.md` N33).
+report gives no warning. Since 2027-01-01 it does (`PLAN.md` N33): a fit is off when at
+least half of its takes are, and single takes that are off are counted. By that rule three of
+the sixteen anchored fits are off and not two, and none of the sixteen with the term. That
+does not change the verdict above, which was given by the rule that was written down.
 
 **The term does pull a free search towards the note.** Without it all eight free fits of
 Result 29 were flat; with it five are in tune. They score 1.4 worse than the flat ones did,
