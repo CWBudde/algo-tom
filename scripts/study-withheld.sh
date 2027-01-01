@@ -9,10 +9,14 @@
 # "profiled anchored", in a directory of its own. Result 34 adds "-pitch" to either,
 # which searches with the pitch term.
 #
-# Two single-threaded searches for each arm run side by side, at low priority. Each writes a
-# report, a log and a checkpoint, named after the reference class; running the
-# script again skips finished ones. The fitter is built once for each directory, so
-# that every search of a study is scored by the same objective.
+# FOLDS names what is fitted, "1 2" unless set: the odd takes, the even takes, or "all"
+# for all sixteen with none withheld. ITERATIONS overrides the length of every search.
+# Result 36 uses both.
+#
+# The searches run side by side, one single-threaded one for each arm and fold, at low
+# priority. Each writes a report, a log and a checkpoint, named after the reference
+# class; running the script again skips finished ones. The fitter is built once for
+# each directory, so that every search of a study is scored by the same objective.
 set -euo pipefail
 
 seed="${1:?usage: study-withheld.sh <seed> [output directory]}"
@@ -24,12 +28,23 @@ cd "$(dirname "$0")/.."
 mkdir -p "$out"
 [[ -x "$out/fit-physical" ]] || go build -o "$out/fit-physical" ./cmd/fit-physical
 read -ra arms <<<"${ARMS:-profiled searched}"
+read -ra folds <<<"${FOLDS:-1 2}"
 
 for arm in "${arms[@]}"; do
 	case "$arm" in
 	profiled | searched | anchored | profiled-pitch | anchored-pitch) ;;
 	*)
 		echo "study-withheld.sh: no arm is called $arm" >&2
+		exit 2
+		;;
+	esac
+done
+
+for fold in "${folds[@]}"; do
+	case "$fold" in
+	1 | 2 | all) ;;
+	*)
+		echo "study-withheld.sh: no fold is called $fold" >&2
 		exit 2
 		;;
 	esac
@@ -48,7 +63,7 @@ fit() {
 	fi
 
 	for take in $(seq -w 1 16); do
-		if (((10#$take % 2 == 1) == (fold == 1))); then
+		if [[ "$fold" == all ]] || (((10#$take % 2 == 1) == (fold == 1))); then
 			files+=(-reference "$takes/v$take.wav")
 		else
 			files+=(-holdout "$takes/v$take.wav")
@@ -67,14 +82,14 @@ fit() {
 # 24 + 37 x iterations candidates at this population. A profiled candidate costs
 # 12 renders and a searched one 8, so 20 and 30 iterations are 9,168 and 9,072.
 jobs=()
-for fold in 1 2; do
+for fold in "${folds[@]}"; do
 	for arm in "${arms[@]}"; do
 		case "$arm" in
-		profiled) fit "$arm" "$fold" -profile-velocities -iterations 20 & ;;
-		anchored) fit "$arm" "$fold" -profile-velocities -iterations 20 -anchor-pitch & ;;
-		profiled-pitch) fit "$arm" "$fold" -profile-velocities -iterations 20 -pitch-term & ;;
-		anchored-pitch) fit "$arm" "$fold" -profile-velocities -iterations 20 -anchor-pitch -pitch-term & ;;
-		searched) fit "$arm" "$fold" -iterations 30 & ;;
+		profiled) fit "$arm" "$fold" -profile-velocities -iterations "${ITERATIONS:-20}" & ;;
+		anchored) fit "$arm" "$fold" -profile-velocities -iterations "${ITERATIONS:-20}" -anchor-pitch & ;;
+		profiled-pitch) fit "$arm" "$fold" -profile-velocities -iterations "${ITERATIONS:-20}" -pitch-term & ;;
+		anchored-pitch) fit "$arm" "$fold" -profile-velocities -iterations "${ITERATIONS:-20}" -anchor-pitch -pitch-term & ;;
+		searched) fit "$arm" "$fold" -iterations "${ITERATIONS:-30}" & ;;
 		esac
 		jobs+=($!)
 	done

@@ -3078,6 +3078,56 @@ closed. This is a choice and not a finding: neither study shows that the term wo
 neither shows that it does harm. A new default would make every old total incomparable, and
 nothing here pays for that. The pitch check reports a stroke that is off in either case.
 
+## Result 36 — the series fit again, for the drum as it is now
+
+The fit in `docs/paper/` is from August. Since then the drum has changed (Result 28), the
+tail window has got its full length and the spectral gate has moved to 3.0 dB (Result 16),
+so its totals compare with nothing newer and `-rescore-report` refuses it. This makes the
+fit again and puts the paper's conclusions to the test on it.
+
+### 36a — the protocol
+
+_Written 2027-01-01, before any of the searches counted here was started._
+
+- **Searches.** Eight on all sixteen takes of `tt08x08/lp/hd`, the _joint_ fits, and eight on
+  each half with the other half withheld. All hold the pitch with `-anchor-pitch`, solve the
+  velocities, and use the nine terms without the pitch term (`PLAN.md` N29).
+- **Budget.** One restart of 60 iterations each, 2,244 candidates. That is the length of each
+  of the old fit's four restarts, and three times that of Results 29 to 35, where several
+  searches were still falling when they ended.
+- **Seeds 17 to 24**, which no study has used. A longer search under an old seed begins as the
+  shorter one did, so the first third of its curve would already be known.
+- **A take is off** when the lowest strong partial of its render lies more than 100 cents
+  from that of the recording, or cannot be read, as in Result 35a.
+- **Command.** `scripts/study-withheld.sh <seed> <directory>` with `ARMS=anchored`,
+  `FOLDS="all 1 2"` and `ITERATIONS=60`.
+
+What will be concluded, decided in advance:
+
+1. **The fit is the joint search with the lowest fitted total among those with no fitted take
+   off.** If there is none, it is the one with the lowest total, and the paper says that no
+   search found the note and by how much this one misses it.
+2. **The withheld score is that of the same procedure**: in each half the fit is picked by rule
+   1, on its fitted takes, and scored on the others. The mean over the sixteen withheld takes
+   is one number. It beats a recording only if it is below the mean, over the same takes, of
+   the single fitted take that each report names as its yardstick.
+3. **Three conclusions of the paper are tested on the fit of rule 1**, by the analyses of
+   Results 13 and 14:
+   - _No static filter repairs the spectrum_ stands if the residual with one free control for
+     each band stays above 3.0 dB.
+   - _Nor does leaving out the upper bands_ stands if every band limit stays above 3.0 dB.
+   - _An added loss on the batter (1,1) is rejected_ stands unless one of the rates 1, 2, 4, 8,
+     16 and 32 /s lowers the total by at least 1.0, one term moving by its whole gate.
+
+   One that fails is withdrawn in the paper.
+
+4. **No parameter of the fit is a measurement of the drum** (Result 19). The range over the
+   eight joint searches is reported beside each value.
+
+The withheld scores of the other seven seeds are reported and decide nothing. The fitted
+total of the best of eight is the best of eight, so it is given with all of them. Result 12,
+on the staircase, is not repeated: `-hessian` needs searched velocities.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
