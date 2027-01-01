@@ -45,7 +45,9 @@ type GateRatios struct {
 	AttackBalance    float64 `json:"attackBalance"`
 	Unmatched        float64 `json:"unmatched"`
 	Spurious         float64 `json:"spurious"`
-	// Total is the sum of the nine above, which is match.Terms.Total again. It
+	// Pitch is there when the run was scored with -pitch-term.
+	Pitch float64 `json:"pitch,omitempty"`
+	// Total is the sum of the ones above, which is match.Terms.Total again. It
 	// is repeated here so that a reader who has the ratios in hand never has to
 	// go back to the raw terms to check they add up.
 	Total float64 `json:"total"`
@@ -98,18 +100,23 @@ func (t termField) String() string {
 	return fmt.Sprintf("%s %.*f%s%s ×%.2f", t.Name, digits, t.Value, separator, t.Unit, t.Ratio())
 }
 
-// termFields pairs each term with its adoption gate.
+// pitchGateCents is the gate -pitch-term scores the note at. It is a choice and not a
+// measured floor like the other nine: the two channels of a hit agree to 0.2 cents,
+// and a gate that tight would outweigh everything else. At 25 the most a wrong note
+// can cost is 4.8, just enough to rank the finished fits of Result 29 by it.
+// docs/physical-objective-validation.md, Results 31 and 34.
+const pitchGateCents = 25
+
+// termFields pairs each term with its gate in the weight set the run was scored
+// under. The pitch is there only if that set scores it.
 //
-// The gates come from match.AdoptionGates rather than from the weight set the
-// run scored under, and the two are the same object stated two ways — AdoptionGates
-// is literally 1/DefaultWeights, and the evaluator scores under DefaultWeights.
 // Reading a report written by an older build under this build's gates would be
 // exactly the mistake weightsFingerprint exists to catch, so the fingerprint is
 // what guards this, not a second source of gates here.
-func termFields(terms match.Terms) []termField {
-	gates := match.AdoptionGates()
+func termFields(terms match.Terms, weights match.Weights) []termField {
+	gates := weights.Gates()
 
-	return []termField{
+	fields := []termField{
 		{"freq", "¢", terms.PartialFrequency, gates.PartialFrequency},
 		{"level", "dB", terms.PartialLevel, gates.PartialLevel},
 		{"decay", "", terms.PartialDecay, gates.PartialDecay},
@@ -120,11 +127,17 @@ func termFields(terms match.Terms) []termField {
 		{"unmatched", "", terms.Unmatched, gates.Unmatched},
 		{"spurious", "", terms.Spurious, gates.Spurious},
 	}
+
+	if weights.Pitch != 0 {
+		fields = append(fields, termField{"pitch", "¢", terms.Pitch, gates.Pitch})
+	}
+
+	return fields
 }
 
 // gateRatios divides every term by its gate.
-func gateRatios(terms match.Terms) GateRatios {
-	fields := termFields(terms)
+func gateRatios(terms match.Terms, weights match.Weights) GateRatios {
+	fields := termFields(terms, weights)
 
 	ratios := GateRatios{
 		PartialFrequency: fields[0].Ratio(),
@@ -136,10 +149,11 @@ func gateRatios(terms match.Terms) GateRatios {
 		AttackBalance:    fields[6].Ratio(),
 		Unmatched:        fields[7].Ratio(),
 		Spurious:         fields[8].Ratio(),
+		Pitch:            terms.Pitch * weights.Pitch,
 	}
 
 	// Summed from the ratios rather than copied from terms.Total, so that the
-	// nine printed numbers and the total printed beside them are the same
+	// printed numbers and the total printed beside them are the same
 	// arithmetic. If those two ever disagree the objective has stopped being a
 	// plain weighted sum, and a reader should see it here rather than be shown a
 	// total the column does not add up to.
@@ -186,6 +200,12 @@ func weightsFingerprint(weights match.Weights) string {
 		weights.MatchToleranceCents,
 	} {
 		_, _ = fmt.Fprintf(digest, "%016x\n", math.Float64bits(value))
+	}
+
+	// Left out while it is off, so that a report from before the term existed is
+	// still recognised as scored under the same set.
+	if weights.Pitch != 0 {
+		_, _ = fmt.Fprintf(digest, "pitch %016x\n", math.Float64bits(weights.Pitch))
 	}
 
 	// Twelve hex digits: short enough to quote in a commit message or a table,

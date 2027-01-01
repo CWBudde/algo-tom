@@ -1,10 +1,12 @@
 package match
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -125,5 +127,90 @@ func TestSharedPitchRefusesTakesThatDisagree(t *testing.T) {
 		if pitch, err := SharedPitchHz(takes, 20); !errors.Is(err, ErrNoSharedPitch) {
 			t.Errorf("%s: got %v Hz and %v, want ErrNoSharedPitch", name, pitch, err)
 		}
+	}
+}
+
+// pitchOnly scores nothing but the note.
+var pitchOnly = Weights{Pitch: 1, MatchToleranceCents: 120}
+
+func TestThePitchTermReadsTheNote(t *testing.T) {
+	t.Parallel()
+
+	recorded := partialsAt(206, -26, 240, 0, 380, -8)
+
+	cases := map[string]struct {
+		reference, candidate []Partial
+		want                 float64
+	}{
+		"in tune, other overtones": {recorded, partialsAt(240, -3, 431, 0), 0},
+		"25 cents sharp":           {recorded, partialsAt(240*math.Exp2(25.0/1200), 0, 380, -8), 25},
+		"25 cents flat":            {recorded, partialsAt(240*math.Exp2(-25.0/1200), 0, 380, -8), 25},
+		"a fifth low":              {recorded, partialsAt(160, 0, 240, -3), 120},
+		"a strong tone below":      {recorded, partialsAt(160, -15, 240, 0, 380, -8), 120},
+		"a weak tone below":        {recorded, partialsAt(160, -25, 240, 0, 380, -8), 0},
+		"nothing in the render":    {recorded, nil, 120},
+		"nothing in the take":      {nil, partialsAt(240, 0), 0},
+	}
+
+	for name, test := range cases {
+		terms := Distance(Features{Partials: test.reference}, Features{Partials: test.candidate}, pitchOnly)
+
+		if math.Abs(terms.Pitch-test.want) > 1e-9 || terms.Total != terms.Pitch {
+			t.Errorf("%s: %v cents and total %v, want %v", name, terms.Pitch, terms.Total, test.want)
+		}
+	}
+}
+
+// TestThePitchTermIsOffByDefault holds that every total recorded before the term
+// existed still means what it did.
+func TestThePitchTermIsOffByDefault(t *testing.T) {
+	t.Parallel()
+
+	reference := Features{Partials: partialsAt(240, 0, 380, -8)}
+	flat := Features{Partials: partialsAt(160, 0, 380, -8)}
+
+	without := Distance(reference, flat, DefaultWeights())
+	if without.Pitch != 0 {
+		t.Errorf("the default weights score a pitch of %v cents", without.Pitch)
+	}
+
+	weights := DefaultWeights()
+	weights.Pitch = 1.0 / 25
+
+	with := Distance(reference, flat, weights)
+	if got, want := with.Total-without.Total, 120.0/25; math.Abs(got-want) > 1e-9 {
+		t.Errorf("a drum a fifth flat pays %v more, want %v", got, want)
+	}
+
+	if ratios := OverGates(with, weights); math.Abs(ratios.Pitch-120.0/25) > 1e-9 {
+		t.Errorf("over its gate the term is %v", ratios.Pitch)
+	}
+
+	with.Pitch, with.Total = 0, without.Total
+	if with != without {
+		t.Errorf("the term moved another one: %+v, without it %+v", with, without)
+	}
+
+	for name, value := range map[string]any{
+		"weights": DefaultWeights(), "gates": AdoptionGates(), "terms": without,
+	} {
+		encoded, err := json.Marshal(value)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+
+		if strings.Contains(string(encoded), "pitch") {
+			t.Errorf("%s mention a term that is off: %s", name, encoded)
+		}
+	}
+}
+
+// TestThePitchTermReadsWhatTheReportReads: the score and the pitch check of a report
+// must call the same partial the note.
+func TestThePitchTermReadsWhatTheReportReads(t *testing.T) {
+	t.Parallel()
+
+	if got := DefaultOptions().GlidePartialWindowDB; got != pitchWindowDB {
+		t.Errorf("the report reads the pitch through %v dB, the term through %v", got, pitchWindowDB)
 	}
 }

@@ -6,9 +6,10 @@
 #   scripts/study-withheld.sh <seed> [output directory]
 #
 # ARMS names the arms, "profiled searched" unless set. Result 29 compares
-# "profiled anchored", in a directory of its own.
+# "profiled anchored", in a directory of its own. Result 34 adds "-pitch" to either,
+# which searches with the pitch term.
 #
-# Four single-threaded searches run side by side, at low priority. Each writes a
+# Two single-threaded searches for each arm run side by side, at low priority. Each writes a
 # report, a log and a checkpoint, named after the reference class; running the
 # script again skips finished ones. The fitter is built once for each directory, so
 # that every search of a study is scored by the same objective.
@@ -26,7 +27,7 @@ read -ra arms <<<"${ARMS:-profiled searched}"
 
 for arm in "${arms[@]}"; do
 	case "$arm" in
-	profiled | searched | anchored) ;;
+	profiled | searched | anchored | profiled-pitch | anchored-pitch) ;;
 	*)
 		echo "study-withheld.sh: no arm is called $arm" >&2
 		exit 2
@@ -71,6 +72,8 @@ for fold in 1 2; do
 		case "$arm" in
 		profiled) fit "$arm" "$fold" -profile-velocities -iterations 20 & ;;
 		anchored) fit "$arm" "$fold" -profile-velocities -iterations 20 -anchor-pitch & ;;
+		profiled-pitch) fit "$arm" "$fold" -profile-velocities -iterations 20 -pitch-term & ;;
+		anchored-pitch) fit "$arm" "$fold" -profile-velocities -iterations 20 -anchor-pitch -pitch-term & ;;
 		searched) fit "$arm" "$fold" -iterations 30 & ;;
 		esac
 		jobs+=($!)

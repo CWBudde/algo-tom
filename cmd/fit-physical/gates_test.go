@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"math"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -61,7 +62,7 @@ func TestGateRatiosSumToTheTotal(t *testing.T) {
 	}
 
 	terms := match.Distance(reference, candidate, match.DefaultWeights())
-	ratios := gateRatios(terms)
+	ratios := gateRatios(terms, match.DefaultWeights())
 
 	if terms.Total <= 0 {
 		t.Fatalf("total %v: the two hits were meant to disagree", terms.Total)
@@ -81,7 +82,7 @@ func TestGateRatiosSumToTheTotal(t *testing.T) {
 
 	// Every term must be represented: a ratio silently left at zero would still
 	// satisfy the sum above if the term it came from were zero too.
-	for _, field := range termFields(terms) {
+	for _, field := range termFields(terms, match.DefaultWeights()) {
 		if field.Value <= 0 {
 			t.Errorf("term %s is zero, so this test is not exercising it", field.Name)
 		}
@@ -99,7 +100,7 @@ func TestATermAtItsGateContributesOne(t *testing.T) {
 
 	gates, weights := match.AdoptionGates(), match.DefaultWeights()
 
-	for _, field := range termFields(match.Terms{}) {
+	for _, field := range termFields(match.Terms{}, weights) {
 		if field.Gate <= 0 {
 			t.Fatalf("term %s has gate %v", field.Name, field.Gate)
 		}
@@ -115,7 +116,7 @@ func TestATermAtItsGateContributesOne(t *testing.T) {
 		AttackBalance:    gates.AttackBalance,
 		Unmatched:        gates.Unmatched,
 		Spurious:         gates.Spurious,
-	})
+	}, weights)
 
 	for _, field := range atGate {
 		if math.Abs(field.Ratio()-1) > 1e-12 {
@@ -184,5 +185,60 @@ func TestSchemaDescribesTheReportWithoutARun(t *testing.T) {
 
 	if stderr.Len() > 0 {
 		t.Errorf("schema wrote to stderr: %s", stderr.String())
+	}
+}
+
+// TestThePitchTermJoinsTheTableOnlyWhenItIsScored: with the term off a table, a
+// fingerprint and a sum have to be what they were before it existed.
+func TestThePitchTermJoinsTheTableOnlyWhenItIsScored(t *testing.T) {
+	t.Parallel()
+
+	off, on := match.DefaultWeights(), match.DefaultWeights()
+	on.Pitch = 1.0 / pitchGateCents
+
+	// The fingerprint of all sixteen reports of Result 29.
+	if got := weightsFingerprint(off); got != "1185f9be1fcd" {
+		t.Errorf("the default weights are now fingerprinted %s, which refuses every older report", got)
+	}
+
+	if weightsFingerprint(on) == weightsFingerprint(off) {
+		t.Error("the term does not show in the fingerprint")
+	}
+
+	terms := match.Terms{Pitch: 50, Glide: 30, Total: 3}
+
+	if got := len(termFields(terms, off)); got != 9 {
+		t.Errorf("%d terms with the pitch off, want 9", got)
+	}
+
+	fields := termFields(terms, on)
+	if last := fields[len(fields)-1]; len(fields) != 10 || last.Name != "pitch" || last.Ratio() != 2 {
+		t.Errorf("%d terms with the pitch on, the last %v", len(fields), last)
+	}
+
+	if ratios := gateRatios(terms, on); ratios.Pitch != 2 || math.Abs(ratios.Total-3) > 1e-12 {
+		t.Errorf("ratios %+v, want 2 for the pitch and 3 in all", ratios)
+	}
+}
+
+// TestEveryTermIsAveragedOverTheTakes goes over the fields by reflection, because a
+// term that is left out reads as zero while the total still contains it.
+func TestEveryTermIsAveragedOverTheTakes(t *testing.T) {
+	t.Parallel()
+
+	takes := make([]TakeResult, 2)
+
+	for take := range takes {
+		terms := reflect.ValueOf(&takes[take].Terms).Elem()
+		for field := range terms.NumField() {
+			terms.Field(field).SetFloat(float64(field + 1 + 2*take))
+		}
+	}
+
+	mean := reflect.ValueOf(meanTerms(takes))
+	for field := range mean.NumField() {
+		if got, want := mean.Field(field).Float(), float64(field+2); got != want {
+			t.Errorf("%s: mean %v, want %v", mean.Type().Field(field).Name, got, want)
+		}
 	}
 }

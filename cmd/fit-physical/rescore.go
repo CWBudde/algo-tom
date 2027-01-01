@@ -59,7 +59,7 @@ func runRescore(
 		report.Residual = &analysis
 	}
 
-	_, _ = fmt.Fprintf(stderr, "rescored:  %s\n", summarize(best.Terms))
+	_, _ = fmt.Fprintf(stderr, "rescored:  %s\n", summarize(best.Terms, report.Weights))
 
 	return finish(stdout, stderr, report, options.wavPath, options.wavDuration,
 		options.wavTake, options.outputPath)

@@ -92,6 +92,9 @@ type Fingerprint struct {
 	// option takes a dimension out of a stored position, and another pitch would read
 	// the same position as another drum.
 	PitchAnchorHz float64 `json:"pitchAnchorHz,omitempty"`
+	// PitchGateCents is the gate of -pitch-term, or 0. The baseline cost cannot stand
+	// in for it: a shipped drum that happens to be in tune costs the same either way.
+	PitchGateCents float64 `json:"pitchGateCents,omitempty"`
 	// ModeCorrections changes the instrument rather than the search space, so
 	// unlike SearchBlind a resume across it would read every stored vector
 	// correctly and score it against a different drum — which is worse, because
@@ -139,6 +142,10 @@ func (f Fingerprint) disagreement(other Fingerprint) string {
 		{
 			"pitch anchor, so the batter tension of a stored position is another one",
 			f.PitchAnchorHz == other.PitchAnchorHz,
+		},
+		{
+			"pitch term, so the stored costs are of another objective",
+			f.PitchGateCents == other.PitchGateCents,
 		},
 		{"seeded restarts", f.SeededRestarts == other.SeededRestarts},
 		{"seed width", f.SeedWidth == other.SeedWidth},
@@ -428,7 +435,7 @@ func inspectCheckpoint(
 	report.Search.Interrupted = true
 
 	_, _ = fmt.Fprintf(stderr, "inspected: %s after %d evaluations\n",
-		summarize(candidate.Terms), snapshot.Evaluations)
+		summarize(candidate.Terms, report.Weights), snapshot.Evaluations)
 
 	// Same tail as a finished run, -wav included. A checkpoint holds the bank, so
 	// the point it describes can be listened to as well as read — which matters

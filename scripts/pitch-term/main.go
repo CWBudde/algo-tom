@@ -21,8 +21,6 @@ import (
 )
 
 const (
-	// pitchCapCents is what the objective charges for a partial that is missing.
-	pitchCapCents = 120
 	// agreeCents and agreeTakes are rule 1: how close the two channels of a hit must
 	// read, and in how many takes.
 	agreeCents = 100
@@ -88,21 +86,9 @@ func centsBetween(reference, candidate float64) float64 {
 	return 1200 * math.Log2(candidate/reference)
 }
 
-// pitchTerm is term A.
+// pitchTerm is term A, which the objective has had since, switched off by default.
 func pitchTerm(reference, candidate match.Features) float64 {
-	window := match.DefaultOptions().GlidePartialWindowDB
-
-	wanted, found := match.LowestStrongPartial(reference.Partials, window)
-	if !found {
-		return 0
-	}
-
-	got, found := match.LowestStrongPartial(candidate.Partials, window)
-	if !found {
-		return pitchCapCents
-	}
-
-	return min(math.Abs(centsBetween(wanted.FrequencyHz, got.FrequencyHz)), pitchCapCents)
+	return match.Distance(reference, candidate, match.Weights{Pitch: 1}).Pitch
 }
 
 // tooLowTerm is term B: the objective's share of invented partials, with the ones

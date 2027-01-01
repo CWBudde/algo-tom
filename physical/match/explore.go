@@ -181,6 +181,7 @@ func OverGates(terms Terms, weights Weights) Terms {
 		AttackBalance:    terms.AttackBalance * weights.AttackBalance,
 		Unmatched:        terms.Unmatched * weights.Unmatched,
 		Spurious:         terms.Spurious * weights.Spurious,
+		Pitch:            terms.Pitch * weights.Pitch,
 		Total:            terms.Total,
 	}
 }

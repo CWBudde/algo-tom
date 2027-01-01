@@ -438,3 +438,40 @@ func TestBaselineDriftIsNotReportedAsAnOptionsDifference(t *testing.T) {
 		t.Errorf("a real baseline difference was not called one:\n%s", movedErr.String())
 	}
 }
+
+// TestThePitchTermHasARowWhenItWasScored: without it the rows of the table would not
+// add up to the total below them.
+func TestThePitchTermHasARowWhenItWasScored(t *testing.T) {
+	for _, weight := range []float64{0, 1.0 / 25} {
+		dir := t.TempDir()
+
+		weights := match.DefaultWeights()
+		weights.Pitch = weight
+
+		fit := synthetic([]float64{0.1, 0.2, 0.3, 0.4}, weights, nil)
+		fit.Best.Terms.Pitch = 50 * weight * 25
+
+		a, b := writeReport(t, dir, "a.json", fit), writeReport(t, dir, "b.json", fit)
+
+		var stdout, stderr bytes.Buffer
+		if err := run([]string{a, b}, &stdout, &stderr); err != nil {
+			t.Fatalf("run: %v", err)
+		}
+
+		row := ""
+
+		for _, line := range strings.Split(stdout.String(), "\n") {
+			if strings.HasPrefix(line, "pitch  ") {
+				row = strings.Join(strings.Fields(line), " ")
+			}
+		}
+
+		if weight == 0 && row != "" {
+			t.Errorf("a term nobody scored has a row: %q", row)
+		}
+
+		if weight != 0 && !strings.HasPrefix(row, "pitch cents 25.000 50.000 2.000 50.000 2.000") {
+			t.Errorf("pitch row %q, want 50 cents at twice the gate of 25", row)
+		}
+	}
+}

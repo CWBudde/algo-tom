@@ -467,6 +467,7 @@ func meanTerms(takes []TakeResult) match.Terms {
 		mean.AttackBalance += take.Terms.AttackBalance
 		mean.Unmatched += take.Terms.Unmatched
 		mean.Spurious += take.Terms.Spurious
+		mean.Pitch += take.Terms.Pitch
 		mean.Total += take.Terms.Total
 	}
 
@@ -480,6 +481,7 @@ func meanTerms(takes []TakeResult) match.Terms {
 	mean.AttackBalance /= count
 	mean.Unmatched /= count
 	mean.Spurious /= count
+	mean.Pitch /= count
 	mean.Total /= count
 
 	return mean
@@ -555,7 +557,7 @@ func (e *evaluator) describe(position []float64) (Candidate, error) {
 			Path:        e.referencePaths[index],
 			Velocity01:  e.velocities[index],
 			Terms:       terms,
-			TermsVsGate: gateRatios(terms),
+			TermsVsGate: gateRatios(terms, e.weights),
 			Features:    features,
 			Pitch: comparePitch(e.references[index], features,
 				e.options.GlidePartialWindowDB),
@@ -574,7 +576,7 @@ func (e *evaluator) describe(position []float64) (Candidate, error) {
 
 	return Candidate{
 		Terms:       mean,
-		TermsVsGate: gateRatios(mean),
+		TermsVsGate: gateRatios(mean, e.weights),
 		Params:      params,
 		Config:      config,
 		Takes:       takes,
