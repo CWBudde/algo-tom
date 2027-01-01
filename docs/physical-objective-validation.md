@@ -3061,8 +3061,9 @@ By the rules of 35a:
    mean difference is +0.23 ± 0.86.
 3. **It is therefore not recommended by this study**, and not refused by it either.
 
-**The fault is rarer than Result 34 made it look.** There eight of sixteen anchored fits had a
-stroke off, here three of sixteen: 25 of 256 strokes, 23 of them from the two fits of seed 9.
+**The fault is rarer than Result 34 made it look.** In Result 34, eight of sixteen anchored
+fits had a stroke off. Here it is three of sixteen: 25 of 256 strokes, 23 of them from the two
+fits of seed 9.
 
 **Both studies together** have 11 of 32 anchored fits with a stroke off and 1 of 32 with the
 term; eleven pairs are for it and one is against. In score the term is lower under eight of
