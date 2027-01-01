@@ -3375,6 +3375,37 @@ If one fails it stays an option, off.
 solved anew. That decides nothing, since they were searched under the old objective. It says how
 far the order of the fits and the comparison with one recording depended on the noise.
 
+### 38b — the first version stays off
+
+_Measured 2027-01-02._ Two of the four conditions failed.
+
+| Condition                                  | Measured                                              | Holds |
+| ------------------------------------------ | ----------------------------------------------------- | ----- |
+| 1. The right answer scores better          | _fitted_ 0.231 → 0.180 dB, _drawn_ 0.0008 → 0.0011 dB | no    |
+| 2. Two channels disagree by at most 3.0 dB | 90th percentile 2.683 dB, was 2.835                   | yes   |
+| 3. Result 37b repeats                      | the shorter attack layer is better in seven of eight  | yes   |
+| 4. A render is not taken for noise         | 16 of 128 renders are, all of the fit of seed 18      | no    |
+
+- **One band is not enough.** In the fit of seed 18 and in _drawn_ a single slowly fading low
+  band passed for noise, and the rule then gave its level to all the others, as much as 30 dB
+  above what they held. Low bands are narrow and 0.4 s is short, so their level wavers by a few dB.
+- **Condition 1 could not show what it was for.** Today's model keeps both of these drums above
+  the added noise in nearly every band, so there was nothing to gain.
+
+### 38c — the second version, and what it has to do
+
+_Written 2027-01-02, after 38b and before the second version existed._
+
+- **The change.** Noise is read off a take only if at least a third of its bands are at rest. The
+  sixteen recordings have 12 to 17 of 24, the renders that were misread one or two.
+- **Conditions 2, 3 and 4 stay** as they are in 38a.
+- **Condition 1 gets drums that do sink into the noise**: the shipped drum and the fit of
+  Result 36, each at 8" x 8", at the twelve velocities and with the noise of Result 19. The
+  spectral envelope of the true bank has to be lower with the change on both. On _fitted_ and
+  _drawn_ it must not be higher by more than 0.01 dB.
+
+It becomes the default if all four hold, and the 24 fits are then scored again as 38a says.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather

@@ -184,7 +184,10 @@ func gateRatios(terms match.Terms, weights match.Weights) GateRatios {
 // must fingerprint as itself and not as whatever %g rounds it to. The tolerance
 // span is included because it decides which partials are compared at all, which
 // changes every partial term without changing any weight.
-func weightsFingerprint(weights match.Weights) string {
+//
+// The noise reading is included for the same reason: it changes what the spectral
+// envelope compares and leaves every weight as it is.
+func weightsFingerprint(weights match.Weights, noise match.NoiseOptions) string {
 	digest := sha256.New()
 
 	for _, value := range []float64{
@@ -208,8 +211,25 @@ func weightsFingerprint(weights match.Weights) string {
 		_, _ = fmt.Fprintf(digest, "pitch %016x\n", math.Float64bits(weights.Pitch))
 	}
 
+	// Left out while it is off as well.
+	if noise.Active() {
+		_, _ = fmt.Fprintf(digest, "noise %x %x %x %x %x\n",
+			math.Float64bits(noise.EarlierStartSecs), math.Float64bits(noise.EarlierEndSecs),
+			math.Float64bits(noise.LaterStartSecs), math.Float64bits(noise.LaterEndSecs),
+			math.Float64bits(noise.RestingDB))
+	}
+
 	// Twelve hex digits: short enough to quote in a commit message or a table,
 	// and 48 bits against the handful of weight sets this repository will ever
 	// hold is not a collision risk. It is a comparison key, not a signature.
 	return hex.EncodeToString(digest.Sum(nil))[:12]
+}
+
+// noiseOptions is what -reference-noise stands for.
+func noiseOptions(on bool) match.NoiseOptions {
+	if !on {
+		return match.NoiseOptions{}
+	}
+
+	return match.RecordedNoise()
 }

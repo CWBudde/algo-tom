@@ -147,7 +147,7 @@ func scoreHoldout(fitted, withheld *evaluator, best, baseline Candidate) (*Holdo
 	}
 
 	return &Holdout{
-		WeightsFingerprint: weightsFingerprint(withheld.weights),
+		WeightsFingerprint: weightsFingerprint(withheld.weights, withheld.options.Noise),
 
 		VelocityGrid: len(withheld.velocityGrid),
 		Fitted:       scored,

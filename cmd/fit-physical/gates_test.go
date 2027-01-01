@@ -139,7 +139,7 @@ func TestTheWeightsFingerprintTracksTheWeights(t *testing.T) {
 
 	base := match.DefaultWeights()
 
-	if weightsFingerprint(base) != weightsFingerprint(match.DefaultWeights()) {
+	if weightsFingerprint(base, match.NoiseOptions{}) != weightsFingerprint(match.DefaultWeights(), match.NoiseOptions{}) {
 		t.Fatal("the same weight set fingerprints two ways")
 	}
 
@@ -151,7 +151,7 @@ func TestTheWeightsFingerprintTracksTheWeights(t *testing.T) {
 		changed := base
 		mutate(&changed)
 
-		if weightsFingerprint(changed) == weightsFingerprint(base) {
+		if weightsFingerprint(changed, match.NoiseOptions{}) == weightsFingerprint(base, match.NoiseOptions{}) {
 			t.Errorf("%s moved and the fingerprint did not", name)
 		}
 	}
@@ -197,11 +197,11 @@ func TestThePitchTermJoinsTheTableOnlyWhenItIsScored(t *testing.T) {
 	on.Pitch = 1.0 / pitchGateCents
 
 	// The fingerprint of all sixteen reports of Result 29.
-	if got := weightsFingerprint(off); got != "1185f9be1fcd" {
+	if got := weightsFingerprint(off, match.NoiseOptions{}); got != "1185f9be1fcd" {
 		t.Errorf("the default weights are now fingerprinted %s, which refuses every older report", got)
 	}
 
-	if weightsFingerprint(on) == weightsFingerprint(off) {
+	if weightsFingerprint(on, match.NoiseOptions{}) == weightsFingerprint(off, match.NoiseOptions{}) {
 		t.Error("the term does not show in the fingerprint")
 	}
 
@@ -240,5 +240,16 @@ func TestEveryTermIsAveragedOverTheTakes(t *testing.T) {
 		if got, want := mean.Field(field).Float(), float64(field+2); got != want {
 			t.Errorf("%s: mean %v, want %v", mean.Type().Field(field).Name, got, want)
 		}
+	}
+}
+
+func TestFingerprintTellsTheNoiseReadingApart(t *testing.T) {
+	weights := match.DefaultWeights()
+	if got := weightsFingerprint(weights, match.NoiseOptions{}); got != "1185f9be1fcd" {
+		t.Errorf("without noise the fingerprint is %s, which refuses every earlier report", got)
+	}
+
+	if weightsFingerprint(weights, noiseOptions(true)) == weightsFingerprint(weights, noiseOptions(false)) {
+		t.Error("a total scored with the noise would pass for one scored without")
 	}
 }
