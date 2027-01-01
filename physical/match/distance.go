@@ -242,7 +242,10 @@ type Weights struct {
 // the floor, not as a score: no fit total below 6.32 is distinguishable from the
 // objective's own noise, whatever else it claims.
 //
-// Since 2026-12-29 the floor is **6.23 and 8.16**. The tail window had been cut to
+// Since 2027-01-01 the floor is **6.21 and 8.16**: the spectra are compared above the
+// noise of the recording, Validation Result 38.
+//
+// From 2026-12-29 until then it was 6.23 and 8.16. The tail window had been cut to
 // 0.741 s of its 2.0, and reading all of it lowered the spectral envelope's p90
 // from 3.24 to 2.84 dB, so its gate moved from 3.5 to 3. The repair alone gave
 // 6.13 and 8.06; the tighter gate is a heavier weight and brings part of that back.

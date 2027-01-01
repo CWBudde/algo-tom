@@ -96,7 +96,8 @@ type Options struct {
 	BandMaxHz      float64      `json:"bandMaxHz"`
 	BandsPerOctave int          `json:"bandsPerOctave"`
 
-	// Noise says how the noise of a recording is read. Zero reads none.
+	// Noise says how the noise of a recording is read, so that the spectral envelope
+	// compares only what stands above it. Zero reads none.
 	Noise NoiseOptions `json:"noise,omitzero"`
 
 	// Amplitude envelope.
@@ -212,6 +213,7 @@ func DefaultOptions() Options {
 			{Name: "tail", StartSeconds: 0.400, EndSeconds: 2.000},
 		},
 		WindowFFTSize:  1 << 14,
+		Noise:          RecordedNoise(),
 		BandMinHz:      50,
 		BandMaxHz:      12500,
 		BandsPerOctave: 3,

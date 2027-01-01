@@ -22,6 +22,9 @@ type NoiseOptions struct {
 	LaterStartSecs   float64 `json:"laterStartSecs"`
 	LaterEndSecs     float64 `json:"laterEndSecs"`
 	RestingDB        float64 `json:"restingDB"`
+	// RestingShare is the share of the bands that has to be at rest before any of it is
+	// believed. A render has none, but one slowly fading low band can look like it.
+	RestingShare float64 `json:"restingShare"`
 }
 
 // RecordedNoise is how the noise of tt08x08/lp/hd can be read. Its takes are faded out
@@ -33,6 +36,7 @@ func RecordedNoise() NoiseOptions {
 		LaterStartSecs:   1.2,
 		LaterEndSecs:     1.6,
 		RestingDB:        3,
+		RestingShare:     1.0 / 3,
 	}
 }
 
@@ -46,9 +50,10 @@ func (n NoiseOptions) validate() error {
 
 	if n.EarlierStartSecs < 0 || n.EarlierEndSecs <= n.EarlierStartSecs ||
 		n.LaterStartSecs < n.EarlierEndSecs || n.LaterEndSecs <= n.LaterStartSecs ||
-		!(n.RestingDB > 0) {
-		return fmt.Errorf("%w: noise read from %v..%v s and %v..%v s at %v dB", ErrInvalidOptions,
-			n.EarlierStartSecs, n.EarlierEndSecs, n.LaterStartSecs, n.LaterEndSecs, n.RestingDB)
+		!(n.RestingDB > 0) || !(n.RestingShare > 0 && n.RestingShare <= 1) {
+		return fmt.Errorf("%w: noise read from %v..%v s and %v..%v s at %v dB in %v of the bands",
+			ErrInvalidOptions, n.EarlierStartSecs, n.EarlierEndSecs, n.LaterStartSecs, n.LaterEndSecs,
+			n.RestingDB, n.RestingShare)
 	}
 
 	return nil
@@ -59,7 +64,7 @@ func (n NoiseOptions) validate() error {
 const silentPower = 1e-20
 
 // measureNoise returns the noise of each band as WindowFeature.BandPower has it, or nil
-// if the hit is too short to read it or no band has come to rest. Where a mode still
+// if the hit is too short to read it or too few bands have come to rest. Where a mode still
 // covers the noise it is taken to be the median of the bands at rest.
 func measureNoise(work *extractScratch, hit []float64, sampleRateHz float64, options Options, edges [][2]float64) ([]float64, error) {
 	read := options.Noise
@@ -98,7 +103,7 @@ func measureNoise(work *extractScratch, hit []float64, sampleRateHz float64, opt
 		}
 	}
 
-	if len(resting) == 0 {
+	if len(resting) == 0 || float64(len(resting)) < read.RestingShare*float64(len(later)) {
 		return nil, nil
 	}
 
@@ -142,11 +147,7 @@ func BandErrors(reference, candidate Features, window int) (differences []float6
 		return nil, false
 	}
 
-	levels := candidate.Windows[index].BandDB
-	if power := candidate.Windows[index].BandPower; len(reference.NoisePower) > 0 &&
-		len(power) == len(reference.NoisePower) {
-		levels = levelsAboveNoise(power, reference.NoisePower, candidate.NoisePower)
-	}
+	levels := levelsWithNoise(candidate.Windows[index], reference.NoisePower, candidate.NoisePower)
 
 	overlap := min(len(recorded.BandDB), len(levels))
 	differences = make([]float64, overlap)
@@ -158,16 +159,29 @@ func BandErrors(reference, candidate Features, window int) (differences []float6
 	return differences, true
 }
 
-func levelsAboveNoise(power, noise, own []float64) []float64 {
-	raised := make([]float64, len(power))
+// levelsWithNoise is the window's BandDB with noise added, less what the hit has of its
+// own. With nothing to add it is BandDB itself, to the last bit.
+func levelsWithNoise(window WindowFeature, noise, own []float64) []float64 {
+	if len(noise) == 0 || len(window.BandPower) != len(noise) {
+		return window.BandDB
+	}
+
+	raised, changed := slices.Clone(window.BandPower), false
 
 	for band := range raised {
 		missing := noise[band]
 		if len(own) == len(noise) {
-			missing = max(0, missing-own[band])
+			missing -= own[band]
 		}
 
-		raised[band] = power[band] + missing
+		if missing > 0 {
+			raised[band] += missing
+			changed = true
+		}
+	}
+
+	if !changed {
+		return window.BandDB
 	}
 
 	return shapeDB(raised)

@@ -213,10 +213,10 @@ func weightsFingerprint(weights match.Weights, noise match.NoiseOptions) string 
 
 	// Left out while it is off as well.
 	if noise.Active() {
-		_, _ = fmt.Fprintf(digest, "noise %x %x %x %x %x\n",
+		_, _ = fmt.Fprintf(digest, "noise %x %x %x %x %x %x\n",
 			math.Float64bits(noise.EarlierStartSecs), math.Float64bits(noise.EarlierEndSecs),
 			math.Float64bits(noise.LaterStartSecs), math.Float64bits(noise.LaterEndSecs),
-			math.Float64bits(noise.RestingDB))
+			math.Float64bits(noise.RestingDB), math.Float64bits(noise.RestingShare))
 	}
 
 	// Twelve hex digits: short enough to quote in a commit message or a table,

@@ -182,6 +182,12 @@ export interface Explanation {
    * side could have claimed them.
    */
   unclaimedOutsideBandIndices: number[] | null;
+  /**
+   * Model minus reference per window and band, as the score compares them: with
+   * the recording's own noise added to the model. Null for a window the model
+   * does not have.
+   */
+  bandErrorsDB: (number[] | null)[] | null;
 }
 
 /** match.Trace — one partial's decay, and the fit read off it. */

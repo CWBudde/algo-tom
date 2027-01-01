@@ -53,6 +53,9 @@ export default function SpectralHeatmap({ analysis }: SpectralHeatmapProps) {
 
   const showing = view === "reference" ? reference : model;
   const differencing = view === "difference" && reference != null;
+  // The objective's own differences. Subtracting the two sides here would draw
+  // an error the score does not charge wherever the recording is only noise.
+  const errors = analysis?.explanation?.bandErrorsDB;
 
   if (!showing) {
     return (
@@ -69,10 +72,8 @@ export default function SpectralHeatmap({ analysis }: SpectralHeatmapProps) {
   // energetic, which is the opposite of what the panel is for.
   const cells = showing.windows.flatMap((window, rowIndex) =>
     window.bandDB.map((value, columnIndex) => {
-      const other = reference?.windows[rowIndex]?.bandDB[columnIndex];
-      return differencing && other !== undefined
-        ? model.windows[rowIndex].bandDB[columnIndex] - other
-        : value;
+      const error = errors?.[rowIndex]?.[columnIndex];
+      return differencing && error !== undefined ? error : value;
     }),
   );
 
@@ -126,7 +127,9 @@ export default function SpectralHeatmap({ analysis }: SpectralHeatmapProps) {
             Band energy the model has <strong>more</strong> of in blue and{" "}
             <strong>less</strong> of in red; grey is agreement. Rows are the
             time windows the objective aggregates over, columns third-octave
-            bands.
+            bands. Where the recording has sunk into its own noise, that noise
+            is added to the model first: the recording cannot say what is below
+            it.
           </>
         ) : (
           <>
@@ -156,12 +159,9 @@ export default function SpectralHeatmap({ analysis }: SpectralHeatmapProps) {
               <tr key={window.name}>
                 <th scope="row">{window.name}</th>
                 {window.bandDB.map((value, columnIndex) => {
-                  const other =
-                    reference?.windows[rowIndex]?.bandDB[columnIndex];
+                  const error = errors?.[rowIndex]?.[columnIndex];
                   const shown =
-                    differencing && other !== undefined
-                      ? model.windows[rowIndex].bandDB[columnIndex] - other
-                      : value;
+                    differencing && error !== undefined ? error : value;
 
                   return (
                     <td

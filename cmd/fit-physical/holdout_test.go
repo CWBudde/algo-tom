@@ -258,7 +258,7 @@ func TestWithheldTakesAreScoredWithoutThePitchTerm(t *testing.T) {
 		t.Errorf("the withheld take scores %+v, want %+v", held.Terms, want)
 	}
 
-	if got, want := report.Holdout.WeightsFingerprint, weightsFingerprint(match.DefaultWeights(), match.NoiseOptions{}); got != want {
+	if got, want := report.Holdout.WeightsFingerprint, weightsFingerprint(match.DefaultWeights(), match.DefaultOptions().Noise); got != want {
 		t.Errorf("the withheld score names weight set %s, want %s", got, want)
 	}
 

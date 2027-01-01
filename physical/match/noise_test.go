@@ -130,3 +130,43 @@ func TestNoiseSpansAreValidated(t *testing.T) {
 		t.Error("overlapping spans were accepted")
 	}
 }
+
+// TestOneBandAtRestIsNotNoise: a low mode that hardly decays looks like noise in its
+// own band, and must not lend its level to the rest.
+func TestOneBandAtRestIsNotNoise(t *testing.T) {
+	samples := noiseTestHit(t, 0, 1)
+	for i := range samples {
+		samples[i] += 1e-3 * math.Cos(2*math.Pi*63*float64(i)/noiseTestRate)
+	}
+
+	if features := noiseTestFeatures(t, samples, RecordedNoise()); features.NoisePower != nil {
+		t.Errorf("noise %v read off one steady band", features.NoisePower)
+	}
+}
+
+// TestExplainDrawsTheErrorsTheScoreCharges: the demo draws these, and its picture has to
+// be the score's.
+func TestExplainDrawsTheErrorsTheScoreCharges(t *testing.T) {
+	recording := noiseTestFeatures(t, noiseTestHit(t, 1e-4, 1), RecordedNoise())
+	render := noiseTestFeatures(t, noiseTestHit(t, 0, 1), RecordedNoise())
+
+	explained := Explain(recording, render, DefaultWeights())
+	if len(explained.BandErrorsDB) != len(recording.Windows) {
+		t.Fatalf("%d windows drawn, want %d", len(explained.BandErrorsDB), len(recording.Windows))
+	}
+
+	mean := 0.0
+
+	for _, window := range explained.BandErrorsDB {
+		squares := 0.0
+		for _, difference := range window {
+			squares += difference * difference / float64(len(window))
+		}
+
+		mean += math.Sqrt(squares) / float64(len(explained.BandErrorsDB))
+	}
+
+	if math.Abs(mean-explained.Terms.SpectralEnvelope) > 1e-9 {
+		t.Errorf("the drawn errors amount to %v dB, the term is %v", mean, explained.Terms.SpectralEnvelope)
+	}
+}

@@ -13,6 +13,9 @@
 # for all sixteen with none withheld. ITERATIONS overrides the length of every search.
 # Result 36 uses both.
 #
+# NOISE=false scores as the results up to 36 were scored, without the noise of the
+# recordings (Result 38).
+#
 # The searches run side by side, one single-threaded one for each arm and fold, at low
 # priority. Each writes a report, a log and a checkpoint, named after the reference
 # class; running the script again skips finished ones. The fitter is built once for
@@ -74,7 +77,7 @@ fit() {
 	GOMAXPROCS=2 nice -n 10 "$out/fit-physical" "${files[@]}" -channel mono \
 		-set SIZE=0.2032 -set DEPTH=0.2032 \
 		-restarts 1 -pop 12 -seed "$seed" -velocity-grid 12 -progress 100 \
-		-checkpoint "$name.checkpoint" -o "$name.partial" "$@" \
+		-checkpoint "$name.checkpoint" -o "$name.partial" -reference-noise="${NOISE:-true}" "$@" \
 		>"$name.txt" 2>"$name.log"
 	mv "$name.partial" "$name.json"
 }

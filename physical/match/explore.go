@@ -52,6 +52,12 @@ type Explanation struct {
 	// different claims and a picture that merged them would be making the
 	// stronger one for free.
 	UnclaimedOutsideBandIndices []int `json:"unclaimedOutsideBandIndices"`
+
+	// BandErrorsDB is candidate minus reference for each window of the reference and
+	// each band, as Terms.SpectralEnvelope compares them: with the noise of the
+	// reference added to the candidate. Subtracting the two sides' BandDB would draw an
+	// error the score does not charge.
+	BandErrorsDB [][]float64 `json:"bandErrorsDB"`
 }
 
 // Pair is one reference partial identified with one candidate partial, with the
@@ -87,6 +93,11 @@ func Explain(reference, candidate Features, weights Weights) Explanation {
 	explanation := Explanation{
 		Terms: terms,
 		Pairs: make([]Pair, 0, len(pairs)),
+	}
+
+	for window := range reference.Windows {
+		errors, _ := BandErrors(reference, candidate, window)
+		explanation.BandErrorsDB = append(explanation.BandErrorsDB, errors)
 	}
 
 	for _, matched := range pairs {
