@@ -3377,7 +3377,7 @@ far the order of the fits and the comparison with one recording depended on the 
 
 ### 38b — the first version stays off
 
-_Measured 2027-01-02._ Two of the four conditions failed.
+_Measured 2027-01-01._ Two of the four conditions failed.
 
 | Condition                                  | Measured                                              | Holds |
 | ------------------------------------------ | ----------------------------------------------------- | ----- |
@@ -3386,15 +3386,15 @@ _Measured 2027-01-02._ Two of the four conditions failed.
 | 3. Result 37b repeats                      | the shorter attack layer is better in seven of eight  | yes   |
 | 4. A render is not taken for noise         | 16 of 128 renders are, all of the fit of seed 18      | no    |
 
-- **One band is not enough.** In the fit of seed 18 and in _drawn_ a single slowly fading low
-  band passed for noise, and the rule then gave its level to all the others, as much as 30 dB
-  above what they held. Low bands are narrow and 0.4 s is short, so their level wavers by a few dB.
+- **One band is not enough.** In the fit of seed 18 and in takes of both known drums one or two
+  slowly fading bands passed for noise, and the rule then gave their level to all the others, as
+  much as 50 dB above what they held. Low bands are narrow and 0.4 s is short, so their level wavers by a few dB.
 - **Condition 1 could not show what it was for.** Today's model keeps both of these drums above
   the added noise in nearly every band, so there was nothing to gain.
 
 ### 38c — the second version, and what it has to do
 
-_Written 2027-01-02, after 38b and before the second version existed._
+_Written 2027-01-01, after 38b and before the second version existed._
 
 - **The change.** Noise is read off a take only if at least a third of its bands are at rest. The
   sixteen recordings have 12 to 17 of 24, the renders that were misread one or two.
