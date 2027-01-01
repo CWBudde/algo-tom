@@ -69,7 +69,7 @@ that follows is N22 to N30 and needs no recording. N10 is closed, N14 and N19 ar
 narrower than they were. **N22 to N28, N31 and N32 are done** (Results
 28, 29, 32 and 33), and so is N33. N29 is closed by a decision: the pitch term
 stays optional, after two studies without a verdict (Results 34 and 35). N34 is done
-(Result 36), and so is N35 (Result 37). N30 is open.
+(Result 36), and so is N35 (Result 37). N30 and N36 are open.
 
 **As of 2026-12-30**, corrected the next day: N14 and N19 wait for a recording. N19's
 630 Hz peak was mostly a stiffness choice in this repository's own model and is gone. The
@@ -2023,6 +2023,9 @@ numbers the others are set by._
       of a recording is noise, and the objective rewards a render for imitating it: a shorter
       attack layer scores worse in eight of eight fits, and better in seven once the noise is
       added to the render. The change to test is the objective's, and it is a decision.
+- [ ] **N36: compare a render with a recording above the recording's noise.** Done when the
+      objective has the change of Result 38a, its four conditions have been measured and have
+      decided the default, and the fits of Result 36 are scored again.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one

@@ -3343,6 +3343,38 @@ none once the noise is added.
 under one objective. The comparison with a recording (Results 18, 34 and 36) favours the
 recording, because a recording brings noise of its own and a render has none.
 
+## Result 38 — the objective with the noise of the recording
+
+### 38a — the protocol
+
+_Written 2027-01-01, before the code existed._ Result 37b tried the idea in a script of its own.
+
+- **The change.** The noise of each band is read off a take as in Result 37b: where the level
+  falls by less than 3 dB from 0.8–1.2 s to 1.2–1.6 s it is the later level, and elsewhere the
+  median of the bands that are at rest. The spectral envelope adds the noise of the reference to
+  the candidate before it compares them. What noise the candidate has of its own is taken off
+  first, so that two recordings are not given it twice. No other term changes.
+- **An option with a name of its own.** It is part of the objective options and of the
+  fingerprint, so a total with it is never compared with one without.
+
+**It becomes the default if all four of these hold:**
+
+1. **The right answer scores better.** The two known drums of Result 19, rendered again by
+   today's model with white noise 90 dB below the peak: the spectral envelope of the true bank is
+   lower with the change, on both.
+2. **Two channels of one recording do not disagree more.** The 90th percentile of the spectral
+   envelope by `cmd/measure-objective` stays at or below 3.0 dB, the gate.
+3. **Result 37b repeats in the shipped code**: the attack layer at a quarter of its ring time has
+   the lower spectral envelope in at least seven of the eight joint fits.
+4. **A render is not taken for noise**: the eight joint fits render no band that counts as at
+   rest, in any take.
+
+If one fails it stays an option, off.
+
+**Then the 24 fits of Result 36 are scored again**, each with its bank as it is and its velocities
+solved anew. That decides nothing, since they were searched under the old objective. It says how
+far the order of the fits and the comparison with one recording depended on the noise.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
