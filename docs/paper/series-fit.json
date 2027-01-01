@@ -1,0 +1,1111 @@
+{
+  "references": [
+    {
+      "path": "reference/tt08x08/lp/hd/v01.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v02.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v03.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v04.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v05.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v06.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v07.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v08.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v09.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v10.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v11.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v12.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v13.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v14.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v15.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    },
+    {
+      "path": "reference/tt08x08/lp/hd/v16.wav",
+      "channel": "mono",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "bitDepth": 24,
+      "frames": 100000
+    }
+  ],
+  "options": {
+    "analysisSeconds": 2,
+    "maxPartials": 16,
+    "minFrequencyHz": 60,
+    "maxFrequencyHz": 3000,
+    "partialFloorDB": -42,
+    "peakProminenceDB": 6,
+    "minSeparationHz": 15,
+    "sustainStartSecs": 0.05,
+    "sustainEndSecs": 0.85,
+    "earlyDetectionStartSecs": 0.05,
+    "earlyDetectionEndSecs": 0.3,
+    "fftSize": 65536,
+    "decayFitStartSeconds": 0.05,
+    "decayFitEndSeconds": 1.6,
+    "decayFitFloorDB": -45,
+    "glideEarlySeconds": 0.03,
+    "glideLateSeconds": 0.4,
+    "glideMinSpanSeconds": 0.05,
+    "glideFloorDB": 20,
+    "glidePartialWindowDB": 20,
+    "windows": [
+      {
+        "name": "attack",
+        "startSeconds": 0,
+        "endSeconds": 0.02
+      },
+      {
+        "name": "early",
+        "startSeconds": 0.02,
+        "endSeconds": 0.1
+      },
+      {
+        "name": "body",
+        "startSeconds": 0.1,
+        "endSeconds": 0.4
+      },
+      {
+        "name": "tail",
+        "startSeconds": 0.4,
+        "endSeconds": 2
+      }
+    ],
+    "windowFFTSize": 16384,
+    "bandMinHz": 50,
+    "bandMaxHz": 12500,
+    "bandsPerOctave": 3,
+    "envelopeFrameSeconds": 0.02,
+    "envelopeHopSeconds": 0.01,
+    "envelopeFloorDB": -70,
+    "attackWindowSeconds": 0.02,
+    "attackHighMinHz": 1000,
+    "attackHighMaxHz": 8000,
+    "attackLowMinHz": 100,
+    "attackLowMaxHz": 500
+  },
+  "weights": {
+    "partialFrequency": 0.014285714285714285,
+    "partialLevel": 0.14285714285714285,
+    "partialDecay": 1.8181818181818181,
+    "spectralEnvelope": 0.3333333333333333,
+    "envelope": 0.6666666666666666,
+    "glide": 0.03333333333333333,
+    "attackBalance": 1.1111111111111112,
+    "unmatched": 4,
+    "spurious": 4,
+    "matchToleranceCents": 120
+  },
+  "gates": {
+    "partialFrequency": 70,
+    "partialLevel": 7,
+    "partialDecay": 0.55,
+    "spectralEnvelope": 3,
+    "envelope": 1.5,
+    "glide": 30,
+    "attackBalance": 0.8999999999999999,
+    "unmatched": 0.25,
+    "spurious": 0.25,
+    "matchToleranceCents": 120
+  },
+  "weightsFingerprint": "1185f9be1fcd",
+  "search": {
+    "variant": "ma",
+    "iterations": 60,
+    "population": 12,
+    "restarts": 1,
+    "seed": 24,
+    "evaluations": 2244,
+    "durationSeconds": 2,
+    "quality": "draft",
+    "lossScale": 1,
+    "profiledVelocities": 12,
+    "pitchAnchorHz": 239.02,
+    "fixedParams": {
+      "DEPTH": 0.5642737969234404,
+      "SIZE": 0.20976804366609267,
+      "physicalTom.quality": 0
+    }
+  },
+  "baseline": {
+    "terms": {
+      "partialFrequencyCents": 86.81182914727276,
+      "partialLevelDB": 7.448209842509679,
+      "partialDecayLogRatio": 0.6816282917812911,
+      "spectralEnvelopeDB": 14.83937858706157,
+      "envelopeDB": 15.989350079262383,
+      "glideCents": 15.432846648306574,
+      "attackBalanceDB": 4.159105725019597,
+      "unmatchedShare": 0.3471269615397853,
+      "spuriousShare": 0.38051110733304794,
+      "total": 27.195758461180077
+    },
+    "termsVsGate": {
+      "partialFrequency": 1.2401689878181823,
+      "partialLevel": 1.0640299775013828,
+      "partialDecay": 1.2393241668750747,
+      "spectralEnvelope": 4.946459529020523,
+      "envelope": 10.659566719508256,
+      "glide": 0.5144282216102192,
+      "attackBalance": 4.621228583355108,
+      "unmatched": 1.3885078461591411,
+      "spurious": 1.5220444293321918,
+      "total": 27.195758461180077
+    }
+  },
+  "best": {
+    "terms": {
+      "partialFrequencyCents": 68.64788995918649,
+      "partialLevelDB": 7.513137967544675,
+      "partialDecayLogRatio": 0.7158814314712065,
+      "spectralEnvelopeDB": 13.292446230028139,
+      "envelopeDB": 3.5467856724949147,
+      "glideCents": 11.618620975037928,
+      "attackBalanceDB": 0.6605777443983576,
+      "unmatchedShare": 0.19967317303190202,
+      "spuriousShare": 0.18646236757490314,
+      "total": 12.816736160372173
+    },
+    "termsVsGate": {
+      "partialFrequency": 0.9806841422740926,
+      "partialLevel": 1.0733054239349535,
+      "partialDecay": 1.3016026026749208,
+      "spectralEnvelope": 4.430815410009379,
+      "envelope": 2.3645237816632765,
+      "glide": 0.3872873658345976,
+      "attackBalance": 0.7339752715537308,
+      "unmatched": 0.7986926921276081,
+      "spurious": 0.7458494702996126,
+      "total": 12.816736160372171
+    },
+    "params": [
+      {
+        "index": 0,
+        "id": "physicalTom.diameter",
+        "label": "SIZE",
+        "unit": "m",
+        "normalized": 0.20976804366609267,
+        "value": 0.20320000000000002,
+        "fixed": true
+      },
+      {
+        "index": 1,
+        "id": "physicalTom.batterTension",
+        "label": "B.TUNE",
+        "unit": "N/m",
+        "normalized": 0.48366594314575195,
+        "value": 1540.395683450084,
+        "fixed": true,
+        "solved": true
+      },
+      {
+        "index": 2,
+        "id": "physicalTom.resonantTension",
+        "label": "R.TUNE",
+        "unit": "N/m",
+        "normalized": 0.8241320451133235,
+        "value": 3552.4790495470356,
+        "fixed": false
+      },
+      {
+        "index": 3,
+        "id": "physicalTom.damping",
+        "label": "DAMP",
+        "normalized": 0.0001560710262806944,
+        "value": 0.2501082036011178,
+        "fixed": false,
+        "pinned": true,
+        "pinnedAt": "lower"
+      },
+      {
+        "index": 4,
+        "id": "physicalTom.strikeRadius",
+        "label": "HIT.R",
+        "normalized": 0.5420435748042098,
+        "value": 0.5149413960639994,
+        "fixed": false
+      },
+      {
+        "index": 5,
+        "id": "physicalTom.strikeAngle",
+        "label": "HIT.A",
+        "unit": "\u00b0",
+        "normalized": 0.6905834814962326,
+        "value": 68.61005333864375,
+        "fixed": false
+      },
+      {
+        "index": 6,
+        "id": "physicalTom.hardness",
+        "label": "HARD",
+        "normalized": 0.9999989377274835,
+        "value": 0.9999989377274835,
+        "fixed": false,
+        "pinned": true,
+        "pinnedAt": "upper"
+      },
+      {
+        "index": 7,
+        "id": "physicalTom.shellDepth",
+        "label": "DEPTH",
+        "unit": "m",
+        "normalized": 0.5642737969234404,
+        "value": 0.20320000000000002,
+        "fixed": true
+      },
+      {
+        "index": 8,
+        "id": "physicalTom.cavityCoupling",
+        "label": "AIR",
+        "normalized": 0.8621178613104586,
+        "value": 0.8621178613104586,
+        "fixed": false
+      },
+      {
+        "index": 9,
+        "id": "physicalTom.nonlinearity",
+        "label": "NLIN",
+        "normalized": 0.7605509430918652,
+        "value": 1.5211018861837304,
+        "fixed": false
+      },
+      {
+        "index": 10,
+        "id": "physicalTom.pickupRadius",
+        "label": "MIC.R",
+        "normalized": 0.6178876315597502,
+        "value": 0.5869932499817627,
+        "fixed": false
+      },
+      {
+        "index": 11,
+        "id": "physicalTom.pickupAngle",
+        "label": "MIC.A",
+        "unit": "\u00b0",
+        "normalized": 0.2631995132736968,
+        "value": -85.24817522146915,
+        "fixed": false
+      },
+      {
+        "index": 12,
+        "id": "physicalTom.quality",
+        "label": "QUAL",
+        "normalized": 0,
+        "value": 0,
+        "fixed": true
+      },
+      {
+        "index": 13,
+        "id": "physicalTom.asymmetry",
+        "label": "ASYM",
+        "unit": "%",
+        "normalized": 0.2,
+        "value": 0.4,
+        "fixed": true,
+        "blind": true
+      },
+      {
+        "index": 14,
+        "id": "physicalTom.asymmetryAxis",
+        "label": "AXIS",
+        "unit": "\u00b0",
+        "normalized": 0.5094043954749405,
+        "value": 1.6927911854892983,
+        "fixed": false
+      },
+      {
+        "index": 15,
+        "id": "physicalTom.dampingTilt",
+        "label": "D.TILT",
+        "normalized": 0.6432523517732829,
+        "value": 1.9297570553198486,
+        "fixed": false
+      },
+      {
+        "index": 16,
+        "id": "physicalTom.attackLevel",
+        "label": "ATK.L",
+        "normalized": 0.2588134544351882,
+        "value": 0.01035253817740753,
+        "fixed": false
+      },
+      {
+        "index": 17,
+        "id": "physicalTom.attackTone",
+        "label": "ATK.T",
+        "unit": "Hz",
+        "normalized": 0.6940256309535637,
+        "value": 3424.996523808513,
+        "fixed": false
+      }
+    ],
+    "config": {
+      "version": 11,
+      "sampleRateHz": 48000,
+      "quality": "draft",
+      "resonantModeLimit": 24,
+      "batter": {
+        "enabled": true,
+        "axisymmetricOnly": false,
+        "radiusM": 0.10160000000000001,
+        "surfaceDensityKgPerM2": 0.35,
+        "tensionNPerM": 1540.395683450084,
+        "tensionAsymmetry": {
+          "splitRatio": 0.004,
+          "principalAxisAngleRad": 0.029544779735526314
+        },
+        "bendingStiffnessNM": 0.007,
+        "loss0PerSecond": 0.1250541018005589,
+        "loss1MPerSecond": 0.07239721057389453,
+        "loss2M2PerSecond": 0,
+        "radiationLossPerSecond": 0,
+        "frequencyLimitFraction": 0.45,
+        "inactiveEnergyThresholdJ": 1e-12
+      },
+      "resonant": {
+        "enabled": true,
+        "axisymmetricOnly": true,
+        "radiusM": 0.10160000000000001,
+        "surfaceDensityKgPerM2": 0.25,
+        "tensionNPerM": 3552.4790495470356,
+        "tensionAsymmetry": {
+          "splitRatio": 0.003,
+          "principalAxisAngleRad": 0.029544779735526314
+        },
+        "bendingStiffnessNM": 0.0025,
+        "loss0PerSecond": 0.1250541018005589,
+        "loss1MPerSecond": 0.07722369127882084,
+        "loss2M2PerSecond": 0,
+        "radiationLossPerSecond": 0,
+        "frequencyLimitFraction": 0.45,
+        "inactiveEnergyThresholdJ": 1e-12
+      },
+      "strike": {
+        "radius01": 0.5149413960639994,
+        "angleRad": 1.1974713307282614,
+        "contactRadiusM": 0.01,
+        "malletMassKg": 0.013,
+        "velocityMPerS": 10,
+        "hardness01": 0.9999989377274835,
+        "restitution01": 0.8,
+        "contact": {
+          "model": "prescribed",
+          "pulse": "measured",
+          "stiffnessNPerMAlpha": 1000000,
+          "exponent": 1.5,
+          "hysteresisSPerM": 0.3,
+          "maxDurationSeconds": 0.02
+        }
+      },
+      "cavity": {
+        "enabled": true,
+        "depthM": 0.20320000000000002,
+        "coupling01": 0.8621178613104586,
+        "stiffnessScale": 1,
+        "airDensityKgPerM3": 1.204,
+        "soundSpeedMPerS": 343,
+        "lossPerSecond": 10,
+        "modeCount": 6
+      },
+      "airLoad": {
+        "massScale": 1,
+        "radiationScale": 1
+      },
+      "nonlinearity": {
+        "enabled": true,
+        "batterTensionCoefficientNPerM3": 32855800.741568577,
+        "resonantTensionCoefficientNPerM3": 21903867.16104572,
+        "maximumTensionRatio": 0.15,
+        "coupling": {
+          "enabled": true,
+          "coefficientNPerM": 0,
+          "pumpCount": 4,
+          "pumpMaxFrequencyHz": 700,
+          "maxCoefficients": 128,
+          "aliasFraction": 0.45,
+          "form": "vonKarman"
+        },
+        "tensionLimit": "retainedModes"
+      },
+      "attack": {
+        "enabled": true,
+        "levelRelative": 0.01035253817740753,
+        "centreHz": 3424.996523808513,
+        "qualityFactor": 1.5,
+        "decayScale": 1,
+        "strengthExponent": 0.3,
+        "tiltDbPerOctave": -8
+      },
+      "pickup": {
+        "model": "rayleigh",
+        "radius01": 0.5869932499817627,
+        "angleRad": -1.4878613389316828,
+        "distanceM": 0.03,
+        "nearFieldScale": 1,
+        "highpassHz": 35,
+        "lowpassHz": 12000,
+        "outputGain": 0.00156
+      }
+    },
+    "takes": [
+      {
+        "path": "reference/tt08x08/lp/hd/v01.wav",
+        "velocity01": 0.08333333333333333,
+        "terms": {
+          "partialFrequencyCents": 70.05530175593155,
+          "partialLevelDB": 7.768579894789263,
+          "partialDecayLogRatio": 0.7501419734849661,
+          "spectralEnvelopeDB": 14.065234717658946,
+          "envelopeDB": 3.785876515829582,
+          "glideCents": 8.12353844095135,
+          "attackBalanceDB": 0.033086705605867905,
+          "unmatchedShare": 0.2100403203283443,
+          "spuriousShare": 0.1872895120371139,
+          "total": 12.583677850318821
+        },
+        "termsVsGate": {
+          "partialFrequency": 1.0007900250847364,
+          "partialLevel": 1.1097971278270375,
+          "partialDecay": 1.3638944972453928,
+          "spectralEnvelope": 4.688411572552982,
+          "envelope": 2.5239176772197216,
+          "glide": 0.27078461469837833,
+          "attackBalance": 0.03676300622874212,
+          "unmatched": 0.8401612813133772,
+          "spurious": 0.7491580481484555,
+          "total": 12.583677850318825
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.01992672873516,
+          "fittedHz": 239.47286363535179,
+          "cents": 3.2775416675453695
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v02.wav",
+        "velocity01": 0.16666666666666666,
+        "terms": {
+          "partialFrequencyCents": 73.1086467505201,
+          "partialLevelDB": 7.8429458135495915,
+          "partialDecayLogRatio": 0.7175063112392351,
+          "spectralEnvelopeDB": 14.020213964405599,
+          "envelopeDB": 3.6805472235399503,
+          "glideCents": 24.691301077071692,
+          "attackBalanceDB": 0.4225020498725076,
+          "unmatchedShare": 0.15746060328166492,
+          "spuriousShare": 0.13574676837564809,
+          "total": 13.061809381100149
+        },
+        "termsVsGate": {
+          "partialFrequency": 1.044409239293144,
+          "partialLevel": 1.1204208305070844,
+          "partialDecay": 1.3045569295258819,
+          "spectralEnvelope": 4.673404654801867,
+          "envelope": 2.4536981490266334,
+          "glide": 0.8230433692357231,
+          "attackBalance": 0.46944672208056404,
+          "unmatched": 0.6298424131266597,
+          "spurious": 0.5429870735025923,
+          "total": 13.06180938110015
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.4290849970577,
+          "fittedHz": 239.9518069841768,
+          "cents": 3.7755132759615506
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v03.wav",
+        "velocity01": 0.08333333333333333,
+        "terms": {
+          "partialFrequencyCents": 63.66730116334117,
+          "partialLevelDB": 8.177564499109915,
+          "partialDecayLogRatio": 0.742991564824684,
+          "spectralEnvelopeDB": 14.008821456472116,
+          "envelopeDB": 1.7600815438860735,
+          "glideCents": 10.282901986008898,
+          "attackBalanceDB": 0.5319000004183412,
+          "unmatchedShare": 0.24144823934699375,
+          "spuriousShare": 0.21907854979909405,
+          "total": 12.047515532525786
+        },
+        "termsVsGate": {
+          "partialFrequency": 0.9095328737620167,
+          "partialLevel": 1.168223499872845,
+          "partialDecay": 1.350893754226698,
+          "spectralEnvelope": 4.669607152157372,
+          "envelope": 1.173387695924049,
+          "glide": 0.34276339953362994,
+          "attackBalance": 0.5910000004648236,
+          "unmatched": 0.965792957387975,
+          "spurious": 0.8763141991963762,
+          "total": 12.047515532525786
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.55291647717803,
+          "fittedHz": 239.47286363535179,
+          "cents": -0.57863360402753
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v04.wav",
+        "velocity01": 0.08333333333333333,
+        "terms": {
+          "partialFrequencyCents": 60.43526235341126,
+          "partialLevelDB": 9.117626675324324,
+          "partialDecayLogRatio": 0.7383282020376694,
+          "spectralEnvelopeDB": 14.285323702350397,
+          "envelopeDB": 6.974567407003016,
+          "glideCents": 6.006663801914414,
+          "attackBalanceDB": 0.816080893277725,
+          "unmatchedShare": 0.10719019455028986,
+          "spuriousShare": 0.09335924544176981,
+          "total": 14.828956506937576
+        },
+        "termsVsGate": {
+          "partialFrequency": 0.863360890763018,
+          "partialLevel": 1.3025180964749035,
+          "partialDecay": 1.3424149127957623,
+          "spectralEnvelope": 4.761774567450132,
+          "envelope": 4.649711604668677,
+          "glide": 0.20022212673048045,
+          "attackBalance": 0.9067565480863612,
+          "unmatched": 0.42876077820115943,
+          "spurious": 0.37343698176707923,
+          "total": 14.828956506937573
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.294499590781,
+          "fittedHz": 239.47286363535179,
+          "cents": 1.2899372225179118
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v05.wav",
+        "velocity01": 0.16666666666666666,
+        "terms": {
+          "partialFrequencyCents": 60.885054821840114,
+          "partialLevelDB": 7.429103442504964,
+          "partialDecayLogRatio": 0.6575466987096922,
+          "spectralEnvelopeDB": 13.770629127020985,
+          "envelopeDB": 1.6634862379110236,
+          "glideCents": 16.067261696578818,
+          "attackBalanceDB": 0.14876712572890405,
+          "unmatchedShare": 0.10236392248458617,
+          "spuriousShare": 0.09849366660912066,
+          "total": 10.330129528347967
+        },
+        "termsVsGate": {
+          "partialFrequency": 0.8697864974548588,
+          "partialLevel": 1.0613004917864235,
+          "partialDecay": 1.1955394521994402,
+          "spectralEnvelope": 4.590209709006995,
+          "envelope": 1.1089908252740157,
+          "glide": 0.5355753898859607,
+          "attackBalance": 0.16529680636544897,
+          "unmatched": 0.4094556899383447,
+          "spurious": 0.39397466643648266,
+          "total": 10.33012952834797
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.52944244956421,
+          "fittedHz": 239.9518069841768,
+          "cents": 3.0500131274382003
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v06.wav",
+        "velocity01": 0.25,
+        "terms": {
+          "partialFrequencyCents": 58.35621586698668,
+          "partialLevelDB": 6.359976379405462,
+          "partialDecayLogRatio": 0.6609050043856539,
+          "spectralEnvelopeDB": 13.452118288808885,
+          "envelopeDB": 3.015566023994803,
+          "glideCents": 25.381145545998862,
+          "attackBalanceDB": 0.6022149578313076,
+          "unmatchedShare": 0.11562758273088822,
+          "spuriousShare": 0.08599216778544995,
+          "total": 11.759935440179877
+        },
+        "termsVsGate": {
+          "partialFrequency": 0.8336602266712383,
+          "partialLevel": 0.9085680542007804,
+          "partialDecay": 1.2016454625193707,
+          "spectralEnvelope": 4.484039429602961,
+          "envelope": 2.0103773493298687,
+          "glide": 0.8460381848666287,
+          "attackBalance": 0.6691277309236752,
+          "unmatched": 0.46251033092355287,
+          "spurious": 0.3439686711417998,
+          "total": 11.759935440179877
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.89425648210943,
+          "fittedHz": 240.8763684000646,
+          "cents": 7.073094192632601
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v07.wav",
+        "velocity01": 0.16666666666666666,
+        "terms": {
+          "partialFrequencyCents": 64.64388881972569,
+          "partialLevelDB": 7.91973358078973,
+          "partialDecayLogRatio": 0.6523810666886231,
+          "spectralEnvelopeDB": 13.168307727275337,
+          "envelopeDB": 2.4121026586976444,
+          "glideCents": 22.544781076387643,
+          "attackBalanceDB": 0.27757546021158674,
+          "unmatchedShare": 0.1672702644299431,
+          "spuriousShare": 0.1380457291280031,
+          "total": 11.519700234531241
+        },
+        "termsVsGate": {
+          "partialFrequency": 0.9234841259960813,
+          "partialLevel": 1.13139051154139,
+          "partialDecay": 1.1861473939793146,
+          "spectralEnvelope": 4.389435909091779,
+          "envelope": 1.608068439131763,
+          "glide": 0.7514927025462548,
+          "attackBalance": 0.3084171780128742,
+          "unmatched": 0.6690810577197724,
+          "spurious": 0.5521829165120123,
+          "total": 11.519700234531243
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.49597550120816,
+          "fittedHz": 239.9518069841768,
+          "cents": 3.291917287157009
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v08.wav",
+        "velocity01": 0.16666666666666666,
+        "terms": {
+          "partialFrequencyCents": 52.5375307509447,
+          "partialLevelDB": 7.425931759494418,
+          "partialDecayLogRatio": 0.5981769001702485,
+          "spectralEnvelopeDB": 13.502643437091717,
+          "envelopeDB": 1.932928977599404,
+          "glideCents": 6.744493244146547,
+          "attackBalanceDB": 1.9347760857393297,
+          "unmatchedShare": 0.11110806876512917,
+          "spuriousShare": 0.09954668984288428,
+          "total": 11.9056650581218
+        },
+        "termsVsGate": {
+          "partialFrequency": 0.7505361535849242,
+          "partialLevel": 1.0608473942134882,
+          "partialDecay": 1.0875943639459063,
+          "spectralEnvelope": 4.500881145697239,
+          "envelope": 1.2886193183996026,
+          "glide": 0.22481644147155155,
+          "attackBalance": 2.149751206377033,
+          "unmatched": 0.4444322750605167,
+          "spurious": 0.39818675937153714,
+          "total": 11.9056650581218
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.93146900234186,
+          "fittedHz": 239.9518069841768,
+          "cents": 0.14674321204752871
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v09.wav",
+        "velocity01": 0.16666666666666666,
+        "terms": {
+          "partialFrequencyCents": 75.99831566892853,
+          "partialLevelDB": 7.8122959982936395,
+          "partialDecayLogRatio": 0.7820554946182255,
+          "spectralEnvelopeDB": 13.28189569634362,
+          "envelopeDB": 4.276594791711738,
+          "glideCents": 3.7503947702671923,
+          "attackBalanceDB": 0.15943241831441313,
+          "unmatchedShare": 0.291180870100605,
+          "spuriousShare": 0.23651519933701157,
+          "total": 13.314957918578598
+        },
+        "termsVsGate": {
+          "partialFrequency": 1.085690223841836,
+          "partialLevel": 1.1160422854705199,
+          "partialDecay": 1.4219190811240463,
+          "spectralEnvelope": 4.427298565447873,
+          "envelope": 2.851063194474492,
+          "glide": 0.12501315900890642,
+          "attackBalance": 0.17714713146045905,
+          "unmatched": 1.16472348040242,
+          "spurious": 0.9460607973480463,
+          "total": 13.314957918578598
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.6878406480713,
+          "fittedHz": 239.9518069841768,
+          "cents": 1.9055453704307723
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v10.wav",
+        "velocity01": 0.5,
+        "terms": {
+          "partialFrequencyCents": 59.51268971731722,
+          "partialLevelDB": 6.603018515178202,
+          "partialDecayLogRatio": 0.712486175171606,
+          "spectralEnvelopeDB": 13.621325495748872,
+          "envelopeDB": 3.546855248135054,
+          "glideCents": 0,
+          "attackBalanceDB": 1.4394746515212464,
+          "unmatchedShare": 0.20406214828968378,
+          "spuriousShare": 0.2234501726706007,
+          "total": 13.3033766110389
+        },
+        "termsVsGate": {
+          "partialFrequency": 0.8501812816759603,
+          "partialLevel": 0.9432883593111717,
+          "partialDecay": 1.2954294094029197,
+          "spectralEnvelope": 4.540441831916291,
+          "envelope": 2.3645701654233693,
+          "glide": 0,
+          "attackBalance": 1.5994162794680518,
+          "unmatched": 0.8162485931587351,
+          "spurious": 0.8938006906824028,
+          "total": 13.303376611038901
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.87445988569831,
+          "fittedHz": 242.408810057952,
+          "cents": 18.195089776045357
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v11.wav",
+        "velocity01": 0.5,
+        "terms": {
+          "partialFrequencyCents": 64.78577477727998,
+          "partialLevelDB": 7.377239913166746,
+          "partialDecayLogRatio": 0.797013962224069,
+          "spectralEnvelopeDB": 13.324759955845781,
+          "envelopeDB": 4.427116490446503,
+          "glideCents": 0,
+          "attackBalanceDB": 0.2519913985764193,
+          "unmatchedShare": 0.24548712967986763,
+          "spuriousShare": 0.25100702570218447,
+          "total": 13.08748348933688
+        },
+        "termsVsGate": {
+          "partialFrequency": 0.9255110682468569,
+          "partialLevel": 1.053891416166678,
+          "partialDecay": 1.4491162949528524,
+          "spectralEnvelope": 4.441586651948594,
+          "envelope": 2.951410993631002,
+          "glide": 0,
+          "attackBalance": 0.2799904428626881,
+          "unmatched": 0.9819485187194705,
+          "spurious": 1.0040281028087379,
+          "total": 13.08748348933688
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.44187484112203,
+          "fittedHz": 242.408810057952,
+          "cents": 21.319982909704205
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v12.wav",
+        "velocity01": 0.5833333333333334,
+        "terms": {
+          "partialFrequencyCents": 73.97040939292731,
+          "partialLevelDB": 6.995432799572085,
+          "partialDecayLogRatio": 0.7539947612010522,
+          "spectralEnvelopeDB": 13.521232312341247,
+          "envelopeDB": 2.710578465647411,
+          "glideCents": 0,
+          "attackBalanceDB": 0.3236943003513648,
+          "unmatchedShare": 0.3013038752633149,
+          "spuriousShare": 0.29912805004269793,
+          "total": 12.502485025627264
+        },
+        "termsVsGate": {
+          "partialFrequency": 1.056720134184676,
+          "partialLevel": 0.9993475427960121,
+          "partialDecay": 1.3708995658200949,
+          "spectralEnvelope": 4.507077437447083,
+          "envelope": 1.8070523104316072,
+          "glide": 0,
+          "attackBalance": 0.35966033372373873,
+          "unmatched": 1.2052155010532597,
+          "spurious": 1.1965122001707917,
+          "total": 12.502485025627264
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.62863519135777,
+          "fittedHz": 243.49271768389048,
+          "cents": 27.693968778958755
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v13.wav",
+        "velocity01": 0.6666666666666666,
+        "terms": {
+          "partialFrequencyCents": 70.00346028998023,
+          "partialLevelDB": 6.227229197561362,
+          "partialDecayLogRatio": 0.6700505930643799,
+          "spectralEnvelopeDB": 12.482937851809925,
+          "envelopeDB": 2.639775027202279,
+          "glideCents": 4.170594598348833,
+          "attackBalanceDB": 0.2940469033466093,
+          "unmatchedShare": 0.18380520867200706,
+          "spuriousShare": 0.17649411164940773,
+          "total": 10.935692594164145
+        },
+        "termsVsGate": {
+          "partialFrequency": 1.0000494327140033,
+          "partialLevel": 0.8896041710801946,
+          "partialDecay": 1.2182738055715996,
+          "spectralEnvelope": 4.1609792839366415,
+          "envelope": 1.7598500181348526,
+          "glide": 0.1390198199449611,
+          "attackBalance": 0.3267187814962326,
+          "unmatched": 0.7352208346880282,
+          "spurious": 0.7059764465976309,
+          "total": 10.935692594164145
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.86133863929368,
+          "fittedHz": 244.97532770090163,
+          "cents": 36.522981721515265
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v14.wav",
+        "velocity01": 0.9166666666666666,
+        "terms": {
+          "partialFrequencyCents": 71.41036782430363,
+          "partialLevelDB": 7.410106052607863,
+          "partialDecayLogRatio": 0.7495452472604701,
+          "spectralEnvelopeDB": 11.494610199894897,
+          "envelopeDB": 6.623849454875548,
+          "glideCents": 10.922177818451836,
+          "attackBalanceDB": 1.3688611636064765,
+          "unmatchedShare": 0.24403752986113958,
+          "spuriousShare": 0.24730023099440934,
+          "total": 15.539361086897557
+        },
+        "termsVsGate": {
+          "partialFrequency": 1.0201481117757663,
+          "partialLevel": 1.0585865789439803,
+          "partialDecay": 1.3628095404735818,
+          "spectralEnvelope": 3.831536733298299,
+          "envelope": 4.415899636583698,
+          "glide": 0.36407259394839453,
+          "attackBalance": 1.5209568484516407,
+          "unmatched": 0.9761501194445583,
+          "spurious": 0.9892009239776374,
+          "total": 15.539361086897557
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 239.9755875985115,
+          "fittedHz": 244.78676012986415,
+          "cents": 34.36545449506756
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v15.wav",
+        "velocity01": 0.5,
+        "terms": {
+          "partialFrequencyCents": 90.6991653449238,
+          "partialLevelDB": 9.998067827391825,
+          "partialDecayLogRatio": 0.7467620188295847,
+          "spectralEnvelopeDB": 11.831588300477122,
+          "envelopeDB": 4.009034859850867,
+          "glideCents": 25.228788190268318,
+          "attackBalanceDB": 1.947975193356105,
+          "unmatchedShare": 0.3010477420066892,
+          "spuriousShare": 0.3070202992980586,
+          "total": 16.13594821758916
+        },
+        "termsVsGate": {
+          "partialFrequency": 1.29570236207034,
+          "partialLevel": 1.428295403913118,
+          "partialDecay": 1.3577491251446994,
+          "spectralEnvelope": 3.9438627668257076,
+          "envelope": 2.6726899065672445,
+          "glide": 0.8409596063422773,
+          "attackBalance": 2.1644168815067832,
+          "unmatched": 1.2041909680267568,
+          "spurious": 1.2280811971922343,
+          "total": 16.13594821758916
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 240.52720137109353,
+          "fittedHz": 242.408810057952,
+          "cents": 13.490489141559037
+        }
+      },
+      {
+        "path": "reference/tt08x08/lp/hd/v16.wav",
+        "velocity01": 0.6666666666666666,
+        "terms": {
+          "partialFrequencyCents": 88.29685404862165,
+          "partialLevelDB": 5.745355131975416,
+          "partialDecayLogRatio": 0.7242169296291454,
+          "spectralEnvelopeDB": 12.847497446904729,
+          "envelopeDB": 3.2896098335877513,
+          "glideCents": 21.98389335421247,
+          "attackBalanceDB": 0.01686460261551659,
+          "unmatchedShare": 0.21133706871928512,
+          "spuriousShare": 0.18493046248499614,
+          "total": 12.21108409065902
+        },
+        "termsVsGate": {
+          "partialFrequency": 1.2613836292660237,
+          "partialLevel": 0.820765018853631,
+          "partialDecay": 1.3167580538711734,
+          "spectralEnvelope": 4.282499148968243,
+          "envelope": 2.1930732223918343,
+          "glide": 0.7327964451404156,
+          "attackBalance": 0.01873844735057399,
+          "unmatched": 0.8453482748771405,
+          "spurious": 0.7397218499399846,
+          "total": 12.21108409065902
+        },
+        "pitch": {
+          "measured": true,
+          "referenceHz": 240.62463167856387,
+          "fittedHz": 244.97532770090163,
+          "cents": 31.022550523810068
+        }
+      }
+    ],
+    "pitch": {
+      "measured": true,
+      "referenceHz": 239.62863519135777,
+      "fittedHz": 239.9518069841768,
+      "cents": 3.7755132759615506,
+      "takesMeasured": 16,
+      "takesOff": 0,
+      "off": false,
+      "modelHz": 239.01992142751374,
+      "modelOneOneHz": 356.4836462150127,
+      "windowDB": 20,
+      "toleranceCents": 100
+    }
+  }
+}

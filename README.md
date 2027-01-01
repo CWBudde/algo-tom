@@ -70,9 +70,10 @@ excludes the optimum.
 
 **A fitted per-take velocity is not a measurement.** Two searches over the same
 sixteen takes returned velocity vectors correlating ρ = +0.15 _with each other_.
-Velocity is a nuisance parameter this objective does not identify. What does
-carry the reference series' dynamic ramp is the recordings themselves — crest
-factor over the first 50 ms runs ρ = +0.91 against the file index.
+Solved for each bank instead of searched, their order repeats and their values
+still do not. What does carry the reference series' dynamic ramp is the
+recordings themselves — crest factor over the first 50 ms runs ρ = +0.91 against
+the file index.
 
 [docs/physical-objective-validation.md](docs/physical-objective-validation.md) is
 the evidence record, and it carries the results that have been superseded as well

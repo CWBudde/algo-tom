@@ -266,13 +266,14 @@ angle and contact obliquity moved too, and the fit has nowhere to put them.
 
 - **The file order is never read as evidence.** The v01…v16 labelling is a claim,
   so reversing the take list leaves the cost bit-identical.
-- **The fitted per-take velocities are not a measurement of anything**, and were
+- **Searched per-take velocities are not a measurement of anything**, and were
   once described as an independent measurement of the file order. Two searches
   over the same sixteen takes (5,002 and 8,976 evaluations, totals 15.835 and
   15.186) returned velocity vectors correlating **ρ = +0.15 with each other**,
   −0.07 and −0.05 with the file index, and −0.22 and −0.18 with the takes' own
-  attack brightness. Velocity is a nuisance parameter this objective does not
-  identify, so the search fills those sixteen dimensions with noise.
+  attack brightness: a search fills those sixteen dimensions with noise. Solved with
+  `-profile-velocities` their **order** repeats, at ρ = +0.86 or more between any two
+  of eight searches, but their values do not (Result 36).
 - **What does measure the order is the recordings alone.** Crest factor over the
   first 50 ms from the onset runs **ρ = +0.91** against the file index and attack
   balance **ρ = +0.85**, both gain-invariant and so unharmed by the per-file peak

@@ -68,7 +68,8 @@ time of the fundamental is a snare's, and the air has no mass in this model. The
 that follows is N22 to N30 and needs no recording. N10 is closed, N14 and N19 are
 narrower than they were. **N22 to N28, N31 and N32 are done** (Results
 28, 29, 32 and 33), and so is N33. N29 is closed by a decision: the pitch term
-stays optional, after two studies without a verdict (Results 34 and 35). N30 is open.
+stays optional, after two studies without a verdict (Results 34 and 35). N34 is done
+(Result 36). N30 is open.
 
 **As of 2026-12-30**, corrected the next day: N14 and N19 wait for a recording. N19's
 630 Hz peak was mostly a stiffness choice in this repository's own model and is gone. The
@@ -2004,6 +2005,16 @@ numbers the others are set by._
       _Done 2027-01-01._ A fit is off when at least half of its takes are, and a single
       take that is off, fitted or withheld, gets a warning of its own. Scored again, that
       fit reads "off on 7 of 8 takes" and one with every stroke in place reads nothing.
+- [x] **N34: the paper's series fit, for the drum as it is now.** The one in `docs/paper/` is
+      from before Results 16 and 28, and its report is refused by today's `-rescore-report`.
+      Done when a fit made by the rules of Result 36a replaces it, the paper's conclusions
+      are tested on that fit, and the paper's own command reproduces the total from the
+      repository alone.
+      _Done 2027-01-01._ 24 searches (Result 36b). The fit is seed 24 at 12.817, in tune on
+      every take, and committed as `docs/paper/series-fit.json`; the paper's command gives
+      that total from a fresh clone. The three tested conclusions stand. On withheld takes
+      it scores 13.530, one recording 13.352. The staircase section still rests on the
+      earlier fit and says so.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one

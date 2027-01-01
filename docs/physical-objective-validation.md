@@ -3078,6 +3078,170 @@ closed. This is a choice and not a finding: neither study shows that the term wo
 neither shows that it does harm. A new default would make every old total incomparable, and
 nothing here pays for that. The pitch check reports a stroke that is off in either case.
 
+## Result 36 — the series fit again, for the drum as it is now
+
+The fit in `docs/paper/` is from August. Since then the drum has changed (Result 28), the
+tail window has got its full length and the spectral gate has moved to 3.0 dB (Result 16),
+so its totals compare with nothing newer and `-rescore-report` refuses it. This makes the
+fit again and puts the paper's conclusions to the test on it.
+
+### 36a — the protocol
+
+_Written 2027-01-01, before any of the searches counted here was started._
+
+- **Searches.** Eight on all sixteen takes of `tt08x08/lp/hd`, the _joint_ fits, and eight on
+  each half with the other half withheld. All hold the pitch with `-anchor-pitch`, solve the
+  velocities, and use the nine terms without the pitch term (`PLAN.md` N29).
+- **Budget.** One restart of 60 iterations each, 2,244 candidates. That is the length of each
+  of the old fit's four restarts, and three times that of Results 29 to 35, where several
+  searches were still falling when they ended.
+- **Seeds 17 to 24**, which no study has used. A longer search under an old seed begins as the
+  shorter one did, so the first third of its curve would already be known.
+- **A take is off** when the lowest strong partial of its render lies more than 100 cents
+  from that of the recording, or cannot be read, as in Result 35a.
+- **Command.** `scripts/study-withheld.sh <seed> <directory>` with `ARMS=anchored`,
+  `FOLDS="all 1 2"` and `ITERATIONS=60`.
+
+What will be concluded, decided in advance:
+
+1. **The fit is the joint search with the lowest fitted total among those with no fitted take
+   off.** If there is none, it is the one with the lowest total, and the paper says that no
+   search found the note and by how much this one misses it.
+2. **The withheld score is that of the same procedure**: in each half the fit is picked by rule
+   1, on its fitted takes, and scored on the others. The mean over the sixteen withheld takes
+   is one number. It beats a recording only if it is below the mean, over the same takes, of
+   the single fitted take that each report names as its yardstick.
+3. **Three conclusions of the paper are tested on the fit of rule 1**, by the analyses of
+   Results 13 and 14:
+   - _No static filter repairs the spectrum_ stands if the residual with one free control for
+     each band stays above 3.0 dB.
+   - _Nor does leaving out the upper bands_ stands if every band limit stays above 3.0 dB.
+   - _An added loss on the batter (1,1) is rejected_ stands unless one of the rates 1, 2, 4, 8,
+     16 and 32 /s lowers the total by at least 1.0, one term moving by its whole gate.
+
+   One that fails is withdrawn in the paper.
+
+4. **No parameter of the fit is a measurement of the drum** (Result 19). The range over the
+   eight joint searches is reported beside each value.
+
+The withheld scores of the other seven seeds are reported and decide nothing. The fitted
+total of the best of eight is the best of eight, so it is given with all of them. Result 12,
+on the staircase, is not repeated: `-hessian` needs searched velocities.
+
+### 36b — what came out
+
+_Done 2027-01-01._ All twenty-four searches finished with 2,244 candidates each, on one
+machine, from one build and under weight set `1185f9be1fcd`. "Off" counts takes. Bold is what
+rule 1 picks in each group.
+
+| Seed | Joint, fitted | Off | Odd, fitted | Off | Even withheld | Off | Even, fitted | Off | Odd withheld | Off | Withheld, all sixteen |
+| ---- | ------------: | --: | ----------: | --: | ------------: | --: | -----------: | --: | -----------: | --: | --------------------: |
+| 17   |        14.945 |   0 |      14.525 |   0 |        15.470 |   0 |       15.046 |   0 |       15.383 |   0 |                15.427 |
+| 18   |        13.949 |   0 |      13.702 |   0 |        15.018 |   1 |       16.272 |   2 |       16.451 |   0 |                15.734 |
+| 19   |        12.883 |   0 |      14.754 |   0 |        15.762 |   0 |       12.968 |   0 |       13.427 |   0 |                14.595 |
+| 20   |        13.244 |   0 |      13.966 |   0 |        15.149 |   0 |   **12.420** |   0 |   **13.200** |   0 |                14.174 |
+| 21   |        16.120 |   0 |      12.937 |   0 |        14.165 |   0 |       16.179 |   2 |       15.913 |   1 |                15.039 |
+| 22   |        13.597 |   0 |      13.773 |   0 |        14.627 |   0 |       13.651 |   0 |       14.727 |   0 |                14.677 |
+| 23   |        17.575 |   2 |      16.677 |   0 |        18.079 |   0 |       17.800 |   0 |       17.405 |   0 |                17.742 |
+| 24   |    **12.817** |   0 |  **12.653** |   0 |    **13.860** |   0 |       16.946 |   0 |       16.883 |   0 |                15.372 |
+
+| The same sixteen withheld takes              |     Pooled |
+| -------------------------------------------- | ---------: |
+| The fits of rule 1 (odd, 24 and even, 20)    | **13.530** |
+| One fitted recording (v05 for even, v06 odd) |     13.352 |
+| The closest fitted recording for each take   |      7.981 |
+| The shipped drum at this tom's size          |     27.196 |
+
+By the rules of 36a:
+
+1. **The fit is the joint one of seed 24, total 12.817**, with no take off. The eight joint
+   totals run from 12.817 to 17.575, and only seed 23 has takes off, v11 and v12.
+2. **It does not beat a recording**: 13.530 against 13.352. The odd takes are described better
+   than by the recording (13.200 against 13.895), the even ones worse (13.860 against 12.809).
+   The other seeds, taken through both halves, pool between 14.174 and 17.742.
+3. **All three conclusions of the paper stand**, by the tables below.
+4. **The parameters do not repeat**, so none is a measurement.
+
+The chosen fit, term by term. The shipped drum's 27.196 is scored at 8" x 8" with solved
+velocities, like the fit. Re-scoring prints a baseline of 23.828 instead, which is the shipped
+drum at its own 12" and struck at full velocity.
+
+| Term               |          Fit | Over its gate |
+| ------------------ | -----------: | ------------: |
+| partial frequency  | 68.648 cents |          0.98 |
+| partial level      |     7.513 dB |          1.07 |
+| partial decay      |        0.716 |          1.30 |
+| spectral envelope  |    13.292 dB |          4.43 |
+| amplitude envelope |     3.547 dB |          2.36 |
+| glide              | 11.619 cents |          0.39 |
+| attack balance     |     0.661 dB |          0.73 |
+| unmatched          |        0.200 |          0.80 |
+| spurious           |        0.186 |          0.75 |
+
+_No static filter._ The best one, free in every band, leaves 9.716 dB, 3.2 times the gate. By
+window the residual is 5.950, 11.064, 17.398 and 18.758 dB, attack to tail.
+
+| Controls | Shape degrees |  Residual |
+| -------: | ------------: | --------: |
+|        2 |             1 | 10.851 dB |
+|        3 |             2 | 10.698 dB |
+|        5 |             4 | 10.509 dB |
+|        7 |             6 | 10.199 dB |
+|       24 |            23 |  9.716 dB |
+
+_Nor leaving out the upper bands._ That buys 2.23 dB of 13.29, and the tail gets worse.
+
+| Maximum centre | Bands | Mean error | Attack |  Early |   Body |   Tail |
+| -------------: | ----: | ---------: | -----: | -----: | -----: | -----: |
+|       12.5 kHz |    24 |     13.292 |  5.950 | 11.064 | 17.398 | 18.758 |
+|        3.2 kHz |    19 |     11.537 |  5.003 |  9.243 | 11.286 | 20.617 |
+|          2 kHz |    16 |     11.058 |  5.278 |  9.699 |  8.299 | 20.956 |
+|        1.6 kHz |    16 |     11.058 |  5.278 |  9.699 |  8.299 | 20.956 |
+
+_An added loss on the batter (1,1)_ raises the total at every rate, by 2.78 at the smallest.
+The zero row reproduces the fit's total to the last digit.
+
+| Added to (1,1) |  Total | Spectral dB | Envelope dB | Glide cents | Decay log ratio |
+| -------------: | -----: | ----------: | ----------: | ----------: | --------------: |
+|           0 /s | 12.817 |      13.292 |       3.547 |        11.6 |           0.716 |
+|           1 /s | 15.593 |      13.351 |       6.050 |        31.0 |           0.736 |
+|           2 /s | 16.820 |      13.317 |       7.427 |        41.7 |           0.748 |
+|           4 /s | 17.764 |      13.440 |       9.076 |        38.9 |           0.759 |
+|           8 /s | 17.566 |      14.036 |       8.417 |        36.2 |           0.765 |
+|          16 /s | 18.488 |      14.696 |       9.639 |        32.1 |           0.772 |
+|          32 /s | 19.339 |      15.018 |       9.949 |        29.4 |           0.771 |
+
+The bank, with the range over the eight joint searches. The batter tension is solved from the
+pitch. DAMP is at its lower stop and HARD at its upper one, each in this fit only.
+
+| Parameter |      Fit |   Eight searches |
+| --------- | -------: | ---------------: |
+| B.TUNE    | 1540 N/m | 1481 to 1968 N/m |
+| R.TUNE    | 3552 N/m | 2067 to 4962 N/m |
+| DAMP      |     0.25 |     0.25 to 0.53 |
+| HIT.R     |     0.51 |     0.22 to 0.84 |
+| HIT.A     |      69° |      -150 to 69° |
+| HARD      |     1.00 |     0.66 to 1.00 |
+| AIR       |     0.86 |     0.07 to 0.91 |
+| NLIN      |     1.52 |     0.48 to 1.52 |
+| MIC.R     |     0.59 |     0.38 to 0.78 |
+| MIC.A     |     -85° |     -100 to 149° |
+| AXIS      |       2° |       -68 to 55° |
+| D.TILT    |     1.93 |     0.72 to 1.97 |
+| ATK.L     |   0.0104 | 0.0002 to 0.0114 |
+| ATK.T     |  3425 Hz |   517 to 3485 Hz |
+
+**Not planned: solved velocities repeat.** Between any two of the eight joint fits the order of
+the sixteen velocities correlates at +0.86 to +0.995 (median +0.95), and with the take order at
++0.87 to +0.91. The +0.15 quoted in this file is from two searches that carried the
+velocities as sixteen free dimensions, which points to the search and not to the objective as
+the source of the disorder. Only the order repeats: the softest take is solved at 0.08 in one fit and at 0.50 in
+another. This was seen in the finished reports and no rule had been written for it.
+
+**What it does not say.** That 60 iterations are enough: seed 24 still fell by 0.23 in its last
+third. Nor that a recording is out of reach: the gap is 0.18, and the best and the worst seed
+lie 3.57 apart.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -3166,3 +3330,5 @@ nothing here pays for that. The pitch check reports a stroke that is off in eith
     down the drum, its heads, its mount and the window beside every number that is quoted.
 16. **The shipped drum changed with Result 28.** Results 1 to 26 describe the drum that
     shipped until v0.2.0 wherever they say "the default" or "the model".
+17. **Velocities are noise only when they are searched** (Result 36b). Solved for each bank, their
+    order repeats between searches; their values do not.
