@@ -3,12 +3,14 @@ package main
 import (
 	"fmt"
 	"io"
+	"math"
 	"text/tabwriter"
 )
 
 // pitchSummary and takePitch are the pitch check cmd/fit-physical writes, or nil in
 // a report that was written before there was one. The verdict is read and not
-// recomputed, so the two tools cannot disagree about a fit.
+// recomputed, so the two tools cannot disagree about a fit. An older verdict went by
+// the median alone; the count of takes beside it shows what that missed.
 type pitchSummary struct {
 	Measured       bool    `json:"measured"`
 	ReferenceHz    float64 `json:"referenceHz"`
@@ -53,13 +55,18 @@ func printPitch(out io.Writer, reports []*report) {
 				item.path, pitch.ModelHz)
 		default:
 			recorded = true
+			off, measured := takesOff(item.Best)
 			note := ""
 
-			if pitch.Off {
-				note = fmt.Sprintf("OFF PITCH (tolerance %.0f cents)", pitch.ToleranceCents)
+			switch {
+			case pitch.Off:
+				note = fmt.Sprintf("OFF PITCH (tolerance %.0f cents), %d of %d takes",
+					pitch.ToleranceCents, off, measured)
 				if pitch.Swap != "" {
 					note += ": " + pitch.Swap
 				}
+			case off > 0:
+				note = fmt.Sprintf("%d of %d takes off pitch", off, measured)
 			}
 
 			_, _ = fmt.Fprintf(writer, "%s\t%.1f\t%.1f\t%+.0f\t%.1f\t%s\n",
@@ -72,6 +79,23 @@ func printPitch(out io.Writer, reports []*report) {
 	if recorded {
 		printTakePitches(out, reports)
 	}
+}
+
+// takesOff counts the takes further off than the tolerance, and those that were read.
+func takesOff(fit *stage) (off, measured int) {
+	for _, entry := range fit.Takes {
+		if entry.Pitch == nil || !entry.Pitch.Measured {
+			continue
+		}
+
+		measured++
+
+		if math.Abs(entry.Pitch.Cents) > fit.Pitch.ToleranceCents {
+			off++
+		}
+	}
+
+	return off, measured
 }
 
 func printTakePitches(out io.Writer, reports []*report) {

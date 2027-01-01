@@ -217,4 +217,6 @@ func writeHoldout(stdout io.Writer, holdout *Holdout, searched string) {
 	} {
 		_, _ = fmt.Fprintf(stdout, "  %-20s %8.3f\n", row.name, row.total)
 	}
+
+	writeStrayTakes(stdout, holdout.Fitted.Pitch, "withheld ")
 }

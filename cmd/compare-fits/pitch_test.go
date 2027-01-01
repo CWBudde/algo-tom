@@ -80,3 +80,36 @@ func TestThePitchOfEveryFitIsShownAndFlagged(t *testing.T) {
 		t.Errorf("per-take row: %q", got)
 	}
 }
+
+// TestSingleStrokesOffPitchAreCounted: the count comes from the takes, so a report
+// written before the verdict looked at them shows it as well.
+func TestSingleStrokesOffPitchAreCounted(t *testing.T) {
+	weights := match.DefaultWeights()
+
+	for _, test := range []struct {
+		name       string
+		cents      []float64
+		unread     int
+		off        bool
+		want, lack string
+	}{
+		{"old report, no verdict", []float64{-121, 1, 3323}, -1, false, "2 of 3 takes off pitch", "OFF PITCH"},
+		{"one not read", []float64{-121, 1, 3323}, 2, false, "1 of 2 takes off pitch", "OFF PITCH"},
+		{"off", []float64{-121, 1, 3323}, -1, true, "OFF PITCH (tolerance 100 cents), 2 of 3 takes", ""},
+		{"in tune", []float64{-12, 1, 100}, -1, false, "", "takes off"},
+	} {
+		item := synthetic([]float64{0.2, 0.3, 0.4}, weights, nil)
+		item.Best.Pitch = &pitchSummary{Measured: true, ReferenceHz: 240, FittedHz: 240, Off: test.off, ToleranceCents: 100}
+
+		for index := range item.Best.Takes {
+			item.Best.Takes[index].Pitch = &takePitch{Measured: index != test.unread, Cents: test.cents[index]}
+		}
+
+		var out bytes.Buffer
+		printPitch(&out, []*report{&item})
+
+		if !strings.Contains(out.String(), test.want) || test.lack != "" && strings.Contains(out.String(), test.lack) {
+			t.Errorf("%s: want %q and not %q in\n%s", test.name, test.want, test.lack, out.String())
+		}
+	}
+}

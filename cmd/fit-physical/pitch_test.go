@@ -88,6 +88,97 @@ func TestThePitchVerdictSeparatesTheTwoKindsOfWrong(t *testing.T) {
 	}
 }
 
+// TestStrokesOffBothWaysDoNotCancel uses readings of Result 34b. The median of the
+// first fit is one cent, and seven of its eight strokes are off.
+func TestStrokesOffBothWaysDoNotCancel(t *testing.T) {
+	t.Parallel()
+
+	drum := physical.DefaultPhysicalDrum()
+
+	fundamental, err := physical.PitchHz(drum, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := map[string]struct {
+		cents    []float64
+		takesOff int
+		off      bool
+		says     string
+	}{
+		"anchored, even, 8": {
+			[]float64{-121, 1, 3323, 816, 3323, 3325, -274, -279},
+			7, true,
+			"WARNING: the pitch is off on 7 of 8 takes",
+		},
+		"anchored, odd, 7": {
+			[]float64{4, 0, -1, -1, -2, -121, -124, -129},
+			3, false,
+			"WARNING: 3 of 8 takes are off pitch",
+		},
+		"anchored, odd, 3": {
+			[]float64{3, -1, -2, -2, -3, 6, 3090, -5},
+			1, false,
+			"WARNING: 1 of 8 takes is off pitch",
+		},
+		"half of them high":    {[]float64{0, 0, 400, 400}, 2, true, "on 2 of 4 takes"},
+		"half of them low":     {[]float64{0, 0, -400, -400}, 2, true, "on 2 of 4 takes"},
+		"at the tolerance":     {[]float64{100, -100}, 0, false, ""},
+		"every stroke in tune": {[]float64{-12, 4, 9}, 0, false, ""},
+	}
+
+	for name, test := range cases {
+		// The recorded note stays and the render strays: it is one drum.
+		takes := takesOf(fundamental, test.cents...)
+		for index := range takes {
+			takes[index].Pitch.ReferenceHz = fundamental
+			takes[index].Pitch.FittedHz = fundamental * math.Exp2(test.cents[index]/1200)
+		}
+
+		// A stroke nobody could read is neither in tune nor off.
+		takes = append(takes, TakeResult{})
+
+		got, err := summarizePitch(takes, drum, match.DefaultOptions())
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if got.TakesOff != test.takesOff || got.TakesMeasured != len(test.cents) || got.Off != test.off {
+			t.Errorf("%s: got %+v, want %d of %d off and the verdict %v",
+				name, got, test.takesOff, len(test.cents), test.off)
+		}
+
+		var out strings.Builder
+		writePitch(&out, Candidate{Pitch: got, Takes: takes})
+
+		if warned := strings.Contains(out.String(), "WARNING"); warned != (test.says != "") ||
+			!strings.Contains(out.String(), test.says) {
+			t.Errorf("%s: want %q in\n%s", name, test.says, out.String())
+		}
+	}
+}
+
+// TestWithheldStrokesOffPitchAreStated: half the strokes that were off in Result 34b
+// were withheld ones, which the table of the fitted takes does not show.
+func TestWithheldStrokesOffPitchAreStated(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct {
+		pitch PitchSummary
+		want  string
+	}{
+		{PitchSummary{Measured: true, TakesMeasured: 8, TakesOff: 3, ToleranceCents: 100}, "WARNING: 3 of 8 withheld takes are off pitch"},
+		{PitchSummary{Measured: true, TakesMeasured: 8, ToleranceCents: 100}, ""},
+	} {
+		var out strings.Builder
+		writeHoldout(&out, &Holdout{Fitted: Candidate{Pitch: test.pitch}}, "")
+
+		if strings.Contains(out.String(), "WARNING") != (test.want != "") || !strings.Contains(out.String(), test.want) {
+			t.Errorf("want %q in\n%s", test.want, out.String())
+		}
+	}
+}
+
 // TestAnUnreadPitchIsNotAPitchThatAgrees keeps the zero apart from the absence.
 func TestAnUnreadPitchIsNotAPitchThatAgrees(t *testing.T) {
 	t.Parallel()
