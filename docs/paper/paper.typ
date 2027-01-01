@@ -482,15 +482,18 @@ refs=(); for n in $(seq -w 1 16); do
 done
 go run ./cmd/fit-physical "${refs[@]}" \
   -channel mono -duration 2 -quality draft \
-  -rescore-report docs/paper/series-fit.json \
+  -reference-noise=false -rescore-report docs/paper/series-fit.json \
   -residual-analysis -o rescored.json
 ```
 
-The digits are those of an amd64 machine; other processors differ slightly. The
-baseline this command prints, 23.828, is the shipped drum at its own 12 inches and
+The digits are those of an amd64 machine; other processors differ slightly.
+`-reference-noise=false` scores as this paper does. Since it was written the objective
+adds the noise of a recording to the render before it compares their spectra, because
+most bands of a recording end in noise and a render has none. Every total here is from
+before that change and compares with no newer one. The baseline this command prints, 23.828, is the shipped drum at its own 12 inches and
 struck at full velocity, not the 27.196 quoted above for this tom's size.
 `scripts/study-withheld.sh` repeats the searches, with `ARMS=anchored`,
-`FOLDS="all 1 2"`, `ITERATIONS=60` and seeds 17 to 24.
+`FOLDS="all 1 2"`, `ITERATIONS=60`, `NOISE=false` and seeds 17 to 24.
 
 Re-scoring accepts only the archived normalised bank and velocities. It reloads
 the WAV files, re-renders every take and recomputes every feature and term. It
