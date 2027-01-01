@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	transformSize = 1 << 17
 	// A band that falls by less than this from the first of these spans to the second
 	// does not ring any more: it would take 8 s to fall by 60 dB, three times as long
 	// as the slowest mode of the drum. Both lie before the recordings are faded out.
@@ -30,7 +29,7 @@ func readRecordings(read report) ([]recording, error) {
 	recordings := make([]recording, len(read.References))
 
 	for take, named := range read.References {
-		loaded, err := match.LoadReference(named.Path, match.ChannelMono)
+		loaded, err := match.LoadReference(named.Path, named.Channel)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", named.Path, err)
 		}
@@ -38,7 +37,7 @@ func readRecordings(read report) ([]recording, error) {
 		target := read.Targets[take]
 		hit := normalized(loaded.Samples[target.OnsetSample:])
 
-		recordings[take], err = measureRecording(hit, loaded.SampleRateHz, target)
+		recordings[take], err = measureRecording(hit, loaded.SampleRateHz, target, read.Options.WindowFFTSize)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", named.Path, err)
 		}
@@ -47,18 +46,18 @@ func readRecordings(read report) ([]recording, error) {
 	return recordings, nil
 }
 
-func measureRecording(hit []float64, rate float64, target match.Features) (recording, error) {
-	powers, err := windowPowers(hit, rate, target)
+func measureRecording(hit []float64, rate float64, target match.Features, leastSize int) (recording, error) {
+	powers, err := windowPowers(hit, rate, target, leastSize)
 	if err != nil {
 		return recording{}, err
 	}
 
-	earlier, err := bandPowers(span(hit, rate, earlierSpan[0], earlierSpan[1]), rate, target.BandCentresHz)
+	earlier, err := bandPowers(span(hit, rate, earlierSpan[0], earlierSpan[1]), rate, target.BandCentresHz, leastSize)
 	if err != nil {
 		return recording{}, err
 	}
 
-	later, err := bandPowers(span(hit, rate, laterSpan[0], laterSpan[1]), rate, target.BandCentresHz)
+	later, err := bandPowers(span(hit, rate, laterSpan[0], laterSpan[1]), rate, target.BandCentresHz, leastSize)
 	if err != nil {
 		return recording{}, err
 	}
@@ -136,14 +135,15 @@ func span(hit []float64, rate, from, to float64) []float64 {
 }
 
 // windowPowers is bandPowers for each window the objective looks through.
-func windowPowers(hit []float64, rate float64, target match.Features) (grid, error) {
+func windowPowers(hit []float64, rate float64, target match.Features, leastSize int) (grid, error) {
 	powers := make(grid, len(target.Windows))
 
 	for index, window := range target.Windows {
 		var err error
 
 		powers[index], err = bandPowers(
-			span(hit, rate, window.StartSeconds, window.EndSeconds), rate, target.BandCentresHz)
+			span(hit, rate, window.StartSeconds, window.EndSeconds), rate, target.BandCentresHz, leastSize,
+		)
 		if err != nil {
 			return nil, err
 		}
@@ -153,14 +153,21 @@ func windowPowers(hit []float64, rate float64, target match.Features) (grid, err
 }
 
 // bandPowers is the mean power of a segment in third-octave bands, under the Hann
-// window the objective uses, so that segments of different lengths compare.
-func bandPowers(segment []float64, rate float64, centres []float64) ([]float64, error) {
-	plan, err := algofft.NewPlanReal64(transformSize)
+// window the objective uses, so that segments of different lengths compare. The
+// transform is the objective's too, the first power of two from leastSize on that holds
+// the segment, because its bins decide what falls into a band.
+func bandPowers(segment []float64, rate float64, centres []float64, leastSize int) ([]float64, error) {
+	size := max(leastSize, 1)
+	for size < len(segment) {
+		size *= 2
+	}
+
+	plan, err := algofft.NewPlanReal64(size)
 	if err != nil {
 		return nil, fmt.Errorf("plan the transform: %w", err)
 	}
 
-	input, weight := make([]float64, transformSize), 0.0
+	input, weight := make([]float64, size), 0.0
 
 	for i, value := range segment {
 		hann := 0.5 - 0.5*math.Cos(2*math.Pi*float64(i)/float64(len(segment)))
@@ -173,14 +180,14 @@ func bandPowers(segment []float64, rate float64, centres []float64) ([]float64, 
 		return nil, fmt.Errorf("transform: %w", err)
 	}
 
-	powers, half, binsPerHz := make([]float64, len(centres)), math.Exp2(1.0/6), transformSize/rate
+	powers, half, binsPerHz := make([]float64, len(centres)), math.Exp2(1.0/6), float64(size)/rate
 
 	for band, centre := range centres {
 		low := int(math.Ceil(centre / half * binsPerHz))
 		high := min(int(centre*half*binsPerHz), len(bins)-1)
 
 		for _, bin := range bins[low : high+1] {
-			powers[band] += (real(bin)*real(bin) + imag(bin)*imag(bin)) / (weight * transformSize)
+			powers[band] += (real(bin)*real(bin) + imag(bin)*imag(bin)) / (weight * float64(size))
 		}
 	}
 

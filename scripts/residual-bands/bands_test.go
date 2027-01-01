@@ -61,7 +61,7 @@ func TestNoiseIsReadBeforeTheFade(t *testing.T) {
 		},
 	}
 
-	measured, err := measureRecording(hit, testRate, target)
+	measured, err := measureRecording(hit, testRate, target, 1<<14)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +117,7 @@ func TestShapeErrorIsTheObjectives(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		powers[i], err = windowPowers(normalized(samples[features[i].OnsetSample:]), testRate, features[i])
+		powers[i], err = windowPowers(normalized(samples[features[i].OnsetSample:]), testRate, features[i], options.WindowFFTSize)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -129,5 +129,66 @@ func TestShapeErrorIsTheObjectives(t *testing.T) {
 	}
 
 	want := match.Distance(features[0], features[1], match.DefaultWeights()).SpectralEnvelope
-	near(t, "spectral envelope", mean, want, 0.3)
+	near(t, "spectral envelope", mean, want, 1e-3)
+}
+
+// TestBandPowersHoldALongSegment: 1.6 s at 96 kHz does not fit the transform of 48 kHz.
+func TestBandPowersHoldALongSegment(t *testing.T) {
+	const rate = 96000
+
+	segment := make([]float64, int(1.6*rate))
+	for i := range segment {
+		segment[i] = math.Sin(2 * math.Pi * 1000 * float64(i) / rate)
+	}
+
+	powers, err := bandPowers(segment, rate, []float64{1000}, 1<<14)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// A sine of amplitude one has the power 1/2, and half of that on one side.
+	near(t, "the power of a sine", powers[0], 0.25, 1e-3)
+}
+
+func TestReportsThatDoNotCompareAreRefused(t *testing.T) {
+	one := func(change func(*report)) report {
+		features := match.Features{
+			BandCentresHz: []float64{250, 500},
+			Windows:       []match.WindowFeature{{BandDB: []float64{1, -1}}},
+		}
+
+		read := report{
+			References: []reference{{Path: "a.wav", Channel: match.ChannelMono}},
+			Targets:    []match.Features{features},
+			Options:    match.DefaultOptions(),
+		}
+		read.Best.Takes = append(read.Best.Takes, struct {
+			Velocity01 float64        `json:"velocity01"`
+			Features   match.Features `json:"features"`
+			Pitch      struct {
+				ReferenceHz float64 `json:"referenceHz"`
+			} `json:"pitch"`
+		}{Features: features})
+		change(&read)
+
+		return read
+	}
+
+	first := one(func(*report) {})
+	if !comparable(first, first) {
+		t.Fatal("a report does not compare with itself")
+	}
+
+	for name, change := range map[string]func(*report){
+		"another channel":     func(r *report) { r.References[0].Channel = match.ChannelLeft },
+		"no references":       func(r *report) { r.References = nil },
+		"other options":       func(r *report) { r.Options.WindowFFTSize *= 2 },
+		"a window too few":    func(r *report) { r.Targets[0].Windows = nil },
+		"a band too few":      func(r *report) { r.Best.Takes[0].Features.BandCentresHz = []float64{250} },
+		"a render is missing": func(r *report) { r.Best.Takes = nil },
+	} {
+		if comparable(first, one(change)) {
+			t.Errorf("%s: accepted", name)
+		}
+	}
 }

@@ -73,7 +73,9 @@ func scoreVariant(read report, take recording, index int, drum physical.Physical
 	terms := match.Distance(read.Targets[index], features, read.Weights)
 
 	rendered, err := windowPowers(
-		normalized(samples[features.OnsetSample:]), drum.SampleRateHz, read.Targets[index])
+		normalized(samples[features.OnsetSample:]), drum.SampleRateHz, read.Targets[index],
+		read.Options.WindowFFTSize,
+	)
 	if err != nil {
 		return scored{err: err}
 	}
