@@ -191,10 +191,16 @@ func writePitch(stdout io.Writer, best Candidate) {
 	case !best.Pitch.Measured:
 		_, _ = fmt.Fprintf(stdout, "WARNING: the pitch could not be read, so nothing says this drum is in tune.\n")
 	case best.Pitch.Off:
+		// A swap can hide behind readings that are all in tune.
+		count := ""
+		if best.Pitch.TakesOff > 0 {
+			count = fmt.Sprintf(" on %d of %d takes", best.Pitch.TakesOff, best.Pitch.TakesMeasured)
+		}
+
 		_, _ = fmt.Fprintf(stdout,
-			"WARNING: the pitch is off on %d of %d takes. The median render reads %+.0f cents, "+
+			"WARNING: the pitch is off%s. The median render reads %+.0f cents, "+
 				"the drum itself %+.0f (tolerance %.0f). The total does not show this.\n",
-			best.Pitch.TakesOff, best.Pitch.TakesMeasured, best.Pitch.Cents, 1200*math.Log2(best.Pitch.ModelHz/best.Pitch.ReferenceHz),
+			count, best.Pitch.Cents, 1200*math.Log2(best.Pitch.ModelHz/best.Pitch.ReferenceHz),
 			best.Pitch.ToleranceCents)
 
 		if best.Pitch.Swap != "" {

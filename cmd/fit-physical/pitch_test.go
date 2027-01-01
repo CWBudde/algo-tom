@@ -86,6 +86,11 @@ func TestThePitchVerdictSeparatesTheTwoKindsOfWrong(t *testing.T) {
 	if !strings.Contains(out.String(), "WARNING: the pitch is off") || !strings.Contains(out.String(), swapLow) {
 		t.Errorf("the summary does not say so:\n%s", out.String())
 	}
+
+	// Every take reads in tune here, and a count of none would contradict the verdict.
+	if got.TakesOff != 0 || strings.Contains(out.String(), "0 of 2") {
+		t.Errorf("the verdict comes with a count of none:\n%s", out.String())
+	}
 }
 
 // TestStrokesOffBothWaysDoNotCancel uses readings of Result 34b. The median of the

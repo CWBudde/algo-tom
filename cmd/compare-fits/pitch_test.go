@@ -96,6 +96,7 @@ func TestSingleStrokesOffPitchAreCounted(t *testing.T) {
 		{"old report, no verdict", []float64{-121, 1, 3323}, -1, false, "2 of 3 takes off pitch", "OFF PITCH"},
 		{"one not read", []float64{-121, 1, 3323}, 2, false, "1 of 2 takes off pitch", "OFF PITCH"},
 		{"off", []float64{-121, 1, 3323}, -1, true, "OFF PITCH (tolerance 100 cents), 2 of 3 takes", ""},
+		{"swapped, and every take reads right", []float64{0, 1, 2}, -1, true, "OFF PITCH (tolerance 100 cents)", "of 3 takes"},
 		{"in tune", []float64{-12, 1, 100}, -1, false, "", "takes off"},
 	} {
 		item := synthetic([]float64{0.2, 0.3, 0.4}, weights, nil)

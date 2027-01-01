@@ -60,8 +60,11 @@ func printPitch(out io.Writer, reports []*report) {
 
 			switch {
 			case pitch.Off:
-				note = fmt.Sprintf("OFF PITCH (tolerance %.0f cents), %d of %d takes",
-					pitch.ToleranceCents, off, measured)
+				note = fmt.Sprintf("OFF PITCH (tolerance %.0f cents)", pitch.ToleranceCents)
+				if off > 0 {
+					note += fmt.Sprintf(", %d of %d takes", off, measured)
+				}
+
 				if pitch.Swap != "" {
 					note += ": " + pitch.Swap
 				}
