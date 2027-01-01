@@ -239,7 +239,7 @@ share a pitch: without it all eight searches of Result 29 ended flat. It gives t
 note and not a lower total, and the attack noise or a slack resonant head can still
 sound below it, so read the pitch check anyway. `-pitch-term` also scores the note; it is
 on trial, does not replace the anchor, and its totals compare with no others. See Results
-26, 29 and 34 of
+26, 29, 34 and 35 of
 [docs/physical-objective-validation.md](docs/physical-objective-validation.md).
 
 **Anything a fit produces is named after the reference it was made against.**

@@ -3028,6 +3028,50 @@ before: new seeds test the luck of the search and not whether another drum behav
 The sign test takes the two halves of one seed as separate, which they are in data but not in
 the random numbers they start from.
 
+### 35b — what came out
+
+_Done 2027-01-01._ All thirty-two searches finished with 764 candidates each, on one machine
+and from one build. The scoring code is that of Result 34.
+
+The totals are withheld ones over the nine terms. "Off" counts strokes, of sixteen; bold is a
+fit that its report calls off pitch.
+
+| Seed | Odd, anchored | Off | Odd, with the term | Off | Even, anchored |    Off | Even, with the term | Off |
+| ---- | ------------: | --: | -----------------: | --: | -------------: | -----: | ------------------: | --: |
+| 9    |        18.103 |   7 |             18.652 |   0 |         19.346 | **16** |              18.097 |   0 |
+| 10   |        14.961 |   0 |             14.980 |   0 |         14.707 |      0 |              15.165 |   0 |
+| 11   |        18.419 |   0 |             18.060 |   0 |         17.037 |      0 |              13.676 |   0 |
+| 12   |        18.450 |   0 |             18.533 |   1 |         17.687 |      0 |              17.812 |   0 |
+| 13   |        15.850 |   0 |             18.986 |   0 |         16.206 |      0 |              17.279 |   0 |
+| 14   |        18.740 |   2 |             18.725 |   0 |         16.132 |      0 |              14.356 |   0 |
+| 15   |        13.691 |   0 |             14.764 |   0 |         13.492 |      0 |              14.986 |   0 |
+| 16   |        14.094 |   0 |             15.388 |   0 |         14.920 |      0 |              16.081 |   0 |
+
+| Withheld, all sixteen takes |      9 |     10 |     11 |     12 |     13 |     14 |     15 |     16 |  Mean |
+| --------------------------- | -----: | -----: | -----: | -----: | -----: | -----: | -----: | -----: | ----: |
+| anchored                    | 18.724 | 14.834 | 17.728 | 18.068 | 16.028 | 17.436 | 13.592 | 14.507 | 16.37 |
+| anchored with the term      | 18.374 | 15.073 | 15.868 | 18.172 | 18.132 | 16.540 | 14.875 | 15.735 | 16.60 |
+
+By the rules of 35a:
+
+1. **The study cannot tell whether the term works.** Only three of the sixteen anchored fits
+   have a stroke off, and the rule wanted five. Of the pairs, three are for the term, one is
+   against it and twelve are equal, which would not have been enough either.
+2. **No difference in score.** The term is lower under three seeds and higher under five. The
+   mean difference is +0.23 ± 0.86.
+3. **It is therefore not recommended by this study**, and not refused by it either.
+
+**The fault is rarer than Result 34 made it look.** There eight of sixteen anchored fits had a
+stroke off, here three of sixteen: 25 of 256 strokes, 23 of them from the two fits of seed 9.
+
+**Both studies together** have 11 of 32 anchored fits with a stroke off and 1 of 32 with the
+term; eleven pairs are for it and one is against. In score the term is lower under eight of
+the sixteen seeds and higher under eight, by −0.05 ± 0.62 in the mean. This points the same
+way as before, but it is not a test: the first half is where the idea came from.
+
+**With the term one stroke is off**, the first of 512: v14 in "odd, 12", 135 cents sharp and
+withheld from the search.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather

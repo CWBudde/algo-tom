@@ -67,7 +67,7 @@ decided by is not about toms, the air spring was fitted to a misread snare, the 
 time of the fundamental is a snare's, and the air has no mass in this model. The work
 that follows is N22 to N30 and needs no recording. N10 is closed, N14 and N19 are
 narrower than they were. **N22 to N28, N31 and N32 are done** (Results
-28, 29, 32 and 33), and so is N33; N29 and N30 are open. N29 has been tried without a verdict (Result 34).
+28, 29, 32 and 33), and so is N33; N29 and N30 are open. N29 has been tried twice without a verdict (Results 34 and 35).
 
 **As of 2026-12-30**, corrected the next day: N14 and N19 wait for a recording. N19's
 630 Hz peak was mostly a stiffness choice in this repository's own model and is gone. The
@@ -1977,8 +1977,10 @@ numbers the others are set by._
       of 25 cents, and tried in forty searches (Result 34b). By its rules the study cannot
       tell: too few anchored fits were off without the term. Counted by single strokes, which
       nobody had planned, it takes the wrong ones from 67 of 256 to none at no cost in score.
-      It does not replace `-anchor-pitch`. Remaining: the same question by single strokes
-      with new seeds, then the decision about the default.
+      It does not replace `-anchor-pitch`.
+      (2027-01-01) — partial: asked again by single strokes with new seeds (Result 35b), and
+      again the study cannot tell: three of sixteen anchored fits had a stroke off, and the
+      rule wanted five. The score does not differ. Remaining: the decision about the default.
 - [ ] **N30: a listening test.** First one listener, sixteen blind ABX trials per change,
       twelve right to call it audible; then twenty listeners for the changes that are.
       (2026-12-31) — partial: `scripts/listening-test` runs the first part, by the rules of
