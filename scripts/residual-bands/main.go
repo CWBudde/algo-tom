@@ -19,6 +19,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"reflect"
 	"slices"
 
 	"github.com/cwbudde/algo-tom/physical"
@@ -62,7 +63,8 @@ type report struct {
 }
 
 type reference struct {
-	Path string `json:"path"`
+	Path    string        `json:"path"`
+	Channel match.Channel `json:"channel"`
 }
 
 // grid is one value for each window and band.
@@ -97,12 +99,10 @@ func run(paths []string, vary bool, out io.Writer) error {
 			return fmt.Errorf("%s: %w", path, err)
 		}
 
-		if len(read.Targets) == 0 || len(read.Targets) != len(read.Best.Takes) ||
-			(len(reports) > 0 && !slices.Equal(read.References, reports[0].References)) {
+		reports = append(reports, read)
+		if !comparable(reports[0], read) {
 			return fmt.Errorf("%s: %w", path, errLayout)
 		}
-
-		reports = append(reports, read)
 	}
 
 	recordings, err := readRecordings(reports[0])
@@ -118,6 +118,36 @@ func run(paths []string, vary bool, out io.Writer) error {
 	}
 
 	return nil
+}
+
+// comparable says whether a report was made from the same takes as the first, measured
+// in the same way, and holds a target and a render with every window and band of each.
+func comparable(first, read report) bool {
+	takes := len(read.References)
+	if takes == 0 || len(read.Targets) != takes || len(read.Best.Takes) != takes ||
+		!slices.Equal(read.References, first.References) ||
+		!reflect.DeepEqual(read.Options, first.Options) ||
+		!reflect.DeepEqual(read.Weights, first.Weights) {
+		return false
+	}
+
+	layout := first.Targets[0]
+
+	for take, target := range read.Targets {
+		if !sameLayout(layout, target) || !sameLayout(layout, read.Best.Takes[take].Features) {
+			return false
+		}
+	}
+
+	return len(layout.Windows) > 0
+}
+
+func sameLayout(first, other match.Features) bool {
+	return slices.Equal(first.BandCentresHz, other.BandCentresHz) &&
+		slices.EqualFunc(first.Windows, other.Windows, func(a, b match.WindowFeature) bool {
+			return a.TimeWindow == b.TimeWindow &&
+				len(a.BandDB) == len(first.BandCentresHz) && len(b.BandDB) == len(first.BandCentresHz)
+		})
 }
 
 // signedErrors is render minus recording for every take, window and band, as the

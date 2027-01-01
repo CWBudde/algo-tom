@@ -87,7 +87,8 @@ func measureNoise(work *extractScratch, hit []float64, sampleRateHz float64, opt
 		}
 
 		spans[index] = perSample(
-			bandPowers(magnitude, sampleRateHz/float64(fftSize), edges), len(segment), fftSize)
+			bandPowers(magnitude, sampleRateHz/float64(fftSize), edges), len(segment), fftSize,
+		)
 	}
 
 	earlier, later := spans[0], spans[1]

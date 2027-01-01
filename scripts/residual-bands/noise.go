@@ -14,7 +14,7 @@ func readRecordings(read report) ([]match.Features, error) {
 	recordings := make([]match.Features, len(read.References))
 
 	for take, named := range read.References {
-		loaded, err := match.LoadReference(named.Path, match.ChannelMono)
+		loaded, err := match.LoadReference(named.Path, named.Channel)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", named.Path, err)
 		}
