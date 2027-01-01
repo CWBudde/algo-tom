@@ -63,7 +63,7 @@ fit() {
 	fi
 
 	for take in $(seq -w 1 16); do
-		if [[ "$fold" == all ]] || (((10#$take % 2 == 1) == (fold == 1))); then
+		if [[ $fold == all ]] || (((10#$take % 2 == 1) == (fold == 1))); then
 			files+=(-reference "$takes/v$take.wav")
 		else
 			files+=(-holdout "$takes/v$take.wav")
