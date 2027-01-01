@@ -238,7 +238,8 @@ reading, a wrong one included, so check the reading it prints. Use it for takes 
 share a pitch: without it all eight searches of Result 29 ended flat. It gives the right
 note and not a lower total, and the attack noise or a slack resonant head can still
 sound below it, so read the pitch check anyway. `-pitch-term` also scores the note; it is
-on trial, and its totals compare with no others. See Results 26, 29 and 34 of
+on trial, does not replace the anchor, and its totals compare with no others. See Results
+26, 29 and 34 of
 [docs/physical-objective-validation.md](docs/physical-objective-validation.md).
 
 **Anything a fit produces is named after the reference it was made against.**

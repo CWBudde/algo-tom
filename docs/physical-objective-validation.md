@@ -2675,7 +2675,8 @@ resonant head to 522 N/m, which adds a tone of its own at 160 Hz, 15 to 20 dB do
 anchor holds one mode and knows nothing of either. Result 26d had seen both causes.
 
 **No bank beats a recording yet.** The best scores 14.3 on the withheld takes, where simply
-playing one of the fitted takes scores 12.8 and 13.9, and the nearest one 8.0.
+playing one of the fitted takes scores 12.8 and 13.9, and the nearest one 8.0. _Result 34b has
+two that do beat the single take._
 
 ## Result 30 — which of the changes can be heard
 
@@ -2909,6 +2910,75 @@ What will be concluded, decided in advance:
 
 No default changes on the strength of this. It is one drum at one tuning and a small
 budget, and the gate is one choice of many.
+
+### 34b — what came out
+
+_Done 2026-12-31._ All forty searches finished with 764 candidates each, on one machine and
+from one build. The anchored arm gives Result 29's numbers again for seeds 1 to 4, to nine
+decimals, so the new start of the solver changed nothing here.
+
+"Anchored", "with the term" and "free with it" are withheld totals over the nine terms.
+The pitch is the median reading of the fitted takes, in bold where the report calls the fit
+off. "Takes off" counts single takes, fitted and withheld, that read more than 100 cents
+off, of sixteen.
+
+| Half, seed | Anchored |       Pitch | Takes off | With the term | Pitch | Takes off | Free with it |      Pitch | Takes off |
+| ---------- | -------: | ----------: | --------: | ------------: | ----: | --------: | -----------: | ---------: | --------: |
+| odd, 1     |   17.356 |        +6 ¢ |         0 |        17.528 |  +4 ¢ |         0 |       18.360 | **−547 ¢** |        16 |
+| odd, 2     |   17.327 |        +6 ¢ |         0 |        18.783 |   0 ¢ |         0 |       18.546 |       −2 ¢ |         0 |
+| odd, 3     |   18.537 |        −2 ¢ |         2 |        18.219 |   0 ¢ |         0 |       18.900 |       +1 ¢ |         0 |
+| odd, 4     |   19.289 |  **−758 ¢** |        16 |        17.769 |   0 ¢ |         0 |       17.164 | **−669 ¢** |        12 |
+| odd, 5     |   16.617 |        +6 ¢ |         0 |        18.929 |  −1 ¢ |         0 |              |            |           |
+| odd, 6     |   18.391 |        +4 ¢ |         5 |        19.623 |  −2 ¢ |         0 |              |            |           |
+| odd, 7     |   18.634 |        −2 ¢ |         7 |        17.195 |  +4 ¢ |         0 |              |            |           |
+| odd, 8     |   18.650 |        +7 ¢ |         3 |        19.522 |  +1 ¢ |         0 |              |            |           |
+| even, 1    |   17.733 |        +3 ¢ |         0 |        17.068 |  +7 ¢ |         0 |       19.885 |       −1 ¢ |         0 |
+| even, 2    |   17.834 |        −2 ¢ |         0 |        17.392 |  −1 ¢ |         0 |       17.721 |       +3 ¢ |         0 |
+| even, 3    |   17.716 |        +1 ¢ |         0 |        17.461 |   0 ¢ |         0 |       17.438 |       +2 ¢ |         0 |
+| even, 4    |   19.149 | **−1124 ¢** |        16 |        15.912 |  +7 ¢ |         0 |       17.856 | **−667 ¢** |        11 |
+| even, 5    |   13.203 |        +1 ¢ |         0 |        15.052 |  +1 ¢ |         0 |              |            |           |
+| even, 6    |   16.723 |         0 ¢ |         3 |        17.806 |  +2 ¢ |         0 |              |            |           |
+| even, 7    |   17.944 |        +4 ¢ |         0 |        16.127 |  +5 ¢ |         0 |              |            |           |
+| even, 8    |   18.061 |        +1 ¢ |        15 |        13.535 |  +3 ¢ |         0 |              |            |           |
+
+| Withheld, all sixteen takes |      1 |      2 |      3 |      4 |      5 |      6 |      7 |      8 |  Mean |
+| --------------------------- | -----: | -----: | -----: | -----: | -----: | -----: | -----: | -----: | ----: |
+| anchored                    | 17.544 | 17.581 | 18.126 | 19.219 | 14.910 | 17.557 | 18.289 | 18.356 | 17.70 |
+| anchored with the term      | 17.298 | 18.088 | 17.840 | 16.841 | 16.991 | 18.715 | 16.661 | 16.529 | 17.37 |
+| free with the term          | 19.122 | 18.134 | 18.169 | 17.510 |        |        |        |        | 18.23 |
+
+By the rules of 34a:
+
+1. **The study cannot tell whether the term works.** With it none of the sixteen anchored
+   fits is off, but without it only two are, and the rule wanted three. Both of the two are
+   Result 29's; the new seeds added none.
+2. **No difference in score.** The term is lower under five seeds and higher under three.
+3. **It is therefore not recommended by this study**, and not refused by it either.
+4. **It does not replace the anchor.** Three of the eight free fits are off, and the mean is
+   18.23 against 17.52 for the anchored ones with the term over the same seeds.
+
+**The rule looked at the wrong count.** A report judges a fit by its median take, and a bank
+can be right in the median and wrong on single strokes. Besides the two that are off, **six
+more** anchored fits have such strokes: some read a low tone, others a high partial because
+the fundamental is too weak. In all it is 67 of 256 strokes, in eight of the sixteen fits.
+With the term it is **not a single stroke in any fit**, and half of those strokes were
+withheld from the search. This was counted after the results were seen. It is a good reason
+to ask again with this count and new seeds, and not an answer to the question asked here.
+
+**The pitch check of a report has the same blind spot.** In the anchored fit "even, 8" 15 of
+16 strokes are off, some low and some high, the median of the fitted ones is +1 cent, and the
+report gives no warning (`PLAN.md` N33).
+
+**The term does pull a free search towards the note.** Without it all eight free fits of
+Result 29 were flat; with it five are in tune. They score 1.4 worse than the flat ones did,
+which is what Result 29 found too: the lowest totals belong to drums that are out of tune.
+The three that stay flat are a fifth or so away, where the term is at its cap and gives the
+search no direction.
+
+**Two banks now beat a recording**, which none did in Result 29: 13.203 from the anchored arm
+and 13.535 from the one with the term, both fitted to the even takes, where playing the best
+single fitted take scores 13.895. Choosing the nearest take for each stroke still scores 7.951.
+Two of thirty-two anchored searches got there, so it is a matter of luck at this budget.
 
 ## What this changes
 
