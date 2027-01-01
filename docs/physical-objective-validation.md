@@ -2983,6 +2983,101 @@ and 13.535 from the one with the term, both fitted to the even takes, where play
 single fitted take scores 13.895. Choosing the nearest take for each stroke still scores 7.951.
 Two of thirty-two anchored searches got there, so it is a matter of luck at this budget.
 
+## Result 35 — the pitch term again, stroke by stroke
+
+Result 34 could not tell whether the pitch term works, because its rule counted fits that are
+off in the median and there were too few. Counted by single strokes the difference was large,
+but nobody had planned that count. This asks the same question by strokes, with new seeds.
+
+### 35a — the protocol
+
+_Written 2027-01-01, before any of the searches counted here was started._
+
+- **Arms.** _Anchored_ and _anchored with the term_, as in Result 34a, with seeds 9 to 16:
+  thirty-two searches. No search of Result 29 or 34 is counted again.
+- **Data, budget, gate and scoring** are those of Result 34a: the sixteen takes of
+  `tt08x08/lp/hd` in two halves, 764 candidates, the term at 25 cents, and the withheld takes
+  scored with the nine terms only.
+- **A stroke is off** when the lowest strong partial of its render lies more than 100 cents
+  from that of its take, either way, or cannot be read. Each fit has sixteen strokes, eight
+  fitted and eight withheld, and all sixteen count.
+- **What is compared is a pair of fits**: the same seed and the same half, with the term and
+  without it. There are sixteen pairs. Strokes of one fit share a bank, so they are not
+  separate pieces of evidence, and a pair counts once however many strokes differ.
+- **Command.** `scripts/study-withheld.sh <seed> <directory>` with
+  `ARMS="anchored anchored-pitch"`.
+
+What will be concluded, decided in advance:
+
+1. **The term works** if the fit with the term has fewer strokes off in clearly more pairs
+   than it has more. Pairs with equal counts are left out. Needed are 5 pairs for it with none
+   against, 7 with one, 9 with two, 10 with three or 12 with four. If the term did nothing, each
+   of these would happen in less than 5 % of studies (sign test, one-sided).
+   If fewer than five anchored fits have a stroke off, there was too little to repair and the
+   study cannot tell. Otherwise a miss means that it was not shown to work.
+2. **Better or worse** in score by the rule of Result 34a: lower, or higher, under at least
+   seven of the eight seeds, each seed being the mean over its sixteen withheld takes.
+   Anything else is reported as no difference.
+3. **It is recommended together with `-anchor-pitch`** if it works and is not worse.
+
+The mean difference in score is reported with its 90 % interval over the eight seeds, because
+"no difference" from eight seeds can hide a small one. Nothing is concluded from it.
+
+No default changes on the strength of this. It is the same drum and the same sixteen takes as
+before: new seeds test the luck of the search and not whether another drum behaves alike.
+The sign test takes the two halves of one seed as separate, which they are in data but not in
+the random numbers they start from.
+
+### 35b — what came out
+
+_Done 2027-01-01._ All thirty-two searches finished with 764 candidates each, on one machine
+and from one build. The scoring code is that of Result 34.
+
+The totals are withheld ones over the nine terms. "Off" counts strokes, of sixteen; bold is a
+fit that its report calls off pitch.
+
+| Seed | Odd, anchored | Off | Odd, with the term | Off | Even, anchored |    Off | Even, with the term | Off |
+| ---- | ------------: | --: | -----------------: | --: | -------------: | -----: | ------------------: | --: |
+| 9    |        18.103 |   7 |             18.652 |   0 |         19.346 | **16** |              18.097 |   0 |
+| 10   |        14.961 |   0 |             14.980 |   0 |         14.707 |      0 |              15.165 |   0 |
+| 11   |        18.419 |   0 |             18.060 |   0 |         17.037 |      0 |              13.676 |   0 |
+| 12   |        18.450 |   0 |             18.533 |   1 |         17.687 |      0 |              17.812 |   0 |
+| 13   |        15.850 |   0 |             18.986 |   0 |         16.206 |      0 |              17.279 |   0 |
+| 14   |        18.740 |   2 |             18.725 |   0 |         16.132 |      0 |              14.356 |   0 |
+| 15   |        13.691 |   0 |             14.764 |   0 |         13.492 |      0 |              14.986 |   0 |
+| 16   |        14.094 |   0 |             15.388 |   0 |         14.920 |      0 |              16.081 |   0 |
+
+| Withheld, all sixteen takes |      9 |     10 |     11 |     12 |     13 |     14 |     15 |     16 |  Mean |
+| --------------------------- | -----: | -----: | -----: | -----: | -----: | -----: | -----: | -----: | ----: |
+| anchored                    | 18.724 | 14.834 | 17.728 | 18.068 | 16.028 | 17.436 | 13.592 | 14.507 | 16.37 |
+| anchored with the term      | 18.374 | 15.073 | 15.868 | 18.172 | 18.132 | 16.540 | 14.875 | 15.735 | 16.60 |
+
+By the rules of 35a:
+
+1. **The study cannot tell whether the term works.** Only three of the sixteen anchored fits
+   have a stroke off, and the rule wanted five. Of the pairs, three are for the term, one is
+   against it and twelve are equal, which would not have been enough either.
+2. **No difference in score.** The term is lower under three seeds and higher under five. The
+   mean difference is +0.23 ± 0.86.
+3. **It is therefore not recommended by this study**, and not refused by it either.
+
+**The fault is rarer than Result 34 made it look.** In Result 34, eight of sixteen anchored
+fits had a stroke off. Here it is three of sixteen: 25 of 256 strokes, 23 of them from the two
+fits of seed 9.
+
+**Both studies together** have 11 of 32 anchored fits with a stroke off and 1 of 32 with the
+term; eleven pairs are for it and one is against. In score the term is lower under eight of
+the sixteen seeds and higher under eight, by −0.05 ± 0.62 in the mean. This points the same
+way as before, but it is not a test: the first half is where the idea came from.
+
+**With the term one stroke is off**, the first of 512: v14 in "odd, 12", 135 cents sharp and
+withheld from the search.
+
+**Decision, 2027-01-01.** The term stays an option and off by default, and `PLAN.md` N29 is
+closed. This is a choice and not a finding: neither study shows that the term works, and
+neither shows that it does harm. A new default would make every old total incomparable, and
+nothing here pays for that. The pitch check reports a stroke that is off in either case.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather

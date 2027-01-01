@@ -291,7 +291,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 		"solve the batter tension of every candidate from the takes' measured pitch instead of searching for it")
 
 	pitchTerm := flags.Bool("pitch-term", false,
-		"also score how far the note is off, at a gate of 25 cents; on trial, and its totals "+
+		"also score how far the note is off, at a gate of 25 cents; optional, and its totals "+
 			"compare with no others (withheld takes are scored without it)")
 
 	channel := flags.String("channel", string(match.ChannelMono), "channel reduction: mono, left or right")

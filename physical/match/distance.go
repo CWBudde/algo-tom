@@ -111,7 +111,7 @@ type Weights struct {
 	AttackBalance    float64 `json:"attackBalance"`
 	Unmatched        float64 `json:"unmatched"`
 	Spurious         float64 `json:"spurious"`
-	// Pitch is on trial and zero in DefaultWeights. The nine others say nothing about
+	// Pitch is optional and zero in DefaultWeights. The nine others say nothing about
 	// which note a drum sounds, and a free search ends up flat; whether searching with
 	// this one is better is PLAN.md N29.
 	Pitch float64 `json:"pitch,omitempty"`

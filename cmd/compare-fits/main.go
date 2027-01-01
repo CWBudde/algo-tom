@@ -418,7 +418,7 @@ func terms() []termOf {
 func printTerms(out io.Writer, reports []*report) {
 	gates, definitions := match.AdoptionGates(), terms()
 
-	// On trial, and no part of the adopted gates; see fit-physical -pitch-term.
+	// Optional, and no part of the adopted gates; see fit-physical -pitch-term.
 	for _, item := range reports {
 		if item.Weights.Pitch != 0 && gates.Pitch == 0 {
 			gates.Pitch = item.Weights.Gates().Pitch
