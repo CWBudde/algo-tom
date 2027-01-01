@@ -3280,6 +3280,69 @@ What will be concluded, decided in advance:
 5. **No change of the model follows from this alone.** It may be proposed if rule 1 finds a
    shared fault and rules 2 and 3 name where it is.
 
+### 37b — what came out
+
+_Done 2027-01-01_ with `go run ./scripts/residual-bands -vary <report>...` on the eight joint
+fits.
+
+**The noise rule of 37a did not work and was replaced after the bands had been seen.** The
+recordings are faded out over their last 0.4 s, so their last 80 ms hold the fade and not the
+noise, and the rule found no noise anywhere. Before the fade most bands lie flat at about 106 dB
+below the peak. A band now counts as at rest if it falls by less than 3 dB from 0.8–1.2 s to
+1.2–1.6 s, and its level there is its noise. The one-half limits are as they were.
+
+1. **The fault is shared by all fits**: the common pattern holds 75.9 % of the squared error of
+   the body and the tail. By the rule it is not one of the search.
+2. **The wrong bands.** In the body the 252 Hz band is 33 dB too low, and everything from 4 kHz
+   up is 23 to 26 dB too high. In the tail 252 Hz is 31 dB too low, 1 to 5 kHz is 8 to 20 dB too
+   high, and 50 and 63 Hz are 24 and 23 dB too low. The shipped drum has the same excess from
+   4 kHz up in the body, 25 to 28 dB.
+3. **The (0,1) rings wrongly**, 0.47 to 0.63 s against 1.08 s recorded. The (1,1) does not by
+   the rule, at 1.25 to 2.08 s against 2.48 s, but is short in all eight.
+4. **The fault is the objective's too.** In the tail the recording is noise below 180 Hz and
+   above 1.1 kHz, 16 of 24 bands, which hold 52.8 % of the tail's squared error. The original
+   noise rule would have said 0 %. From 4 kHz up the recording is down to its noise within 0.3 s.
+
+**The objective pays for an imitation of the noise.** This was tried because of the table above
+and had no rule. The attack layer is noise, and a layer that rings on fills bands in which the
+recording has nothing but noise. Shortened to a quarter of its ring time, with nothing else
+changed:
+
+| Seed | Total, the fit | Total, shortened | Spectral dB, the fit | Spectral dB, shortened | With the noise, the fit | With the noise, shortened |
+| ---- | -------------: | ---------------: | -------------------: | ---------------------: | ----------------------: | ------------------------: |
+| 17   |         14.945 |           18.591 |                14.29 |                  18.78 |                   13.42 |                     11.55 |
+| 18   |         13.949 |           14.864 |                12.68 |                  14.20 |                   12.63 |                     13.17 |
+| 19   |         12.883 |           19.331 |                13.83 |                  19.87 |                   12.20 |                      9.94 |
+| 20   |         13.244 |           18.334 |                13.93 |                  19.43 |                   12.35 |                     10.04 |
+| 21   |         16.120 |           17.523 |                11.43 |                  12.72 |                   11.41 |                     10.44 |
+| 22   |         13.597 |           16.101 |                14.17 |                  18.14 |                   13.19 |                     10.77 |
+| 23   |         17.575 |           20.969 |                11.43 |                  11.96 |                   11.47 |                     10.84 |
+| 24   |         12.817 |           18.543 |                13.29 |                  19.74 |                   11.28 |                      8.98 |
+
+The last two columns add the recording's own noise to the render before comparing. **As scored,
+the shorter layer is worse in all eight fits. With the noise it is better in seven.** So
+the objective pulls a search towards a longer layer than the recordings support. Doubling the
+film loss instead, with the layer held, raises the total in all eight and helps the spectrum in
+none once the noise is added.
+
+**What follows.**
+
+- **The objective should add the noise of a recording to the render before it compares them.**
+  The recording can say nothing below its own noise. This is a new version of the spectral
+  envelope, so no old total compares with a new one, and the gate has to be measured again.
+- **The attack layer then needs a second look.** It takes its decay from the film loss, which
+  Result 28 lowered from 0.72 to 0.2 % of critical, and the skirt of its lowest, slowest band
+  probably carries the excess up to 10 kHz. Shortening it under today's objective would be undone by the next search.
+- **Result 36's tests of the residual compare with the same noise.** No static filter and no
+  band limit repairs the spectrum as it is scored today; both have to be asked again after the
+  change.
+- **The short (0,1) has no cause named here.** The shipped drum rings 0.93 s at this tuning
+  (Result 28a), so the model can come closer than these fits do.
+
+**What it does not change.** The ranking of today's fits stands as far as it compares totals
+under one objective. The comparison with a recording (Results 18, 34 and 36) favours the
+recording, because a recording brings noise of its own and a render has none.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -3370,3 +3433,5 @@ What will be concluded, decided in advance:
     shipped until v0.2.0 wherever they say "the default" or "the model".
 17. **Velocities are noise only when they are searched** (Result 36b). Solved for each bank, their
     order repeats between searches; their values do not.
+18. **The tail of a recording is mostly noise, and the objective scores it** (Result 37b). It
+    rewards a render that imitates it. Read the spectral envelope with that in mind.
