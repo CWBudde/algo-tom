@@ -2983,6 +2983,51 @@ and 13.535 from the one with the term, both fitted to the even takes, where play
 single fitted take scores 13.895. Choosing the nearest take for each stroke still scores 7.951.
 Two of thirty-two anchored searches got there, so it is a matter of luck at this budget.
 
+## Result 35 — the pitch term again, stroke by stroke
+
+Result 34 could not tell whether the pitch term works, because its rule counted fits that are
+off in the median and there were too few. Counted by single strokes the difference was large,
+but nobody had planned that count. This asks the same question by strokes, with new seeds.
+
+### 35a — the protocol
+
+_Written 2027-01-01, before any of the searches counted here was started._
+
+- **Arms.** _Anchored_ and _anchored with the term_, as in Result 34a, with seeds 9 to 16:
+  thirty-two searches. No search of Result 29 or 34 is counted again.
+- **Data, budget, gate and scoring** are those of Result 34a: the sixteen takes of
+  `tt08x08/lp/hd` in two halves, 764 candidates, the term at 25 cents, and the withheld takes
+  scored with the nine terms only.
+- **A stroke is off** when the lowest strong partial of its render lies more than 100 cents
+  from that of its take, either way, or cannot be read. Each fit has sixteen strokes, eight
+  fitted and eight withheld, and all sixteen count.
+- **What is compared is a pair of fits**: the same seed and the same half, with the term and
+  without it. There are sixteen pairs. Strokes of one fit share a bank, so they are not
+  separate pieces of evidence, and a pair counts once however many strokes differ.
+- **Command.** `scripts/study-withheld.sh <seed> <directory>` with
+  `ARMS="anchored anchored-pitch"`.
+
+What will be concluded, decided in advance:
+
+1. **The term works** if the fit with the term has fewer strokes off in clearly more pairs
+   than it has more. Pairs with equal counts are left out. Needed are 5 pairs for it with none
+   against, 7 with one, 9 with two, 10 with three or 12 with four. If the term did nothing, each
+   of these would happen in less than 5 % of studies (sign test, one-sided).
+   If fewer than five anchored fits have a stroke off, there was too little to repair and the
+   study cannot tell. Otherwise a miss means that it was not shown to work.
+2. **Better or worse** in score by the rule of Result 34a: lower, or higher, under at least
+   seven of the eight seeds, each seed being the mean over its sixteen withheld takes.
+   Anything else is reported as no difference.
+3. **It is recommended together with `-anchor-pitch`** if it works and is not worse.
+
+The mean difference in score is reported with its 90 % interval over the eight seeds, because
+"no difference" from eight seeds can hide a small one. Nothing is concluded from it.
+
+No default changes on the strength of this. It is the same drum and the same sixteen takes as
+before: new seeds test the luck of the search and not whether another drum behaves alike.
+The sign test takes the two halves of one seed as separate, which they are in data but not in
+the random numbers they start from.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
