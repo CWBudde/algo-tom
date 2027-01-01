@@ -3073,6 +3073,11 @@ way as before, but it is not a test: the first half is where the idea came from.
 **With the term one stroke is off**, the first of 512: v14 in "odd, 12", 135 cents sharp and
 withheld from the search.
 
+**Decision, 2027-01-01.** The term stays an option and off by default, and `PLAN.md` N29 is
+closed. This is a choice and not a finding: neither study shows that the term works, and
+neither shows that it does harm. A new default would make every old total incomparable, and
+nothing here pays for that. The pitch check reports a stroke that is off in either case.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather

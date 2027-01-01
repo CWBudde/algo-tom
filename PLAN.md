@@ -67,7 +67,8 @@ decided by is not about toms, the air spring was fitted to a misread snare, the 
 time of the fundamental is a snare's, and the air has no mass in this model. The work
 that follows is N22 to N30 and needs no recording. N10 is closed, N14 and N19 are
 narrower than they were. **N22 to N28, N31 and N32 are done** (Results
-28, 29, 32 and 33), and so is N33; N29 and N30 are open. N29 has been tried twice without a verdict (Results 34 and 35).
+28, 29, 32 and 33), and so is N33. N29 is closed by a decision: the pitch term
+stays optional, after two studies without a verdict (Results 34 and 35). N30 is open.
 
 **As of 2026-12-30**, corrected the next day: N14 and N19 wait for a recording. N19's
 630 Hz peak was mostly a stiffness choice in this repository's own model and is gone. The
@@ -1966,7 +1967,7 @@ numbers the others are set by._
       `-anchor-pitch` the (0,1) is right in all eight, at no lower total, and it is the
       recommended way for takes that share a pitch. Two of the eight have another tone below
       it, from the attack noise or a slack resonant head; the anchor cannot see that.
-- [ ] **N29: a pitch term in the objective.** The frequency term reads 52 cents between
+- [x] **N29: a pitch term in the objective.** The frequency term reads 52 cents between
       two channels of one hit and 94 for random partials, and partials below the
       reference cost nothing. A new objective version with new gates, so old totals stop
       being comparable; needs a decision.
@@ -1980,7 +1981,10 @@ numbers the others are set by._
       It does not replace `-anchor-pitch`.
       (2027-01-01) — partial: asked again by single strokes with new seeds (Result 35b), and
       again the study cannot tell: three of sixteen anchored fits had a stroke off, and the
-      rule wanted five. The score does not differ. Remaining: the decision about the default.
+      rule wanted five. The score does not differ.
+      _Decided 2027-01-01:_ the term stays an option and off by default, and the nine terms,
+      their gates and all old totals stay as they are. Two studies gave no verdict, and a
+      third on this drum is not planned. Another drum would be a reason to ask again.
 - [ ] **N30: a listening test.** First one listener, sixteen blind ABX trials per change,
       twelve right to call it audible; then twenty listeners for the changes that are.
       (2026-12-31) — partial: `scripts/listening-test` runs the first part, by the rules of

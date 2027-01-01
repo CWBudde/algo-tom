@@ -237,8 +237,9 @@ and is part of the checkpoint fingerprint. It holds every candidate to the
 reading, a wrong one included, so check the reading it prints. Use it for takes that
 share a pitch: without it all eight searches of Result 29 ended flat. It gives the right
 note and not a lower total, and the attack noise or a slack resonant head can still
-sound below it, so read the pitch check anyway. `-pitch-term` also scores the note; it is
-on trial, does not replace the anchor, and its totals compare with no others. See Results
+sound below it, so read the pitch check anyway. `-pitch-term` also scores the note; it
+stays optional after two studies without a verdict, does not replace the anchor, and its
+totals compare with no others. See Results
 26, 29, 34 and 35 of
 [docs/physical-objective-validation.md](docs/physical-objective-validation.md).
 
