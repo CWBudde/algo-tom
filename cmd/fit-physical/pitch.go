@@ -55,8 +55,13 @@ type PitchSummary struct {
 	ReferenceHz float64 `json:"referenceHz"`
 	FittedHz    float64 `json:"fittedHz"`
 	Cents       float64 `json:"cents"`
-	// Off marks a fit further than ToleranceCents from the recording, or one that
-	// reads right only because its fundamental is too quiet to be read; see Swap.
+	// TakesMeasured and TakesOff count the takes that could be read and those of them
+	// further than ToleranceCents from the recording, either way.
+	TakesMeasured int `json:"takesMeasured"`
+	TakesOff      int `json:"takesOff"`
+	// Off marks a fit with at least half of its takes off, or one that reads right
+	// only because its fundamental is too quiet to be read; see Swap. It does not go
+	// by Cents, because takes that are too low and too high cancel in a median.
 	Off bool `json:"off"`
 	// Swap names the mode exchange that explains the error, if one does.
 	Swap string `json:"swap,omitempty"`
@@ -111,6 +116,10 @@ func summarizePitch(
 			wanted = append(wanted, take.Pitch.ReferenceHz)
 			got = append(got, take.Pitch.FittedHz)
 			cents = append(cents, take.Pitch.Cents)
+
+			if math.Abs(take.Pitch.Cents) > pitchToleranceCents {
+				summary.TakesOff++
+			}
 		}
 	}
 
@@ -119,11 +128,12 @@ func summarizePitch(
 	}
 
 	summary.Measured = true
+	summary.TakesMeasured = len(cents)
 	summary.ReferenceHz = lowerMedian(wanted)
 	summary.FittedHz = lowerMedian(got)
 	summary.Cents = lowerMedian(cents)
 	summary.Swap = modeSwap(summary)
-	summary.Off = math.Abs(summary.Cents) > pitchToleranceCents || summary.Swap != ""
+	summary.Off = 2*summary.TakesOff >= summary.TakesMeasured || summary.Swap != ""
 
 	return summary, nil
 }
@@ -181,15 +191,39 @@ func writePitch(stdout io.Writer, best Candidate) {
 	case !best.Pitch.Measured:
 		_, _ = fmt.Fprintf(stdout, "WARNING: the pitch could not be read, so nothing says this drum is in tune.\n")
 	case best.Pitch.Off:
+		// A swap can hide behind readings that are all in tune.
+		count := ""
+		if best.Pitch.TakesOff > 0 {
+			count = fmt.Sprintf(" on %d of %d takes", best.Pitch.TakesOff, best.Pitch.TakesMeasured)
+		}
+
 		_, _ = fmt.Fprintf(stdout,
-			"WARNING: the pitch is off. The renders read %+.0f cents, the drum itself %+.0f (tolerance %.0f). "+
-				"The total does not show this.\n",
-			best.Pitch.Cents, 1200*math.Log2(best.Pitch.ModelHz/best.Pitch.ReferenceHz),
+			"WARNING: the pitch is off%s. The median render reads %+.0f cents, "+
+				"the drum itself %+.0f (tolerance %.0f). The total does not show this.\n",
+			count, best.Pitch.Cents, 1200*math.Log2(best.Pitch.ModelHz/best.Pitch.ReferenceHz),
 			best.Pitch.ToleranceCents)
 
 		if best.Pitch.Swap != "" {
 			_, _ = fmt.Fprintf(stdout,
 				"  This matches a swap: %s. The batter tension is in the wrong basin.\n", best.Pitch.Swap)
 		}
+	default:
+		writeStrayTakes(stdout, best.Pitch, "")
 	}
+}
+
+// writeStrayTakes warns of single takes that are off in a fit that is not. kind is
+// empty or ends in a space.
+func writeStrayTakes(stdout io.Writer, pitch PitchSummary, kind string) {
+	if pitch.TakesOff == 0 {
+		return
+	}
+
+	verb := "are"
+	if pitch.TakesOff == 1 {
+		verb = "is"
+	}
+
+	_, _ = fmt.Fprintf(stdout, "WARNING: %d of %d %stakes %s off pitch by more than %.0f cents.\n",
+		pitch.TakesOff, pitch.TakesMeasured, kind, verb, pitch.ToleranceCents)
 }
