@@ -3242,6 +3242,44 @@ another. This was seen in the finished reports and no rule had been written for 
 third. Nor that a recording is out of reach: the gap is 0.18, and the best and the worst seed
 lie 3.57 apart.
 
+## Result 37 — which bands the spectrum goes wrong in
+
+The spectral envelope is the largest error of the fit of Result 36, 4.43 times its gate, and it
+grows from 6 dB at the attack to 19 dB in the tail. Static filters, missing upper bands and
+added (1,1) loss are ruled out. What had not been asked is which bands are wrong, in which
+direction, and whether all fits are wrong in the same ones.
+
+### 37a — the protocol
+
+_Written 2027-01-01, before any band was read._ The ring times of one take of one fit (v01,
+seed 24) had been seen in a printout of Result 36.
+
+- **Data.** The eight joint fits of Result 36b, from their reports. No search and no new render.
+- **Signed error.** Render minus recording for each of the 24 bands and four windows, as the
+  objective scores it, averaged over the sixteen takes.
+- **The common pattern** is the mean of that over the eight fits.
+- **Noise.** The level of a recording's last 80 ms stands for its noise. A band is _in the
+  noise_ in the tail window if noise makes up at least half of its energy there in at least
+  half of the takes.
+- **Ring time.** The levels of a window are relative to their own mean, so one band that is
+  wrong moves all others. The recorded and the rendered ring time of the (0,1) and the (1,1),
+  which are absolute, are therefore read beside them: the strongest partial within 50 cents of
+  each mode, median over the takes.
+
+What will be concluded, decided in advance:
+
+1. **The fault is shared by all fits**, and so not one of the search, if the common pattern
+   holds at least half of the mean squared error of the body and tail windows together. If it
+   holds less than a quarter it is the search; in between, both.
+2. **A band is wrong** in a window if all eight fits err in the same direction and the common
+   error is at least 3.0 dB, the gate.
+3. **A mode rings wrongly** if all eight fits err in the same direction and the median error is
+   at least a factor of 1.46, the gate of the decay term.
+4. **Bands in the noise are set aside.** If they hold at least half of the tail's squared error,
+   the fault is the objective's, which then compares a render with a noise floor.
+5. **No change of the model follows from this alone.** It may be proposed if rule 1 finds a
+   shared fault and rules 2 and 3 name where it is.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
