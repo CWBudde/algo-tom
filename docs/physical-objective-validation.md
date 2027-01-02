@@ -3479,6 +3479,144 @@ What will be concluded, decided in advance:
 The withheld scores of single seeds are reported and decide nothing. The paper is not changed by
 this; whether it should be is decided when the result is there.
 
+### 39b — what came out
+
+_Done 2027-01-02._ All twenty-four searches finished with 2,244 candidates each, from one build
+and under `674d8bdd44c6`. "Off" counts takes. Bold is what rule 1 picks in each group.
+
+| Seed | Joint, fitted | Off | Odd, fitted | Off | Even withheld | Off | Even, fitted | Off | Odd withheld | Off | Withheld, all sixteen |
+| ---- | ------------: | --: | ----------: | --: | ------------: | --: | -----------: | --: | -----------: | --: | --------------------: |
+| 25   |        15.374 |   0 |      16.675 |   0 |        17.747 |   0 |   **12.378** |   0 |   **12.822** |   0 |                15.285 |
+| 26   |        17.667 |   0 |      17.265 |   0 |        18.580 |   0 |       15.750 |   0 |       15.859 |   0 |                17.220 |
+| 27   |        14.832 |   0 |      16.903 |   1 |        18.342 |   2 |       19.526 |   1 |       19.095 |   1 |                18.719 |
+| 28   |    **13.059** |   0 |  **11.628** |   0 |    **12.860** |   0 |       15.480 |   2 |       15.164 |   1 |                14.012 |
+| 29   |        14.431 |   0 |      16.859 |   0 |        18.357 |   0 |       18.171 |   0 |       17.798 |   0 |                18.077 |
+| 30   |        13.169 |  16 |      16.646 |   0 |        17.929 |   0 |       13.682 |   0 |       14.220 |   0 |                16.075 |
+| 31   |        14.476 |   1 |      13.734 |   0 |        14.687 |   0 |       14.634 |   0 |       15.133 |   0 |                14.910 |
+| 32   |        17.802 |   0 |      17.486 |   2 |        19.183 |   4 |       18.066 |   8 |       18.040 |   8 |                18.611 |
+
+| The same sixteen withheld takes              |     Pooled |
+| -------------------------------------------- | ---------: |
+| The fits of rule 1 (odd, 28 and even, 25)    | **12.841** |
+| One fitted recording (v05 for even, v06 odd) |     13.350 |
+| The closest fitted recording for each take   |      7.977 |
+| The shipped drum at this tom's size          |     25.859 |
+
+By the rules of 39a:
+
+1. **The fit is the joint one of seed 28, total 13.059. On withheld takes the fits beat one
+   recording**, 12.841 against 13.350, the first time by a rule written beforehand. All of it
+   comes from the odd takes, 12.822 against 13.895; on the even ones they are level, 12.860
+   against 12.805. No single seed taken through both halves gets there: they pool between 14.012
+   and 18.719.
+2. **The search did not gain from the new objective**: 13.059 is above 12.144. The medians of the
+   eight say the same, 14.65 now and 13.60 for the old fits scored again. Within each eight the
+   totals lie 4.7 and 5.4 apart, so a difference of this size is the luck of the seeds.
+3. **The attack layer did not get shorter.** The median ring time of its lowest band is 1.57 s,
+   from 0.89 to 2.90 s, and was 1.02 s. The coupling to the film loss was named as the first
+   suspect for that; the test below does not support it.
+4. **Both repairs of the residual fail again and the added loss is rejected again**, by the tables
+   below.
+5. **The (0,1) rings wrongly**, in all eight too short: 0.45 to 0.71 s against 1.08 s recorded, a
+   median factor of 0.52. The (1,1) is short in the seven fits that show it, 1.08 to 1.93 s
+   against 2.48 s. Fit 32 renders none.
+6. **The parameters do not repeat**, so none is a measurement.
+
+**Why the layer stays long.** _Tried after the rules had been applied, with no rule of its own._
+`go run ./scripts/residual-bands -vary -layer <report>...` changes the layer in the finished fits,
+with everything else held. Result 37b had looked at the spectral envelope alone. The total says
+something else:
+
+- At a quarter of its ring time the layer makes the spectrum better in six of eight fits, by up to
+  0.96 of the gate, and the total worse in six. In the eight fits of Result 36 the total gets
+  worse in all.
+- What pays for it is mostly the attack balance, by up to 1.65, because a shorter layer is also
+  quieter in the attack. Unmatched and spurious partials add to it in most fits.
+- A level of its own makes up for the first. So both were scanned together, which is what a ring
+  time of its own would allow. Lowest total at each ring time, the level free:
+
+| Ring time |   Seed 25 |        26 |        27 |        28 |        29 |        30 |        31 |        32 |
+| --------- | --------: | --------: | --------: | --------: | --------: | --------: | --------: | --------: |
+| x 2       |     21.84 |     27.61 |     15.87 |     16.01 |     17.29 |     14.91 |     17.36 |     26.74 |
+| x 1       |     15.37 | **17.67** |     14.83 | **13.06** |     14.43 | **13.17** | **14.48** | **17.80** |
+| x 1/2     |     16.48 |     20.34 |     15.02 |     13.34 | **13.88** |     13.49 |     16.21 |     26.45 |
+| x 1/4     |     16.46 |     20.07 |     14.51 |     13.36 |     14.40 |     13.75 |     16.23 |     31.59 |
+| x 1/8     |     15.13 |     19.32 |     14.57 |     14.39 |     15.26 |     14.76 |     16.32 |     31.64 |
+| x 1/16    | **14.78** |     19.76 | **14.43** |     15.05 |     15.52 |     15.17 |     16.86 |     31.53 |
+
+**A ring time of its own would help three fits, by 0.40 to 0.59, and the two lowest not at all.**
+The layer is not held long by the film loss alone: the objective wants it that long, given the
+rest of these fits. A search could find more than this scan, which holds the rest still, but
+nothing here asks for the new parameter.
+
+**The common fault is the same as in Result 37b**, and the noise does not explain it. The common
+pattern holds 83.5 % of the squared error of the body and the tail. In the body the 252 Hz band,
+where the (0,1) is, is 37 dB too low and everything from 4 kHz up 23 to 26 dB too high.
+
+The chosen fit, term by term:
+
+| Term               |          Fit | Over its gate |
+| ------------------ | -----------: | ------------: |
+| partial frequency  | 67.867 cents |          0.97 |
+| partial level      |     9.223 dB |          1.32 |
+| partial decay      |        0.858 |          1.56 |
+| spectral envelope  |    12.791 dB |          4.26 |
+| amplitude envelope |     3.760 dB |          2.51 |
+| glide              | 10.748 cents |          0.36 |
+| attack balance     |     0.461 dB |          0.51 |
+| unmatched          |        0.201 |          0.80 |
+| spurious           |        0.192 |          0.77 |
+
+_No static filter._ The best one, free in every band, leaves 9.512 dB, 3.2 times the gate. By
+window the residual is 5.064, 11.149, 19.195 and 15.757 dB, attack to tail.
+
+_Nor leaving out the upper bands._ The best limit, 2 kHz, leaves 10.192 dB.
+
+_An added loss on the batter (1,1)_ raises the total at every rate, by 3.39 at the smallest. The
+zero row reproduces the fit's total to the last digit.
+
+| Added to (1,1) |  Total | Spectral dB | Envelope dB | Glide cents |
+| -------------: | -----: | ----------: | ----------: | ----------: |
+|           0 /s | 13.059 |      12.791 |       3.760 |        10.7 |
+|           1 /s | 16.447 |      12.832 |       6.860 |        41.2 |
+|           2 /s | 18.161 |      12.928 |       9.142 |        42.1 |
+|           4 /s | 19.661 |      13.158 |      11.011 |        39.9 |
+|           8 /s | 19.688 |      13.680 |      11.282 |        37.0 |
+|          16 /s | 20.149 |      13.945 |      11.748 |        32.4 |
+|          32 /s | 20.052 |      14.106 |      11.212 |        28.0 |
+
+The bank, with the range over the eight joint searches. Among the eight, DAMP reaches its lower
+stop twice and R.TUNE, HIT.R and MIC.A one each.
+
+| Parameter |      Fit |   Eight searches |
+| --------- | -------: | ---------------: |
+| B.TUNE    | 1613 N/m | 1548 to 2470 N/m |
+| R.TUNE    | 3651 N/m |  724 to 5467 N/m |
+| DAMP      |     1.04 |     0.25 to 1.04 |
+| HIT.R     |     0.65 |     0.00 to 0.83 |
+| HIT.A     |     -33° |     -121 to 121° |
+| HARD      |     0.85 |     0.28 to 0.90 |
+| AIR       |     0.75 |     0.19 to 0.88 |
+| NLIN      |     1.06 |     0.41 to 1.45 |
+| MIC.R     |     0.27 |     0.27 to 0.86 |
+| MIC.A     |     -16° |      -177 to 86° |
+| AXIS      |     -20° |       -43 to 52° |
+| D.TILT    |     0.34 |     0.34 to 1.99 |
+| ATK.L     |   0.0070 | 0.0006 to 0.0158 |
+| ATK.T     |  3298 Hz |   818 to 3776 Hz |
+
+**What follows.**
+
+- **The short (0,1) is the best next question.** It is in all sixteen joint fits of both studies,
+  it sits in the band with the largest shared error, and the shipped drum rings 0.93 s at this
+  tuning (Result 28a), so the model can do better.
+- **The search is the larger source of scatter.** Eight searches still end up to 4.7 apart, and
+  the lowest of them is no lower than the lowest of the last eight.
+
+**What it does not say.** That a fit is better than a recording in general: it is one drum, one
+pair of halves, a margin of 0.51, and the best of eight searches in each half. The closest
+recording of each take, 7.977, stays far ahead.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -3537,8 +3675,8 @@ this; whether it should be is decided when the result is there.
    radiation-versus-internal damping measurement.
 10. **A fit from one short restart is mostly its seed** (Result 18b). Two seeds
     differ by 2.5–2.8 points on withheld takes, more than any fitter change tried
-    here, and no fitted bank has yet predicted a withheld take as well as a single
-    recording of the drum does (13.13).
+    here, ~~and no fitted bank has yet predicted a withheld take as well as a single
+    recording of the drum does (13.13)~~. The lowest of eight now does, by 0.51 (item 19).
 11. **A total is partly the search, and a fitted parameter is not a measurement**
     (Result 19). Against the model's own renders the same search ends 4 to 5
     points above the right answer on average, and three seeds agree on the true
@@ -3572,3 +3710,7 @@ this; whether it should be is decided when the result is there.
 18. **The tail of a recording is mostly noise, and the objective scored it** (Result 37b). It
     rewarded a render that imitates it. Since Result 38 the noise is added to the render first,
     and no total from before compares with one from after.
+19. **On withheld takes the fits now beat one recording**, 12.841 against 13.350, by a rule
+    written beforehand (Result 39b). It takes the lowest of eight searches in each half.
+20. **Read a change in the total, not in the term it was made for.** A shorter attack layer helps
+    the spectrum and costs elsewhere (Result 39b), which Result 37b did not look at.
