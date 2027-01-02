@@ -3551,7 +3551,7 @@ rest of these fits. A search could find more than this scan, which holds the res
 nothing here asks for the new parameter.
 
 **The common fault is the same as in Result 37b**, and the noise does not explain it. The common
-pattern holds 83.5 % of the squared error of the body and the tail. In the body the 252 Hz band,
+pattern holds 84.0 % of the squared error of the body and the tail. In the body the 252 Hz band,
 where the (0,1) is, is 37 dB too low and everything from 4 kHz up 23 to 26 dB too high.
 
 The chosen fit, term by term:
@@ -3823,9 +3823,13 @@ it is a hint that searches with AIR held end well more often, and not a finding.
 
 | Band and window  | Result 39 | Result 41 |
 | ---------------- | --------: | --------: |
-| 252 Hz, the body |  -37.1 dB |  -28.2 dB |
-| 252 Hz, the tail |  -34.8 dB |  -18.5 dB |
-| 5 kHz, the body  |  +24.5 dB |  +24.7 dB |
+| 252 Hz, the body |  -37.1 dB |  -28.3 dB |
+| 252 Hz, the tail |  -36.0 dB |  -24.2 dB |
+| 5 kHz, the body  |  +24.5 dB |  +24.6 dB |
+
+`residual-bands` used to leave the noise of the recording out of this table, although the objective
+adds it since Result 38. It is in here, for both studies. That moves the body by 0.6 dB at most and
+the tail by more: without it, the tail at 252 Hz reads -34.8 and -18.5 dB.
 
 The band of the (0,1) is closer and still far too low in the body. Everything from 4 kHz up is as much
 too high as before. The (1,1) rings 1.69 to 2.09 s in all eight, against 2.48 s recorded.

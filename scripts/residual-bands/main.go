@@ -181,23 +181,17 @@ func sameLayout(first, other match.Features) bool {
 }
 
 // signedErrors is render minus recording for every take, window and band, as the
-// objective compares them.
+// objective compares them: with the noise of the recording added to the render, if the
+// report was scored that way.
 func signedErrors(read report) []grid {
 	takes := make([]grid, len(read.Targets))
 
 	for take, target := range read.Targets {
-		rendered := read.Best.Takes[take].Features
 		takes[take] = make(grid, len(target.Windows))
 
 		for window := range target.Windows {
-			recorded := target.Windows[window].BandDB
-			errors := make([]float64, len(recorded))
-
-			for band := range recorded {
-				errors[band] = rendered.Windows[window].BandDB[band] - recorded[band]
-			}
-
-			takes[take][window] = errors
+			// comparable has made sure that the render has every window.
+			takes[take][window], _ = match.BandErrors(target, read.Best.Takes[take].Features, window)
 		}
 	}
 
