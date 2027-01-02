@@ -13,37 +13,41 @@
     quantities, measures each quantity's reproducibility on a coincident stereo
     capture, and weights it by the reciprocal of that measured gate. A term at
     its gate therefore contributes exactly one to the total. The objective's own
-    disagreement is 6.23 at its median and 8.16 at its 90th percentile; totals
+    disagreement is 6.21 at its median and 8.16 at its 90th percentile; totals
     below that floor are not distinguishable from another recording of the same
     event.
 
     One modal bank is fitted jointly to sixteen CC BY 4.0 recordings of a stated
     8-inch by 8-inch tom, with its pitch held at the recorded one and the strike
-    velocity of each take solved. The best of eight searches scores 12.82, where the
-    shipped drum at the same size scores 27.20. Fitted to half of the takes and scored
-    on the other half, the same procedure reaches 13.53. Playing one recording in
-    place of the others reaches 13.35, so the fit does not yet beat a recording.
+    velocity of each take solved. The chosen one of eight searches scores 13.06, where the
+    shipped drum at the same size scores 25.86. Fitted to half of the takes and scored
+    on the other half, the same procedure reaches 12.84. Playing one recording in
+    place of the others reaches 13.35, so the fits now describe unheard takes slightly
+    better than a single recording does. The margin is small and rests on one half.
 
-    The dominant residual is the time-varying fractional-octave spectrum: 5.95, 11.06,
-    17.40 and 18.76 dB over the attack, early, body and tail windows. Restricting the
-    comparison to the modal band reaches only 11.06 dB, and a fully free static
-    per-band correction only 9.72 dB, against a 3.0 dB gate. The defect is therefore
+    The dominant residual is the time-varying fractional-octave spectrum: 5.06, 11.15,
+    19.20 and 15.76 dB over the attack, early, body and tail windows. Restricting the
+    comparison to the modal band reaches only 10.19 dB, and a fully free static
+    per-band correction only 9.51 dB, against a 3.0 dB gate. The defect is therefore
     neither missing high-band coverage nor a static radiation filter.
 
     The measurements support missing pairwise damping freedom but not a physical
     sign for it. A cheaper proposed correction to the batter (1,1) mode is also
-    rejected: adding only 1/s raises the total from 12.82 to 15.59. The objective does
-    not notice a drum tuned to the wrong note, and it is locally a staircase wherever
+    rejected: adding only 1/s raises the total from 13.06 to 16.45. The objective does
+    not notice a drum tuned to the wrong note and hardly notices how long its fundamental
+    rings, and it is locally a staircase wherever
     partial assignment is read. These refusals are results of the method, not work
     hidden behind the successful fit.
   ],
   status-body: [
-    This revision replaces the joint fit and everything derived from it. The earlier fit
-    described an older version of the drum, was scored with a tail window that covered a
-    fifth of its stated length, and is refused by the current tools. The new one was
-    chosen by rules written down before its searches started. It is committed beside
-    this paper as `series-fit.json`, and re-scoring that file reproduces its total. Only
-    the staircase section still rests on the earlier fit, and it says so.
+    This revision changes what is measured. Most bands of a recording end in noise, and a
+    render has none, so the previous revision paid a render for imitating it. The noise of
+    the recording is now added to the render before their spectra are compared. The joint
+    fit and everything derived from it come from searches made anew under that objective, by
+    rules written down before they started, and no total here compares with one of an
+    earlier revision. The fit is committed beside this paper as `series-fit.json`, and
+    re-scoring that file reproduces its total. Only the staircase section still rests on
+    an older fit, and it says so.
   ],
 )
 
@@ -149,13 +153,14 @@ mathematically identical to one channel.
 The files are peak-normalised and the order `v01`--`v16` is a source label, not
 an independent measurement. The fit consequently gives every take its own strike
 velocity and imposes no order. Each velocity is solved on a common grid of twelve
-values for every candidate bank. Solved this way, the velocities of eight independent
-searches rank the takes alike, with a rank correlation of +0.86 to +0.995 between any
-two searches and +0.87 to +0.91 with the source's order. Crest factor and attack
-balance, measured directly from the recordings, carry the same trend. Two earlier
-searches that treated the velocities as free dimensions agreed only at $rho = +0.15$,
-which points to the search rather than the objective. The order repeats; the values do
-not, since the softest take is solved at 0.08 in one fit and at 0.50 in another.
+values for every candidate bank. Solved this way, the velocities of seven of eight
+independent searches rank the takes alike, with a rank correlation of +0.71 to +0.99
+between any two and +0.77 to +0.91 with the source's order. The eighth, which also has the
+highest total, ranks them in an order of its own. Crest factor and attack balance, measured
+directly from the recordings, carry the same trend. Two earlier searches that treated the
+velocities as free dimensions agreed only at $rho = +0.15$, which points to the search
+rather than the objective. The order repeats; the values do not, since the softest take is
+solved at 0.08 in one fit and at 0.50 in another.
 
 = The measurement
 
@@ -170,7 +175,18 @@ inside the search.
 
 Four fractional-octave spectra cover attack (0--20 ms), early (20--100 ms), body
 (100--400 ms) and tail (400--2000 ms). Each is mean-removed so the term measures
-spectral shape, not gain. An RMS amplitude envelope, fundamental glide and a
+spectral shape, not gain.
+
+A recording can say nothing below its own noise. Sixteen of the 24 bands are down to it
+in the tail window, and the highest within 0.3 s, where a render decays to silence. A band
+counts as noise if it falls by less than 3 dB from 0.8--1.2 s to 1.2--1.6 s. That level is
+added to the render's band power before the comparison, less whatever noise the render has
+of its own, and bands that still fall get the median level of those that do not. If fewer
+than a third of the bands are at rest, no noise is read. Without this step the spectral
+term preferred a long attack layer to a short one, for filling bands in which the
+recording holds only noise.
+
+An RMS amplitude envelope, fundamental glide and a
 high-to-low attack balance complete the continuous features.
 
 Candidate and reference partials are assigned by frequency. Frequency, level
@@ -203,7 +219,7 @@ and the weight is its reciprocal.
   caption: [The shipped adoption gates, measured on this reference set.],
 ) <gate-table>
 
-At those weights, inter-channel totals are 6.23 at the median and 8.16 at p90.
+At those weights, inter-channel totals are 6.21 at the median and 8.16 at p90.
 The scalar is the plain sum of the nine gate ratios. The three partial terms use
 a trimmed RMS so one failed peak does not dominate while every missed or invented
 peak remains charged through coverage.
@@ -227,50 +243,51 @@ off pitch, a rule fixed before the searches started.
     columns: 4,
     align: (left, right, right, right),
     table.header([term], [fit], [gate], [$times$ gate]),
-    [partial frequency], [68.65 cents], [70], [0.98],
-    [partial level], [7.51 dB], [7], [1.07],
-    [partial decay], [0.716], [0.55], [1.30],
-    [spectral envelope], [13.29 dB], [3.0], [4.43],
-    [amplitude envelope], [3.55 dB], [1.5], [2.36],
-    [glide], [11.62 cents], [30], [0.39],
-    [attack balance], [0.66 dB], [0.9], [0.73],
-    [unmatched], [0.200], [0.25], [0.80],
-    [spurious], [0.186], [0.25], [0.75],
-    [*total*], [*12.817*], [], [*12.817*],
+    [partial frequency], [67.87 cents], [70], [0.97],
+    [partial level], [9.22 dB], [7], [1.32],
+    [partial decay], [0.858], [0.55], [1.56],
+    [spectral envelope], [12.79 dB], [3.0], [4.26],
+    [amplitude envelope], [3.76 dB], [1.5], [2.51],
+    [glide], [10.75 cents], [30], [0.36],
+    [attack balance], [0.46 dB], [0.9], [0.51],
+    [unmatched], [0.201], [0.25], [0.80],
+    [spurious], [0.192], [0.25], [0.77],
+    [*total*], [*13.059*], [], [*13.059*],
   ),
-  caption: [The joint fit, weight fingerprint `1185f9be1fcd`.],
+  caption: [The joint fit, weight fingerprint `674d8bdd44c6`.],
 ) <fit-table>
 
-Frequency, glide, attack balance and coverage are inside their gates, and level sits
-just outside. Partial decay, amplitude envelope and above all the spectral envelope
-remain material misses. The shipped drum at the same size, with its velocities solved
-in the same way, scores 27.196.
+Frequency, glide, attack balance and coverage are inside their gates. Level, partial
+decay, amplitude envelope and above all the spectral envelope remain material misses. The
+shipped drum at the same size, with its velocities solved in the same way, scores 25.859.
 
-The eight totals are 12.817, 12.883, 13.244, 13.597, 13.949, 14.945, 16.120 and
-17.575. The first is therefore the best of eight and not a typical result. The
-parameters repeat still less:
+The eight totals are 13.059, 13.169, 14.431, 14.476, 14.832, 15.374, 17.667 and
+17.802. The first is therefore the best of eight and not a typical result. Nor is it the
+lowest known: the fit of the previous revision, searched under the earlier objective,
+scores 12.144 under this one. With totals this far apart, the best of eight depends on the
+seeds that were drawn. The parameters repeat still less:
 
 #figure(
   table(
     columns: 3,
     align: (left, right, right),
     table.header([parameter], [fit], [eight searches]),
-    [batter tension, solved], [1540 N/m], [1481--1968],
-    [resonant tension], [3552 N/m], [2067--4962],
-    [damping], [0.25], [0.25--0.53],
-    [decay tilt], [1.93], [0.72--1.97],
-    [hardness], [1.00], [0.66--1.00],
-    [air coupling], [0.86], [0.07--0.91],
-    [nonlinear amount], [1.52], [0.48--1.52],
-    [strike radius], [0.51], [0.22--0.84],
-    [pickup radius], [0.59], [0.38--0.78],
+    [batter tension, solved], [1613 N/m], [1548--2470],
+    [resonant tension], [3651 N/m], [724--5467],
+    [damping], [1.04], [0.25--1.04],
+    [decay tilt], [0.34], [0.34--1.99],
+    [hardness], [0.85], [0.28--0.90],
+    [air coupling], [0.75], [0.19--0.88],
+    [nonlinear amount], [1.06], [0.41--1.45],
+    [strike radius], [0.65], [0.00--0.83],
+    [pickup radius], [0.27], [0.27--0.86],
   ),
   caption: [Part of the fitted bank and its range over the eight searches.],
 ) <parameter-table>
 
-No value in @parameter-table is a measurement of the drum. In this fit damping lies at
-the lower end of its range and hardness at the upper end, and a bank against a bound is
-evidence about the range rather than a calibrated bank. The result is not a preset
+No value in @parameter-table is a measurement of the drum. Three of the eight
+searches end with a parameter against the end of its range, damping in two of them, and a
+bank against a bound is evidence about the range rather than a calibrated bank. The result is not a preset
 recommendation.
 
 == A wrong note goes unnoticed
@@ -280,9 +297,19 @@ with the tension searched freely, all eight fits ended flat, by 256 to 787 cents
 the lowest fitted total belonged to a drum 745 cents flat. In many such fits the model's (1,1)
 has settled near the recording's (0,1): most partials then find a partner, and the one
 below them costs nothing. Solving the tension prevents this but does not lower the
-total. In the fit above the lowest strong partial of every take is within 37 cents of
-the recording. In one of the eight searches two hard strikes still read 138 and 139
-cents sharp, so the pitch is reported beside every total.
+total. In the fit above the lowest strong partial of every take is within 80 cents of
+the recording. It does not prevent everything: the search with the second-lowest total,
+13.169, has the right (0,1) and a slack resonant head that sounds about 520 cents below it
+on every take. The rule excludes that fit, and the pitch is reported beside every total.
+
+== A short fundamental goes nearly unnoticed
+
+In all eight fits the (0,1) rings for 0.45 to 0.71 s, where the recordings have 1.08 s. It
+loses most of its energy by radiation, and the model can ring as long as the recordings
+when the heads are coupled by the full stiffness of the enclosed air, which no search
+chose. Slowing this one mode to about the recorded rate in the finished fits changes the
+partial-decay term by less than a tenth of its gate. The term is a trimmed mean over many
+partials, and the one that is heard longest counts no more than any other.
 
 == Takes the fit never saw
 
@@ -294,33 +321,35 @@ searches each, and each chosen fit was scored on the half it had not seen.
     columns: 2,
     align: (left, right),
     table.header([on the sixteen withheld takes], [mean total]),
-    [closest fitted recording for each take], [7.981],
-    [one fitted recording], [13.352],
-    [*the fits*], [*13.530*],
-    [the shipped drum at this size], [27.196],
+    [closest fitted recording for each take], [7.977],
+    [*the fits*], [*12.841*],
+    [one fitted recording], [13.350],
+    [the shipped drum at this size], [25.859],
   ),
   caption: [Withheld takes, pooled over both halves.],
 ) <withheld-table>
 
-The fits do not beat a single recording of the drum. They do better than it on the odd
-takes, 13.20 against 13.90, and worse on the even ones, 13.86 against 12.81. Their
-fitted totals were 12.42 and 12.65, so little of the distance to the floor is
-over-fitting. Whether the search stops short or the model cannot get closer is not
-decided by this experiment.
+The fits are closer to the withheld takes than a single recording of the drum is, by 0.51.
+That is the criterion set before the searches, and the previous revision failed it, 13.530
+against 13.352 under the earlier objective. It should be read narrowly. The whole margin
+comes from the odd takes, 12.82 against 13.90; on the even ones the two are level, 12.86
+against 12.81. It takes the best of eight searches in each half, since no single seed
+carried through both halves pools below 14.01. The fitted totals of the two were 12.38 and
+11.63. The closest recording of each take remains far ahead of any fit.
 
 = The residual and its falsification
 
-The spectral residual increases after the strike and remains large:
+The spectral residual increases after the strike, is largest in the body and remains large:
 
 #figure(
   table(
     columns: 2,
     align: (left, right),
     table.header([window], [RMS spectral error]),
-    [attack, 0--20 ms], [5.95 dB],
-    [early, 20--100 ms], [11.06 dB],
-    [body, 100--400 ms], [17.40 dB],
-    [tail, 400--2000 ms], [18.76 dB],
+    [attack, 0--20 ms], [5.06 dB],
+    [early, 20--100 ms], [11.15 dB],
+    [body, 100--400 ms], [19.20 dB],
+    [tail, 400--2000 ms], [15.76 dB],
   ),
   caption: [Residual by the objective's own four windows, averaged over takes.],
 ) <residual-window-table>
@@ -332,13 +361,13 @@ Two cheaper explanations fail.
     columns: 3,
     align: (left, right, right),
     table.header([maximum band], [bands], [mean error]),
-    [12.5 kHz], [24], [13.29 dB],
-    [3.2 kHz], [19], [11.54 dB],
-    [2.0 kHz], [16], [11.06 dB],
-    [1.6 kHz], [16], [11.06 dB],
+    [12.5 kHz], [24], [12.79 dB],
+    [3.2 kHz], [19], [10.85 dB],
+    [2.0 kHz], [16], [10.19 dB],
+    [1.6 kHz], [16], [10.19 dB],
   ),
   caption: [Re-centred band-limit sweep. Removing the unresolved upper band buys
-  2.23 dB, not the 10.29 dB needed to reach the gate.],
+  2.60 dB, not the 9.79 dB needed to reach the gate.],
 ) <band-limit-table>
 
 #figure(
@@ -346,20 +375,20 @@ Two cheaper explanations fail.
     columns: 3,
     align: (right, right, right),
     table.header([static controls], [shape degrees], [mean error]),
-    [2], [1], [10.85 dB],
-    [3], [2], [10.70 dB],
-    [5], [4], [10.51 dB],
-    [7], [6], [10.20 dB],
-    [24], [23], [9.72 dB],
+    [2], [1], [11.25 dB],
+    [3], [2], [10.46 dB],
+    [5], [4], [10.01 dB],
+    [7], [6], [9.97 dB],
+    [24], [23], [9.51 dB],
   ),
   caption: [Best static log-frequency correction. Twenty-four controls span every
-  mean-free per-band shape; the remaining 9.72 dB is necessarily time-varying.],
+  mean-free per-band shape; the remaining 9.51 dB is necessarily time-varying.],
 ) <static-eq-table>
 
 The correction is fitted jointly across every take and window by minimising the
 same mean of per-window RMS norms the objective reports. Overall gain is absent
 by construction, hence one fewer identifiable shape degree than controls. Even
-the fully free static limit is 3.24 times the measured spectral gate. A body or
+the fully free static limit is 3.17 times the measured spectral gate. A body or
 radiation filter is physically plausible, but it cannot be the principal repair
 for this residual.
 
@@ -387,20 +416,20 @@ all sixteen velocities were held fixed while only that rate changed:
     columns: 3,
     align: (right, right, right),
     table.header([$Delta_(1,1)$ (/s)], [total], [amplitude envelope]),
-    [0], [12.817], [3.55 dB],
-    [1], [15.593], [6.05 dB],
-    [2], [16.820], [7.43 dB],
-    [4], [17.764], [9.08 dB],
-    [8], [17.566], [8.42 dB],
-    [16], [18.488], [9.64 dB],
-    [32], [19.339], [9.95 dB],
+    [0], [13.059], [3.76 dB],
+    [1], [16.447], [6.86 dB],
+    [2], [18.161], [9.14 dB],
+    [4], [19.661], [11.01 dB],
+    [8], [19.688], [11.28 dB],
+    [16], [20.149], [11.75 dB],
+    [32], [20.052], [11.21 dB],
   ),
   caption: [A fixed-bank discriminating experiment. Zero reproduces the
   fit; every positive correction makes the objective worse.],
 ) <mode-correction-table>
 
-The smallest nonzero correction raises the total by 2.78, of which the amplitude
-envelope contributes 1.67 and the glide 0.65. That is enough
+The smallest nonzero correction raises the total by 3.39, of which the amplitude
+envelope contributes 2.07 and the glide 1.02. That is enough
 to reject the proposed correction without spending another full search. It does
 not prove the smooth law complete; it says this particular patch has the wrong
 direction under the evidence available.
@@ -433,8 +462,8 @@ contact footprint, radiation, directivity, distance and near field distinguish
 the two sides.
 
 Thus no local eigenspectrum or profile-likelihood statement is available. The
-evidence about repeatability comes from independent searches, and those agree
-on the order of the takes but on few parameters of the bank. Smoothing the assignment would define a different
+evidence about repeatability comes from independent searches, and those mostly
+agree on the order of the takes but on few parameters of the bank. Smoothing the assignment would define a different
 objective, invalidate its measured gates, and require a new validation study; it
 is not an innocuous numerical optimisation.
 
@@ -482,18 +511,16 @@ refs=(); for n in $(seq -w 1 16); do
 done
 go run ./cmd/fit-physical "${refs[@]}" \
   -channel mono -duration 2 -quality draft \
-  -reference-noise=false -rescore-report docs/paper/series-fit.json \
+  -rescore-report docs/paper/series-fit.json \
   -residual-analysis -o rescored.json
 ```
 
 The digits are those of an amd64 machine; other processors differ slightly.
-`-reference-noise=false` scores as this paper does. Since it was written the objective
-adds the noise of a recording to the render before it compares their spectra, because
-most bands of a recording end in noise and a render has none. Every total here is from
-before that change and compares with no newer one. The baseline this command prints, 23.828, is the shipped drum at its own 12 inches and
-struck at full velocity, not the 27.196 quoted above for this tom's size.
+The baseline this command prints, 22.824, is the shipped drum at its own 12 inches and
+struck at full velocity, not the 25.859 quoted above for this tom's size.
 `scripts/study-withheld.sh` repeats the searches, with `ARMS=anchored`,
-`FOLDS="all 1 2"`, `ITERATIONS=60`, `NOISE=false` and seeds 17 to 24.
+`FOLDS="all 1 2"`, `ITERATIONS=60` and seeds 25 to 32. `-reference-noise=false` scores as
+revisions before this one did; the tools refuse to mix the two.
 
 Re-scoring accepts only the archived normalised bank and velocities. It reloads
 the WAV files, re-renders every take and recomputes every feature and term. It
@@ -502,7 +529,7 @@ parameter table or weight set. Reports written before weight fingerprints are
 accepted only when their complete stored weights match exactly.
 
 The mode-correction sweep adds `-mode-correction 1,1=<rate>` to the same command.
-The zero-rate row is the control: it reproduces 12.816736 before the experimental
+The zero-rate row is the control: it reproduces 13.059295 before the experimental
 rate is interpreted.
 
 The static-EQ analysis is part of the report rather than a notebook. Its controls
