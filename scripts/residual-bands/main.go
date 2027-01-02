@@ -2,10 +2,13 @@
 // spectra are wrong in, in which direction, and whether all of them are wrong
 // alike. It is the measurement of docs/physical-objective-validation.md, Result 37.
 //
-//	go run ./scripts/residual-bands [-vary] <fit report>...
+//	go run ./scripts/residual-bands [-vary] [-layer] <fit report>...
 //
 // -vary changes one loss at a time in every fit and scores it twice, as the objective
 // does and with the noise of the recording added to the render.
+//
+// -layer scans the ring time and the level of the attack layer together in every fit,
+// and is Result 39b.
 //
 // Run it from the repository root: the noise is read off the recordings, which a
 // report names by path.
@@ -72,16 +75,17 @@ type grid [][]float64
 
 func main() {
 	vary := flag.Bool("vary", false, "change one loss at a time and score it with and without the noise")
+	layer := flag.Bool("layer", false, "give the attack layer its own ring time and scan it with its level")
 
 	flag.Parse()
 
-	if err := run(flag.Args(), *vary, os.Stdout); err != nil {
+	if err := run(flag.Args(), *vary, *layer, os.Stdout); err != nil {
 		fmt.Fprintf(os.Stderr, "residual-bands: %v\n", err)
 		os.Exit(1)
 	}
 }
 
-func run(paths []string, vary bool, out io.Writer) error {
+func run(paths []string, vary, layer bool, out io.Writer) error {
 	if len(paths) == 0 {
 		return errUsage
 	}
@@ -114,7 +118,13 @@ func run(paths []string, vary bool, out io.Writer) error {
 	writeModes(reports, out)
 
 	if vary {
-		return writeVariants(reports, recordings, out)
+		if err := writeVariants(reports, recordings, out); err != nil {
+			return err
+		}
+	}
+
+	if layer {
+		return writeLayer(reports, recordings, out)
 	}
 
 	return nil

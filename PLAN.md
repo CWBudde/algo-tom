@@ -69,7 +69,7 @@ that follows is N22 to N30 and needs no recording. N10 is closed, N14 and N19 ar
 narrower than they were. **N22 to N28, N31 and N32 are done** (Results
 28, 29, 32 and 33), and so is N33. N29 is closed by a decision: the pitch term
 stays optional, after two studies without a verdict (Results 34 and 35). N34 is done
-(Result 36), and so are N35 and N36 (Results 37 and 38). N30 and N37
+(Result 36), and so are N35 to N37 (Results 37 to 39). N30 and N38
 are open.
 
 **As of 2026-12-30**, corrected the next day: N14 and N19 wait for a recording. N19's
@@ -2030,10 +2030,20 @@ numbers the others are set by._
       _Done 2027-01-01_ (Result 38). The first version failed two conditions and the second
       holds all four, so it is the default, under the fingerprint `674d8bdd44c6`. The old fits
       keep their order and now score 12.964 on withheld takes, one recording 13.350.
-- [ ] **N37: the series fit under the new objective.** The 24 searches of Result 36 again, rules
+- [x] **N37: the series fit under the new objective.** The 24 searches of Result 36 again, rules
       first. Done when the attack layer, the tests of the residual and the comparison with one
       recording have been read from fits that were searched with the noise added. Takes about
       7.5 hours on 80 cores.
+      _Done 2027-01-02_ (Result 39b). On withheld takes the fits score 12.841 and one recording
+      13.350, the first time they beat it by a rule written beforehand. The fit itself is no
+      better than the last one, 13.059 against 12.144. The attack layer did not get shorter, and
+      a ring time of its own would help three of eight fits and not the best two. Filter, band
+      limit and added loss fail as before.
+- [ ] **N38: why the fundamental rings half as long as recorded.** The (0,1) rings 0.45 to 0.71 s
+      in the sixteen joint fits of Results 36 and 39 and 1.08 s in the recordings, and its band
+      holds the largest error they share. The shipped drum rings 0.93 s at this tuning. Done
+      when the loss that shortens it is named from the finished fits, one loss at a time, or
+      shown to be the price of another term. No search is needed for that.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one
