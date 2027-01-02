@@ -2,13 +2,16 @@
 // spectra are wrong in, in which direction, and whether all of them are wrong
 // alike. It is the measurement of docs/physical-objective-validation.md, Result 37.
 //
-//	go run ./scripts/residual-bands [-vary] [-layer] <fit report>...
+//	go run ./scripts/residual-bands [-vary] [-layer] [-losses] [-reach] <fit report>...
 //
 // -vary changes one loss at a time in every fit and scores it twice, as the objective
 // does and with the noise of the recording added to the render.
 //
 // -layer scans the ring time and the level of the attack layer together in every fit,
 // and is Result 39b.
+//
+// -losses takes the losses of the (0,1) out of every fit one at a time, and -reach asks
+// how long that mode can ring at all at its pitch. Both are Result 40.
 //
 // Run it from the repository root: the noise is read off the recordings, which a
 // report names by path.
@@ -76,16 +79,21 @@ type grid [][]float64
 func main() {
 	vary := flag.Bool("vary", false, "change one loss at a time and score it with and without the noise")
 	layer := flag.Bool("layer", false, "give the attack layer its own ring time and scan it with its level")
+	losses := flag.Bool("losses", false, "take the losses of the (0,1) out one at a time")
+	reach := flag.Bool("reach", false, "scan how long the (0,1) can ring at its pitch")
 
 	flag.Parse()
 
-	if err := run(flag.Args(), *vary, *layer, os.Stdout); err != nil {
+	if err := run(flag.Args(), options{*vary, *layer, *losses, *reach}, os.Stdout); err != nil {
 		fmt.Fprintf(os.Stderr, "residual-bands: %v\n", err)
 		os.Exit(1)
 	}
 }
 
-func run(paths []string, vary, layer bool, out io.Writer) error {
+// options are the measurements asked for beside the table of bands.
+type options struct{ vary, layer, losses, reach bool }
+
+func run(paths []string, asked options, out io.Writer) error {
 	if len(paths) == 0 {
 		return errUsage
 	}
@@ -117,14 +125,26 @@ func run(paths []string, vary, layer bool, out io.Writer) error {
 	writeBands(reports, noisyShares(recordings), out)
 	writeModes(reports, out)
 
-	if vary {
+	if asked.vary {
 		if err := writeVariants(reports, recordings, out); err != nil {
 			return err
 		}
 	}
 
-	if layer {
-		return writeLayer(reports, recordings, out)
+	if asked.layer {
+		if err := writeLayer(reports, recordings, out); err != nil {
+			return err
+		}
+	}
+
+	if asked.losses {
+		if err := writeLosses(reports, recordings, out); err != nil {
+			return err
+		}
+	}
+
+	if asked.reach {
+		return writeReach(reports[0].Best.Takes[0].Pitch.ReferenceHz, out)
 	}
 
 	return nil

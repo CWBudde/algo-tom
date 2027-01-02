@@ -3624,6 +3624,120 @@ to repeat in all eight.
 pair of halves, a margin of 0.51, and the best of eight searches in each half. The closest
 recording of each take, 7.977, stays far ahead.
 
+## Result 40 — why the fundamental rings half as long as recorded
+
+### 40a — the protocol
+
+_Written 2027-01-02, before anything was rendered for it._ Known so far: the (0,1) rings 0.45 to
+0.71 s in the sixteen joint fits of Results 36 and 39 and 1.08 s in the recordings. The film loss
+of the chosen fit of Result 39 is 1.8 /s at that mode, worked out by hand, where a ring time of
+0.55 s needs 12.6 /s. So the film loss is not expected to be the answer.
+
+- **Data.** The sixteen joint fits, as finished. No search. Ring times are read as in Result 37a,
+  rule 3: the strongest partial within 50 cents, median over the takes, as decay rates
+  6.91 / T60.
+- **One loss at a time** is taken out of each fit, and the rest held: the film loss of both heads
+  (with the attack layer's ring time held), the loss of the cavity, the radiation of the air load,
+  and the nonlinearity, which can move energy from this mode into others.
+- **The reach of the model.** The shipped drum at 8" x 8", with the batter tension solved so that
+  the (0,1) sounds at 239.6 Hz, over 11 x 11 settings of the resonant tension and the cavity
+  coupling and with the damping knob at its lowest and at its shipped position. These three and
+  the tension are all that a search can change about the losses of this mode.
+
+What will be concluded, decided in advance:
+
+1. **A loss is named** if taking it out lowers the decay rate the most in at least 14 of the 16
+   fits and by at least half of the rate at the median.
+2. **It is enough by itself** if the median ring time without it is at least 0.74 s, which is the
+   recorded one less the gate of the decay term, a factor of 1.46.
+3. **It is too large or it is a price.** The named loss is halved. If the total falls in at least
+   12 of 16 fits, the objective asks for less of it, and its constant may be looked at. If not, the
+   ring time is the price of another term, and the term that rises the most is named.
+4. **The model or the search.** If some setting of the reach rings for 0.74 s or more, the model
+   can do it and the searches chose otherwise. If none does, no search could have.
+5. **No change of the model follows from this alone.** A constant with a source in the
+   literature is not fitted to this drum.
+
+### 40b — what came out
+
+_Done 2027-01-02_ with `go run ./scripts/residual-bands -losses -reach <report>...` on the eight
+joint fits of each study. The median of the sixteen, with the range:
+
+| Changed in the fit       | (0,1) rings, s      | Share of its decay | Total lower in | Total, median |
+| ------------------------ | ------------------- | -----------------: | -------------: | ------------: |
+| nothing                  | 0.56 (0.45 to 0.71) |                    |                |               |
+| no film loss             | 0.67 (0.51 to 1.15) |               10 % |              1 |        +17.28 |
+| no cavity loss           | 0.58 (0.47 to 0.76) |                5 % |              0 |         +0.56 |
+| no radiation             | 3.50 (2.78 to 4.57) |           **85 %** |              0 |        +12.40 |
+| no nonlinearity          | 0.54 (0.44 to 0.66) |               -2 % |              0 |         +7.76 |
+| half the film loss       | 0.60 (0.50 to 0.73) |                7 % |              1 |         +6.85 |
+| half the cavity loss     | 0.57 (0.46 to 0.74) |                2 % |              2 |         +0.12 |
+| half the radiation       | 0.95 (0.78 to 1.16) |               42 % |              0 |         +2.25 |
+| the (0,1) alone slowed\* | 1.01 (0.71 to 1.56) |               44 % |              1 |         +0.52 |
+
+\* Not in the protocol; see below. Without radiation the mode is found in only fourteen fits; in the
+other two it lies more than 50 cents from where it was.
+
+By the rules of 40a:
+
+1. **Radiation is named.** It holds 79 to 89 % of the decay in the fourteen fits that can be read,
+   the most in each.
+2. **It is enough by itself**: 3.50 s without it, far beyond the recorded 1.08 s. Half of it gives
+   0.95 s.
+3. **It is a price, not an excess.** With half the radiation the total rises in all sixteen fits,
+   and the amplitude envelope rises the most, by 1.29 at the median.
+4. **The model can do it, and the searches chose otherwise.** See the table of the reach.
+5. So nothing in the model is proposed for a change. The radiation is computed from the size of
+   the drum and is not fitted.
+
+**The envelope does not object to the fundamental.** _Tried after the rules had been applied._
+Half the radiation makes every mode ring longer. Slowing the (0,1) alone, by 6 /s or as much as each
+head has to give, brings it to 1.01 s and costs the envelope nothing: its change is -0.20 to +0.13.
+The total rises by 0.52, most of it glide and coverage. What matters more is what does not happen:
+the partial decay term, whose subject this is, moves by 0.06 at most, and the spectrum improves by
+at most 0.26. **The objective is nearly blind to the ring time of the fundamental.** It is one of
+many partials in a trimmed mean. The mode a listener hears longest counts no more than any other.
+
+**The reach of the model**, ring time in seconds at 239.0 Hz, the pitch of the first take. "–" has no
+such pitch. This is a selection. The scan has eleven tensions from 470 to 5470 N/m and AIR in steps of
+0.1, and `-reach` prints all of it. Left out to save room are AIR at 0.1, 0.3, 0.5 and 0.7, the
+tension of 4280 N/m, and the four tensions below 1254 N/m, which have no such pitch from AIR 0.6 on.
+
+| R.TUNE, N/m | DAMP | AIR 0 | 0.2  | 0.4  | 0.6  | 0.8  | 0.9  | 1.0      |
+| ----------: | ---: | ----- | ---- | ---- | ---- | ---- | ---- | -------- |
+|        1254 | 0.25 | 0.95  | 0.46 | –    | –    | 0.59 | 0.74 | **1.00** |
+|        1603 | 0.25 | 0.95  | 0.47 | 0.47 | 0.55 | 0.74 | 0.93 | **1.29** |
+|        2049 | 0.25 | 0.95  | 0.47 | 0.49 | 0.83 | 0.72 | 0.88 | **1.19** |
+|        2620 | 0.25 | 0.95  | 0.47 | 0.50 | 0.58 | 0.66 | 0.77 | **0.97** |
+|        3348 | 0.25 | 0.95  | 0.47 | 0.54 | 0.59 | 0.60 | 0.69 | **0.81** |
+|        5470 | 0.25 | 0.95  | 0.47 | 0.58 | 0.53 | 0.56 | 0.60 | 0.65     |
+|        1254 |    1 | 0.78  | 0.40 | –    | –    | 0.50 | 0.61 | **0.77** |
+|        1603 |    1 | 0.78  | 0.40 | 0.41 | 0.48 | 0.61 | 0.73 | **0.94** |
+|        2049 |    1 | 0.78  | 0.41 | 0.42 | 0.47 | 0.59 | 0.70 | **0.88** |
+|        2620 |    1 | 0.78  | 0.41 | 0.42 | 0.46 | 0.55 | 0.63 | **0.75** |
+|        3348 |    1 | 0.78  | 0.41 | 0.42 | 0.45 | 0.52 | 0.57 | 0.65     |
+|        5470 |    1 | 0.78  | 0.41 | 0.42 | 0.44 | 0.48 | 0.51 | 0.54     |
+
+With the cavity in place the mode rings long when both heads move the same way: what one pushes out
+the other draws in, and little is radiated. That needs the full air spring between them and a
+resonant head not much tighter than the batter. **AIR at 1 is the spring of the enclosed air**. It
+is the best value on two published tuning series (Result 28), though neither confirms it. The
+sixteen fits put it at 0.07 to 0.91, never at 1, and twelve of them have a resonant head above
+2100 N/m.
+
+**What follows.**
+
+- **Hold AIR at 1 in the fits.** It is the computed value, a search has no business lowering it, and it
+  makes the recorded ring time reachable. Whether the searches then find it, and what it does to the total, needs
+  a new set of searches (`PLAN.md` N39).
+- **A term for the ring time of the fundamental** would make the objective ask for it. That changes
+  the objective again and needs a gate of its own, so it comes second.
+
+**What it does not say.** That the fits would be better drums with a longer (0,1): in the finished
+fits the total rises slightly, because everything else was fitted around the short one. The scan
+holds the shipped losses, and values at AIR 0.4 to 0.6 jump where the second (0,1) comes within
+50 cents of the first.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -3721,3 +3835,6 @@ recording of each take, 7.977, stays far ahead.
     written beforehand (Result 39b). It takes the lowest of eight searches in each half.
 20. **Read a change in the total, not in the term it was made for.** A shorter attack layer helps
     the spectrum and costs elsewhere (Result 39b), which Result 37b did not look at.
+21. **The fundamental rings half as long as recorded because the searches let it radiate**
+    (Result 40b). Radiation is 85 % of its decay. The model reaches the recorded ring time with the
+    full air spring, which no fit used, and the objective hardly notices the difference.

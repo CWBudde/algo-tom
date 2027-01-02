@@ -69,7 +69,7 @@ that follows is N22 to N30 and needs no recording. N10 is closed, N14 and N19 ar
 narrower than they were. **N22 to N28, N31 and N32 are done** (Results
 28, 29, 32 and 33), and so is N33. N29 is closed by a decision: the pitch term
 stays optional, after two studies without a verdict (Results 34 and 35). N34 is done
-(Result 36), and so are N35 to N37 (Results 37 to 39). N30 and N38
+(Result 36), and so are N35 to N38 (Results 37 to 40). N30 and N39
 are open.
 
 **As of 2026-12-30**, corrected the next day: N14 and N19 wait for a recording. N19's
@@ -2039,11 +2039,19 @@ numbers the others are set by._
       better than the last one, 13.059 against 12.144. The attack layer did not get shorter, and
       a ring time of its own would help three of eight fits and not the best two. Filter, band
       limit and added loss fail as before.
-- [ ] **N38: why the fundamental rings half as long as recorded.** The (0,1) rings 0.45 to 0.71 s
+- [x] **N38: why the fundamental rings half as long as recorded.** The (0,1) rings 0.45 to 0.71 s
       in the sixteen joint fits of Results 36 and 39 and 1.08 s in the recordings, and its band
       holds the largest error they share. The shipped drum rings 0.93 s at this tuning. Done
       when the loss that shortens it is named from the finished fits, one loss at a time, or
       shown to be the price of another term. No search is needed for that.
+      _Done 2027-01-02_ (Result 40). It is radiation, 85 % of the decay of that mode, and the
+      constant is not at fault: with AIR at 1 and a resonant head near the batter the model
+      rings for up to 1.29 s. No fit went there, and the objective hardly rewards it: slowing
+      only this mode to 1.0 s moves the decay term by 0.06 at most.
+- [ ] **N39: the series fit with the full air spring.** AIR held at 1, which is the computed value,
+      and the searches of Result 39 again, rules first. Done when it is known whether the (0,1)
+      then rings as recorded and what that does to the total and to the withheld takes. Takes
+      about 7 hours on 80 cores.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one
