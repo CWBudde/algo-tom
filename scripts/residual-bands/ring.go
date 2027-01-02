@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"slices"
 
 	"github.com/cwbudde/algo-tom/physical"
 	"github.com/cwbudde/algo-tom/physical/match"
@@ -70,16 +71,30 @@ func slowFundamental(drum *physical.PhysicalDrum) {
 	slow := func(head *physical.Head, count int, mode func(int) (physical.Mode, bool)) {
 		for index := range count {
 			if one, ok := mode(index); ok && one.AzimuthalOrder == 0 && one.RadialOrder == 1 {
-				head.ModeDecayCorrections = []physical.ModeDecayCorrection{{
-					RadialOrder:        1,
-					DecayRatePerSecond: -min(excessPerSecond, 0.999*one.DecayRatePerSecond),
-				}}
+				head.ModeDecayCorrections = correctFundamental(head.ModeDecayCorrections,
+					-min(excessPerSecond, 0.999*one.DecayRatePerSecond))
 			}
 		}
 	}
 
 	slow(&drum.Batter, model.BatterModeCount(), model.BatterMode)
 	slow(&drum.Resonant, model.ResonantModeCount(), model.ResonantMode)
+}
+
+// correctFundamental adds a rate to the (0,1) in a copy of a head's corrections, on top of
+// what it has there.
+func correctFundamental(corrections []physical.ModeDecayCorrection, perSecond float64) []physical.ModeDecayCorrection {
+	corrected := slices.Clone(corrections)
+
+	for index, one := range corrected {
+		if one.AzimuthalOrder == 0 && one.RadialOrder == 1 {
+			corrected[index].DecayRatePerSecond += perSecond
+
+			return corrected
+		}
+	}
+
+	return append(corrected, physical.ModeDecayCorrection{RadialOrder: 1, DecayRatePerSecond: perSecond})
 }
 
 // writeLosses is rules 1 to 3 of Result 40a.

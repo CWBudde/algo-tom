@@ -3698,7 +3698,9 @@ at most 0.26. **The objective is nearly blind to the ring time of the fundamenta
 many partials in a trimmed mean. The mode a listener hears longest counts no more than any other.
 
 **The reach of the model**, ring time in seconds at 239.0 Hz, the pitch of the first take. "–" has no
-such pitch.
+such pitch. This is a selection. The scan has eleven tensions from 470 to 5470 N/m and AIR in steps of
+0.1, and `-reach` prints all of it. Left out to save room are AIR at 0.1, 0.3, 0.5 and 0.7, the
+tension of 4280 N/m, and the four tensions below 1254 N/m, which have no such pitch from AIR 0.6 on.
 
 | R.TUNE, N/m | DAMP | AIR 0 | 0.2  | 0.4  | 0.6  | 0.8  | 0.9  | 1.0      |
 | ----------: | ---: | ----- | ---- | ---- | ---- | ---- | ---- | -------- |
