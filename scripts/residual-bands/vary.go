@@ -55,28 +55,40 @@ type scored struct {
 	terms match.Terms
 	// noisy counts renders in which a band was taken for noise.
 	noisy int
+	// rings are the ring times of the (0,1), of the takes in which it was found.
+	rings []float64
 	err   error
 }
 
-func scoreVariant(read report, take match.Features, index int, drum physical.PhysicalDrum) scored {
+// strike renders one stroke and measures it.
+func strike(drum physical.PhysicalDrum, velocity01 float64, options match.Options) (match.Features, error) {
 	model, err := physical.NewDoubleHead(drum)
 	if err != nil {
-		return scored{err: fmt.Errorf("build the drum: %w", err)}
+		return match.Features{}, fmt.Errorf("build the drum: %w", err)
 	}
 
-	if err := model.Trigger(read.Best.Takes[index].Velocity01); err != nil {
-		return scored{err: fmt.Errorf("strike: %w", err)}
+	if err := model.Trigger(velocity01); err != nil {
+		return match.Features{}, fmt.Errorf("strike: %w", err)
 	}
 
 	samples := make([]float64, int(renderSeconds*drum.SampleRateHz))
 	model.Render(samples)
 
+	features, err := match.Extract(samples, drum.SampleRateHz, options)
+	if err != nil {
+		return match.Features{}, fmt.Errorf("measure the render: %w", err)
+	}
+
+	return features, nil
+}
+
+func scoreVariant(read report, take match.Features, index int, drum physical.PhysicalDrum) scored {
 	options := read.Options
 	options.Noise = match.RecordedNoise()
 
-	features, err := match.Extract(samples, drum.SampleRateHz, options)
+	features, err := strike(drum, read.Best.Takes[index].Velocity01, options)
 	if err != nil {
-		return scored{err: fmt.Errorf("measure the render: %w", err)}
+		return scored{err: err}
 	}
 
 	with := match.Distance(take, features, read.Weights)
@@ -85,6 +97,10 @@ func scoreVariant(read report, take match.Features, index int, drum physical.Phy
 
 	result := scored{total: terms.Total, spectral: terms.SpectralEnvelope, withNoise: with.SpectralEnvelope}
 	result.terms = match.OverGates(with, read.Weights)
+
+	if ring := ringTime(features, read.Best.Pitch.ModelHz); ring > 0 {
+		result.rings = []float64{ring}
+	}
 
 	if features.NoisePower != nil {
 		result.noisy = 1
@@ -141,6 +157,7 @@ func scoreVariants(reports []report, recordings []match.Features, changes []vari
 		mean.spectral += result.spectral * share
 		mean.withNoise += result.withNoise * share
 		mean.noisy += result.noisy
+		mean.rings = append(mean.rings, result.rings...)
 		addTerms(&mean.terms, result.terms, share)
 	}
 
