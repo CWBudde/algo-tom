@@ -3551,7 +3551,7 @@ rest of these fits. A search could find more than this scan, which holds the res
 nothing here asks for the new parameter.
 
 **The common fault is the same as in Result 37b**, and the noise does not explain it. The common
-pattern holds 83.5 % of the squared error of the body and the tail. In the body the 252 Hz band,
+pattern holds 84.0 % of the squared error of the body and the tail. In the body the 252 Hz band,
 where the (0,1) is, is 37 dB too low and everything from 4 kHz up 23 to 26 dB too high.
 
 The chosen fit, term by term:
@@ -3738,6 +3738,161 @@ fits the total rises slightly, because everything else was fitted around the sho
 holds the shipped losses, and values at AIR 0.4 to 0.6 jump where the second (0,1) comes within
 50 cents of the first.
 
+## Result 41 — the series fit with the full air spring
+
+### 41a — the protocol
+
+_Written 2027-01-02, before any of the searches counted here was started._
+
+- **Searches.** The 24 of Result 39a again, under the same objective, `674d8bdd44c6`: eight on all
+  sixteen takes and eight on each half, 2,244 candidates each, pitch held, velocities solved.
+  One thing differs: AIR is held at 1, the computed spring of the enclosed air, and not searched.
+- **Seeds 33 to 40**, which no study has used. With one dimension less, a seed would not start from
+  the population it had before, so nothing is paired.
+- **Command.** `scripts/study-withheld.sh <seed> <directory>` with `ARMS=anchored`,
+  `FOLDS="all 1 2"`, `ITERATIONS=60` and `SET="AIR=1"`.
+
+What will be concluded, decided in advance:
+
+1. **The fit, and the score on withheld takes**, by rules 1 and 2 of Result 36a. The fits beat
+   one recording if their pooled withheld score is below that of the single take.
+2. **The (0,1) rings as recorded** if its median ring time over the eight joint fits is at least
+   0.74 s, the recorded 1.08 s less the gate of the decay term. In Result 39 it was 0.56 s.
+   If it does not, the objective is the suspect, by Result 40b, and the resonant tension of the
+   fits is read against the reach given there.
+3. **Holding AIR has a price** if the eight joint totals are higher than the eight of Result 39 by
+   a two-sided rank-sum test at 5 %, and it pays if they are lower by the same test. In between,
+   the seeds decide and nothing is said. Eight against eight finds only a large difference: the
+   totals of Result 39 lie 4.7 apart.
+4. **AIR at 1 is proposed for every later fit** if rule 2 holds and rule 3 finds no price. It stays
+   a proposal. The knob of the product is not touched.
+5. **No parameter of the fit is a measurement of the drum.** The range over the eight is reported,
+   the resonant tension with it.
+
+The withheld scores of single seeds are reported and decide nothing. The paper is not changed by
+this; whether it should be is decided when the result is there.
+
+### 41b — what came out
+
+_Done 2027-01-02._ All twenty-four searches finished with 2,244 candidates each, from one build,
+under `674d8bdd44c6` and with AIR at 1. "Off" counts takes. Bold is what rule 1 picks in each group.
+
+| Seed | Joint, fitted | Off | Odd, fitted | Off | Even withheld | Off | Even, fitted | Off | Odd withheld | Off | Withheld, all sixteen |
+| ---- | ------------: | --: | ----------: | --: | ------------: | --: | -----------: | --: | -----------: | --: | --------------------: |
+| 33   |        17.120 |   0 |      11.221 |   0 |        12.531 |   0 |       11.480 |   0 |       12.413 |   0 |                12.472 |
+| 34   |        14.844 |   2 |      11.237 |   0 |        12.653 |   0 |       13.632 |   0 |       14.581 |   0 |                13.617 |
+| 35   |        11.992 |   0 |      11.417 |   2 |        12.603 |   1 |       12.481 |   0 |       12.592 |   0 |                12.598 |
+| 36   |        12.429 |   0 |      11.977 |   0 |        13.075 |   0 |       11.265 |   0 |       11.584 |   0 |                12.330 |
+| 37   |        11.651 |   0 |      12.032 |   0 |        13.105 |   0 |       11.814 |   0 |       12.341 |   0 |                12.723 |
+| 38   |        15.990 |   7 |      13.160 |   0 |        14.255 |   0 |       12.284 |   0 |       12.168 |   0 |                13.211 |
+| 39   |        15.109 |   0 |      15.054 |   3 |        16.496 |   4 |       15.977 |   0 |       15.953 |   0 |                16.225 |
+| 40   |    **11.524** |   0 |  **10.789** |   0 |    **11.702** |   1 |   **10.920** |   0 |   **12.080** |   0 |                11.891 |
+
+| The same sixteen withheld takes              |     Pooled |
+| -------------------------------------------- | ---------: |
+| The fits of rule 1 (seed 40 in both halves)  | **11.891** |
+| The fits of Result 39                        |     12.841 |
+| One fitted recording (v05 for even, v06 odd) |     13.350 |
+| The closest fitted recording for each take   |      7.977 |
+| The shipped drum at this tom's size          |     25.859 |
+
+By the rules of 41a:
+
+1. **The fit is the joint one of seed 40, total 11.524. On withheld takes the fits beat one
+   recording**, 11.891 against 13.350, and now in both halves: 11.702 against 12.805 on the even
+   takes and 12.080 against 13.895 on the odd ones.
+2. **The (0,1) rings as recorded.** The median over the eight joint fits is 0.83 s, above the
+   0.74 s asked for, and was 0.56 s. The range is 0.69 to 1.09 s against 1.08 s recorded, so most
+   fits are still short, but within the gate of the decay term. Two lie just below 0.74 s, 0.73 and
+   0.69 s.
+3. **Holding AIR has no price that can be seen, and no gain either.** The median of the eight joint
+   totals is 13.64 and was 14.65; by the rank-sum test p = 0.33. Within the eight the totals lie
+   5.6 apart.
+4. **AIR at 1 is proposed for every later fit**, because rule 2 holds and rule 3 finds no price.
+5. **The parameters do not repeat**, so none is a measurement. The resonant tension runs from 1950
+   to 4376 N/m, and from 724 to 5467 N/m in Result 39.
+
+**The withheld takes say more than the joint totals.** _Seen after the rules had been applied._ Six of
+the eight seeds, each taken through both halves, pool below one recording; in Result 39 none did. Their
+median is 12.66 and was 16.65, by the same rank-sum test p = 0.002, and the fitted totals of the
+halves are lower as well, p = 0.003 and 0.007. This is a reading picked from four after the fact,
+the two halves of a seed are not independent searches, and the joint totals do not show it. So
+it is a hint that searches with AIR held end well more often, and not a finding.
+
+**What changed in the spectrum**, the error of the eight joint fits together, as in Result 37b:
+
+| Band and window  | Result 39 | Result 41 |
+| ---------------- | --------: | --------: |
+| 252 Hz, the body |  -37.1 dB |  -28.3 dB |
+| 252 Hz, the tail |  -36.0 dB |  -24.2 dB |
+| 5 kHz, the body  |  +24.5 dB |  +24.6 dB |
+
+`residual-bands` used to leave the noise of the recording out of this table, although the objective
+adds it since Result 38. It is in here, for both studies. That moves the body by 0.6 dB at most and
+the tail by more: without it, the tail at 252 Hz reads -34.8 and -18.5 dB.
+
+The band of the (0,1) is closer and still far too low in the body. Everything from 4 kHz up is as much
+too high as before. The (1,1) rings 1.69 to 2.09 s in all eight, against 2.48 s recorded.
+
+**Radiation is a smaller part of the decay of the (0,1)**, 72 to 78 % in the seven fits that can be
+read, where it was 79 to 89 %. Half of it raises the total in all eight again. The objective still
+does not ask for the longer ring: AIR was held, and that is what moved it.
+
+The chosen fit, term by term:
+
+| Term               |          Fit | Over its gate |
+| ------------------ | -----------: | ------------: |
+| partial frequency  | 68.511 cents |          0.98 |
+| partial level      |     7.193 dB |          1.03 |
+| partial decay      |        0.688 |          1.25 |
+| spectral envelope  |    10.563 dB |          3.52 |
+| amplitude envelope |     2.797 dB |          1.86 |
+| glide              | 25.035 cents |          0.83 |
+| attack balance     |     0.413 dB |          0.46 |
+| unmatched          |        0.202 |          0.81 |
+| spurious           |        0.194 |          0.78 |
+
+The tests of the residual, run again without a rule of their own, end as before. The best static filter,
+free in every band, leaves 8.058 dB, 2.7 times the gate, and the best band limit, 2 kHz, 8.361 dB. By window the
+residual is 5.142, 11.275, 16.707 and 9.128 dB, attack to tail; the tail was 15.757 dB. An added
+loss on the batter (1,1) raises the total at every rate, by 2.32 at the smallest, and the zero row
+reproduces the fit's total. The attack layer rings 1.01 s at the median, and a ring time of its own
+would help three fits, by 0.20 to 0.55, and none of the four lowest.
+
+The bank, with the range over the eight joint searches. DAMP reaches its lower stop once, and nothing
+else reaches one.
+
+| Parameter |      Fit |   Eight searches |
+| --------- | -------: | ---------------: |
+| B.TUNE    | 1547 N/m | 1388 to 1854 N/m |
+| R.TUNE    | 2895 N/m | 1950 to 4376 N/m |
+| DAMP      |     0.38 |     0.25 to 0.65 |
+| HIT.R     |     0.39 |     0.29 to 0.58 |
+| HIT.A     |     -82° |      -120 to 75° |
+| HARD      |     0.77 |     0.31 to 0.91 |
+| AIR       |  1, held |                  |
+| NLIN      |     1.13 |     0.62 to 1.79 |
+| MIC.R     |     0.45 |     0.32 to 0.79 |
+| MIC.A     |      87° |      -86 to 144° |
+| AXIS      |      -3° |       -61 to 35° |
+| D.TILT    |     1.28 |     0.74 to 1.95 |
+| ATK.L     |   0.0061 | 0.0011 to 0.0130 |
+| ATK.T     |  3401 Hz |   995 to 3536 Hz |
+
+Solved velocities repeat in all eight: the order of the sixteen correlates at +0.81 to +1.00 between
+any two (median +0.94), and with the take order at +0.73 to +0.88.
+
+**What follows.**
+
+- **Hold AIR at 1 in later fits.** The product has it there already, as its default.
+- **The next fault is the top.** From 4 kHz up every fit is 23 to 26 dB too loud in the body, in both
+  studies, and neither the noise nor the air spring explains it.
+- **The term for the ring time of the fundamental can wait.** The ring is within the gate without it.
+
+**What it does not say.** That the lower total comes from AIR: the joint totals do not separate the
+two studies, and the lowest of eight is partly luck. Nor that the fits sound better. Nobody has
+listened to them.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -3838,3 +3993,6 @@ holds the shipped losses, and values at AIR 0.4 to 0.6 jump where the second (0,
 21. **The fundamental rings half as long as recorded because the searches let it radiate**
     (Result 40b). Radiation is 85 % of its decay. The model reaches the recorded ring time with the
     full air spring, which no fit used, and the objective hardly notices the difference.
+22. **With the air spring held at its computed value the fundamental rings as recorded**, 0.83 s
+    at the median against 0.56 s, and the total does not pay for it (Result 41b). On withheld
+    takes the fits beat one recording in both halves, 11.891 against 13.350.

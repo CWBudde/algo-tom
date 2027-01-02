@@ -16,6 +16,8 @@
 # NOISE=false scores as the results up to 36 were scored, without the noise of the
 # recordings (Result 38).
 #
+# SET holds parameters in every search, as -set takes them: SET="AIR=1" (Result 41).
+#
 # The searches run side by side, one single-threaded one for each arm and fold, at low
 # priority. Each writes a report, a log and a checkpoint, named after the reference
 # class; running the script again skips finished ones. The fitter is built once for
@@ -32,6 +34,7 @@ mkdir -p "$out"
 [[ -x "$out/fit-physical" ]] || go build -o "$out/fit-physical" ./cmd/fit-physical
 read -ra arms <<<"${ARMS:-profiled searched}"
 read -ra folds <<<"${FOLDS:-1 2}"
+read -ra held <<<"${SET:-}"
 
 for arm in "${arms[@]}"; do
 	case "$arm" in
@@ -71,6 +74,10 @@ fit() {
 		else
 			files+=(-holdout "$takes/v$take.wav")
 		fi
+	done
+
+	for setting in ${held[@]+"${held[@]}"}; do
+		files+=(-set "$setting")
 	done
 
 	# Geometry is what the pack states: 8" x 8".

@@ -69,8 +69,8 @@ that follows is N22 to N30 and needs no recording. N10 is closed, N14 and N19 ar
 narrower than they were. **N22 to N28, N31 and N32 are done** (Results
 28, 29, 32 and 33), and so is N33. N29 is closed by a decision: the pitch term
 stays optional, after two studies without a verdict (Results 34 and 35). N34 is done
-(Result 36), and so are N35 to N38 (Results 37 to 40). N30 and N39
-are open.
+(Result 36), and so are N35 to N39 (Results 37 to 41). N30
+is open.
 
 **As of 2026-12-30**, corrected the next day: N14 and N19 wait for a recording. N19's
 630 Hz peak was mostly a stiffness choice in this repository's own model and is gone. The
@@ -2048,10 +2048,14 @@ numbers the others are set by._
       constant is not at fault: with AIR at 1 and a resonant head near the batter the model
       rings for up to 1.29 s. No fit went there, and the objective hardly rewards it: slowing
       only this mode to 1.0 s moves the decay term by 0.06 at most.
-- [ ] **N39: the series fit with the full air spring.** AIR held at 1, which is the computed value,
+- [x] **N39: the series fit with the full air spring.** AIR held at 1, which is the computed value,
       and the searches of Result 39 again, rules first. Done when it is known whether the (0,1)
       then rings as recorded and what that does to the total and to the withheld takes. Takes
       about 7 hours on 80 cores.
+      _Done 2027-01-02_ (Result 41). It does: 0.83 s at the median, 0.56 s before. The joint
+      totals do not separate the two studies, 13.64 against 14.65 at the median, and the lowest
+      is 11.524. On withheld takes the fits score 11.891 and one recording 13.350. AIR at 1 is
+      proposed for every later fit.
 
 **Exit.** The objective's gates are traceable to measured reproducibility under
 repaired estimators; a fit exists against the licensed reference with at least one
