@@ -3439,8 +3439,9 @@ is 3.705, of which the spectrum has 0.23.
 - **The spectral envelope is still the largest term**, 3.76 times its gate in the joint fit. The
   noise explains 2.0 of its 13.3 dB.
 
-**What is open.** A search under this objective has not been made. By Result 37b it should choose
-a shorter attack layer, and only then can the two tests of the residual be repeated.
+**What was open.** No search under this objective had been made when this was written. By Result 37b
+it should have chosen a shorter attack layer, and only then could the two tests of the residual be
+repeated. Result 39 made the searches: the layer did not get shorter, and both tests fail again.
 
 **A limit.** The spans are those of this pack, which is faded out from about 1.7 s. Other
 recordings can be faded out earlier or be shorter than 1.6 s. In the first case the fade is read
