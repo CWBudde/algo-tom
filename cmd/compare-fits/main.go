@@ -88,10 +88,16 @@ type report struct {
 	path string
 
 	References []reference   `json:"references"`
+	Options    options       `json:"options"`
 	Weights    match.Weights `json:"weights"`
 	Search     search        `json:"search"`
 	Baseline   *stage        `json:"baseline"`
 	Best       *stage        `json:"best"`
+}
+
+// options is the part of the objective's options that decides whether two totals compare.
+type options struct {
+	Noise match.NoiseOptions `json:"noise"`
 }
 
 type reference struct {
@@ -153,8 +159,8 @@ func run(args []string, stdout, stderr io.Writer) error {
 	// default because the failure it guards is silent: mismatched reports print
 	// the same nine rows in the same nine columns and read as a result.
 	allowIncomparable := flags.Bool("allow-incomparable", false,
-		"compare reports scored under different weights or against different "+
-			"references; the totals are then not a comparison of two fits but of two objectives")
+		"compare reports scored under different weights, with different noise readings or against "+
+			"different references; the totals are then not a comparison of two fits but of two objectives")
 
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -214,7 +220,7 @@ func load(path string) (*report, error) {
 
 // comparable refuses the comparisons that cannot mean anything.
 //
-// Two refusals and one warning, and the split is deliberate:
+// Three refusals and one warning, and the split is deliberate:
 //
 //   - Different weights: refuse. A total is a property of a weight set. Tightening
 //     one gate raises its weight, so the *same* raw disagreement scores higher, and
@@ -222,6 +228,9 @@ func load(path string) (*report, error) {
 //     ones. Quoting two such totals against each other has already caused a wrong
 //     conclusion in this repository, which is why this is the one check that gets a
 //     hard stop rather than a printed caveat.
+//   - Different noise reading: refuse, for the same reason. It changes what the
+//     spectral envelope compares and leaves every weight as it is. A report from
+//     before it existed has none, which is how those were scored.
 //   - Different references: refuse. The per-take pairing is by file path, and the
 //     partial tables, gates and totals are properties of one drum at one tuning.
 //     The check is over the *set* of paths and not their order, on purpose: the
@@ -248,6 +257,20 @@ func comparable(reports []*report, stderr io.Writer, allow bool) error {
 
 			_, _ = fmt.Fprintf(stderr, "WARNING: %s and %s use different weights; "+
 				"every total and every gate ratio below is on its own scale\n", first.path, other.path)
+		}
+
+		if first.Options.Noise != other.Options.Noise {
+			if !allow {
+				return fmt.Errorf(
+					"%w: %s and %s do not treat the noise of the recordings alike, so their "+
+						"totals measure different objectives and not different fits; pass "+
+						"-allow-incomparable to print them anyway",
+					errCompare, first.path, other.path,
+				)
+			}
+
+			_, _ = fmt.Fprintf(stderr, "WARNING: %s and %s do not treat the noise of the recordings "+
+				"alike; every total and the spectral envelope are on their own scale\n", first.path, other.path)
 		}
 
 		if !sameReferences(first, other) {

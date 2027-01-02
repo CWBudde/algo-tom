@@ -48,6 +48,15 @@ func (n NoiseOptions) validate() error {
 		return nil
 	}
 
+	// Checked first: a NaN passes every comparison below, and would end as a slice bound.
+	for _, value := range []float64{
+		n.EarlierStartSecs, n.EarlierEndSecs, n.LaterStartSecs, n.LaterEndSecs, n.RestingDB, n.RestingShare,
+	} {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			return fmt.Errorf("%w: noise options %+v", ErrInvalidOptions, n)
+		}
+	}
+
 	if n.EarlierStartSecs < 0 || n.EarlierEndSecs <= n.EarlierStartSecs ||
 		n.LaterStartSecs < n.EarlierEndSecs || n.LaterEndSecs <= n.LaterStartSecs ||
 		!(n.RestingDB > 0) || !(n.RestingShare > 0 && n.RestingShare <= 1) {
@@ -65,7 +74,8 @@ const silentPower = 1e-20
 
 // measureNoise returns the noise of each band as WindowFeature.BandPower has it, or nil
 // if the hit is too short to read it or too few bands have come to rest. Where a mode still
-// covers the noise it is taken to be the median of the bands at rest.
+// covers the noise it is taken to be the median of the bands at rest. An empty band has
+// none.
 func measureNoise(work *extractScratch, hit []float64, sampleRateHz float64, options Options, edges [][2]float64) ([]float64, error) {
 	read := options.Noise
 	if !read.Active() || int(read.LaterEndSecs*sampleRateHz) > len(hit) {
@@ -112,7 +122,7 @@ func measureNoise(work *extractScratch, hit []float64, sampleRateHz float64, opt
 	middle := resting[len(resting)/2]
 
 	for band := range noise {
-		if noise[band] == 0 {
+		if noise[band] == 0 && later[band] > silentPower {
 			noise[band] = middle
 		}
 	}

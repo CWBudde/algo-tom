@@ -1,6 +1,7 @@
 package match
 
 import (
+	"errors"
 	"math"
 	"math/rand/v2"
 	"testing"
@@ -128,6 +129,51 @@ func TestNoiseSpansAreValidated(t *testing.T) {
 
 	if err := options.validate(noiseTestRate); err == nil {
 		t.Error("overlapping spans were accepted")
+	}
+
+	for name, field := range map[string]func(*NoiseOptions) *float64{
+		"earlier start": func(n *NoiseOptions) *float64 { return &n.EarlierStartSecs },
+		"earlier end":   func(n *NoiseOptions) *float64 { return &n.EarlierEndSecs },
+		"later start":   func(n *NoiseOptions) *float64 { return &n.LaterStartSecs },
+		"later end":     func(n *NoiseOptions) *float64 { return &n.LaterEndSecs },
+		"resting dB":    func(n *NoiseOptions) *float64 { return &n.RestingDB },
+		"resting share": func(n *NoiseOptions) *float64 { return &n.RestingShare },
+	} {
+		for _, value := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+			options.Noise = RecordedNoise()
+			*field(&options.Noise) = value
+
+			if _, err := Extract(noiseTestHit(t, 1e-4, 1), noiseTestRate, options); !errors.Is(err, ErrInvalidOptions) {
+				t.Errorf("%s of %v: got %v, want ErrInvalidOptions", name, value, err)
+			}
+		}
+	}
+}
+
+// TestAnEmptyBandGetsNoNoise: a file without anything above 5 kHz has no noise up there,
+// however much there is below.
+func TestAnEmptyBandGetsNoNoise(t *testing.T) {
+	samples := make([]float64, 2*noiseTestRate)
+	samples[0] = 1
+
+	// Steady tones on whole bins of the transform, so that they do not leak upwards.
+	const binHz = noiseTestRate / 32768.0
+
+	for bin := 40; bin < 3000; bin += 20 {
+		for i := range samples {
+			samples[i] += 1e-5 * math.Sin(2*math.Pi*float64(bin)*binHz*float64(i)/noiseTestRate)
+		}
+	}
+
+	features := noiseTestFeatures(t, samples, RecordedNoise())
+	if features.NoisePower == nil {
+		t.Fatal("no noise was read at all")
+	}
+
+	for band, centre := range features.BandCentresHz {
+		if level := features.NoisePower[band]; centre > 6000 && level > 1e-14 {
+			t.Errorf("%.0f Hz: an empty band was given noise of %.0f dB", centre, 10*math.Log10(level))
+		}
 	}
 }
 
