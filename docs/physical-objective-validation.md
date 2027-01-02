@@ -3735,6 +3735,40 @@ fits the total rises slightly, because everything else was fitted around the sho
 holds the shipped losses, and values at AIR 0.4 to 0.6 jump where the second (0,1) comes within
 50 cents of the first.
 
+## Result 41 — the series fit with the full air spring
+
+### 41a — the protocol
+
+_Written 2027-01-02, before any of the searches counted here was started._
+
+- **Searches.** The 24 of Result 39a again, under the same objective, `674d8bdd44c6`: eight on all
+  sixteen takes and eight on each half, 2,244 candidates each, pitch held, velocities solved.
+  One thing differs: AIR is held at 1, the computed spring of the enclosed air, and not searched.
+- **Seeds 33 to 40**, which no study has used. With one dimension less, a seed would not start from
+  the population it had before, so nothing is paired.
+- **Command.** `scripts/study-withheld.sh <seed> <directory>` with `ARMS=anchored`,
+  `FOLDS="all 1 2"`, `ITERATIONS=60` and `SET="AIR=1"`.
+
+What will be concluded, decided in advance:
+
+1. **The fit, and the score on withheld takes**, by rules 1 and 2 of Result 36a. The fits beat
+   one recording if their pooled withheld score is below that of the single take.
+2. **The (0,1) rings as recorded** if its median ring time over the eight joint fits is at least
+   0.74 s, the recorded 1.08 s less the gate of the decay term. In Result 39 it was 0.56 s.
+   If it does not, the objective is the suspect, by Result 40b, and the resonant tension of the
+   fits is read against the reach given there.
+3. **Holding AIR has a price** if the eight joint totals are higher than the eight of Result 39 by
+   a two-sided rank-sum test at 5 %, and it pays if they are lower by the same test. In between,
+   the seeds decide and nothing is said. Eight against eight finds only a large difference: the
+   totals of Result 39 lie 4.7 apart.
+4. **AIR at 1 is proposed for every later fit** if rule 2 holds and rule 3 finds no price. It stays
+   a proposal. The knob of the product is not touched.
+5. **No parameter of the fit is a measurement of the drum.** The range over the eight is reported,
+   the resonant tension with it.
+
+The withheld scores of single seeds are reported and decide nothing. The paper is not changed by
+this; whether it should be is decided when the result is there.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
