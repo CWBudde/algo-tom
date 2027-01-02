@@ -49,10 +49,12 @@ func variants() []variant {
 // them, and the spectral envelope with the noise added to the render.
 type scored struct {
 	total, spectral, withNoise float64
-	err                        error
+	// noisy counts renders in which a band was taken for noise.
+	noisy int
+	err   error
 }
 
-func scoreVariant(read report, take recording, index int, drum physical.PhysicalDrum) scored {
+func scoreVariant(read report, take match.Features, index int, drum physical.PhysicalDrum) scored {
 	model, err := physical.NewDoubleHead(drum)
 	if err != nil {
 		return scored{err: fmt.Errorf("build the drum: %w", err)}
@@ -65,30 +67,27 @@ func scoreVariant(read report, take recording, index int, drum physical.Physical
 	samples := make([]float64, int(renderSeconds*drum.SampleRateHz))
 	model.Render(samples)
 
-	features, err := match.Extract(samples, drum.SampleRateHz, read.Options)
+	options := read.Options
+	options.Noise = match.RecordedNoise()
+
+	features, err := match.Extract(samples, drum.SampleRateHz, options)
 	if err != nil {
 		return scored{err: fmt.Errorf("measure the render: %w", err)}
 	}
 
-	terms := match.Distance(read.Targets[index], features, read.Weights)
+	with := match.Distance(take, features, read.Weights)
+	take.NoisePower = nil
+	terms := match.Distance(take, features, read.Weights)
 
-	rendered, err := windowPowers(
-		normalized(samples[features.OnsetSample:]), drum.SampleRateHz, read.Targets[index],
-		read.Options.WindowFFTSize,
-	)
-	if err != nil {
-		return scored{err: err}
-	}
-
-	result := scored{total: terms.Total, spectral: terms.SpectralEnvelope}
-	for window := range rendered {
-		result.withNoise += shapeError(take.powers[window], rendered[window], take.noise) / float64(len(rendered))
+	result := scored{total: terms.Total, spectral: terms.SpectralEnvelope, withNoise: with.SpectralEnvelope}
+	if features.NoisePower != nil {
+		result.noisy = 1
 	}
 
 	return result
 }
 
-func writeVariants(reports []report, recordings []recording, out io.Writer) error {
+func writeVariants(reports []report, recordings []match.Features, out io.Writer) error {
 	changes := variants()
 	results := make(chan struct {
 		fit, change int
@@ -135,6 +134,7 @@ func writeVariants(reports []report, recordings []recording, out io.Writer) erro
 		mean.total += result.total * share
 		mean.spectral += result.spectral * share
 		mean.withNoise += result.withNoise * share
+		mean.noisy += result.noisy
 	}
 
 	if failed != nil {
@@ -146,11 +146,13 @@ func writeVariants(reports []report, recordings []recording, out io.Writer) erro
 	for change, one := range changes {
 		_, _ = fmt.Fprintf(out, "  %s\n", one.name)
 
-		worse, better := 0, 0
+		worse, better, noisy := 0, 0, 0
 
 		for fit := range reports {
 			mean, before := means[fit][change], means[fit][0]
 			_, _ = fmt.Fprintf(out, "    fit %d: %7.3f %7.2f %7.2f\n", fit+1, mean.total, mean.spectral, mean.withNoise)
+
+			noisy += mean.noisy
 
 			if mean.spectral > before.spectral {
 				worse++
@@ -160,6 +162,8 @@ func writeVariants(reports []report, recordings []recording, out io.Writer) erro
 				better++
 			}
 		}
+
+		_, _ = fmt.Fprintf(out, "    a band was taken for noise in %d of %d renders\n", noisy, len(reports)*len(recordings))
 
 		if change > 0 {
 			_, _ = fmt.Fprintf(out, "    worse as scored in %d of %d fits, better with the noise in %d\n",

@@ -96,6 +96,10 @@ type Options struct {
 	BandMaxHz      float64      `json:"bandMaxHz"`
 	BandsPerOctave int          `json:"bandsPerOctave"`
 
+	// Noise says how the noise of a recording is read, so that the spectral envelope
+	// compares only what stands above it. Zero reads none.
+	Noise NoiseOptions `json:"noise,omitzero"`
+
 	// Amplitude envelope.
 	EnvelopeFrameSeconds float64 `json:"envelopeFrameSeconds"`
 	EnvelopeHopSeconds   float64 `json:"envelopeHopSeconds"`
@@ -209,6 +213,7 @@ func DefaultOptions() Options {
 			{Name: "tail", StartSeconds: 0.400, EndSeconds: 2.000},
 		},
 		WindowFFTSize:  1 << 14,
+		Noise:          RecordedNoise(),
 		BandMinHz:      50,
 		BandMaxHz:      12500,
 		BandsPerOctave: 3,
@@ -268,8 +273,11 @@ type WindowFeature struct {
 	// BandDB is the fractional-octave band level, mean-removed across the
 	// bands present. Removing the mean is what makes it a *shape*: a level
 	// difference between reference and candidate cannot show up here.
-	BandDB   []float64            `json:"bandDB"`
-	Spectrum frequencystats.Stats `json:"spectrum"`
+	BandDB []float64 `json:"bandDB"`
+	// BandPower is the mean power in each band relative to the peak of the hit, before
+	// the mean is removed. It is there only when Options.Noise is, which adds to it.
+	BandPower []float64            `json:"bandPower,omitempty"`
+	Spectrum  frequencystats.Stats `json:"spectrum"`
 }
 
 // Features is everything this package measures about one hit.
@@ -294,6 +302,10 @@ type Features struct {
 
 	// BandCentresHz labels Windows[i].BandDB. Same for every window.
 	BandCentresHz []float64 `json:"bandCentresHz"`
+
+	// NoisePower is the noise of the hit in each band, in the units of
+	// WindowFeature.BandPower, or nothing if none was read. See Options.Noise.
+	NoisePower []float64 `json:"noisePower,omitempty"`
 }
 
 // Extract measures one hit. samples may contain leading silence; the onset is
@@ -349,6 +361,11 @@ func Extract(samples []float64, sampleRateHz float64, options Options) (Features
 	features.BandCentresHz = centres
 
 	features.Windows, err = measureWindows(work, hit, sampleRateHz, options, edges)
+	if err != nil {
+		return Features{}, err
+	}
+
+	features.NoisePower, err = measureNoise(work, hit, sampleRateHz, options, edges)
 	if err != nil {
 		return Features{}, err
 	}
@@ -442,7 +459,7 @@ func (o Options) validate(sampleRateHz float64) error {
 		return fmt.Errorf("%w: no time windows", ErrInvalidOptions)
 	}
 
-	return nil
+	return o.Noise.validate()
 }
 
 func normalizePeak(samples []float64) []float64 {
@@ -1271,16 +1288,9 @@ func fractionalOctaveBands(minHz, maxHz float64, perOctave int, sampleRateHz flo
 	return centres, edges
 }
 
-// bandLevelsDB reduces a magnitude spectrum to fractional-octave band levels,
-// then removes their mean so what remains is a spectral *shape*.
-func bandLevelsDB(magnitude []float64, binHz float64, edges [][2]float64) []float64 {
-	levels := make([]float64, len(edges))
-
-	var (
-		sum     float64
-		counted int
-	)
-
+// bandPowers sums a magnitude spectrum's squares over fractional-octave bands.
+func bandPowers(magnitude []float64, binHz float64, edges [][2]float64) []float64 {
+	powers := make([]float64, len(edges))
 	scale := 1 / binHz
 
 	for band, edge := range edges {
@@ -1295,16 +1305,30 @@ func bandLevelsDB(magnitude []float64, binHz float64, edges [][2]float64) []floa
 			}
 		}
 
-		levels[band] = decibelsPerPower * math.Log(power+1e-30)
-		sum += levels[band]
-		counted++
+		powers[band] = power
 	}
 
-	if counted > 0 {
-		mean := sum / float64(counted)
-		for band := range levels {
-			levels[band] -= mean
-		}
+	return powers
+}
+
+// shapeDB turns band powers into levels and removes their mean, so what remains is a
+// spectral *shape*.
+func shapeDB(powers []float64) []float64 {
+	levels := make([]float64, len(powers))
+	if len(powers) == 0 {
+		return levels
+	}
+
+	sum := 0.0
+
+	for band, power := range powers {
+		levels[band] = decibelsPerPower * math.Log(power+1e-30)
+		sum += levels[band]
+	}
+
+	mean := sum / float64(len(levels))
+	for band := range levels {
+		levels[band] -= mean
 	}
 
 	return levels
@@ -1328,13 +1352,18 @@ func measureWindows(work *extractScratch, hit []float64, sampleRateHz float64, o
 			return nil, err
 		}
 
-		binHz := sampleRateHz / float64(fftSize)
-
-		features = append(features, WindowFeature{
+		powers := bandPowers(magnitude, sampleRateHz/float64(fftSize), edges)
+		feature := WindowFeature{
 			TimeWindow: span,
-			BandDB:     bandLevelsDB(magnitude, binHz, edges),
+			BandDB:     shapeDB(powers),
 			Spectrum:   frequencystats.Calculate(magnitude, sampleRateHz),
-		})
+		}
+
+		if options.Noise.Active() {
+			feature.BandPower = perSample(powers, end-start, fftSize)
+		}
+
+		features = append(features, feature)
 	}
 
 	if len(features) == 0 {

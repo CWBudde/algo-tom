@@ -238,6 +238,37 @@ func TestRefusesDifferentWeights(t *testing.T) {
 	}
 }
 
+// TestRefusesDifferentNoiseReadings: the weights are the same on both sides, so nothing
+// else would stop the comparison.
+func TestRefusesDifferentNoiseReadings(t *testing.T) {
+	dir := t.TempDir()
+	velocities := []float64{0.1, 0.2, 0.3, 0.4}
+
+	before := synthetic(velocities, match.DefaultWeights(), nil)
+	after := before
+	after.Options.Noise = match.RecordedNoise()
+
+	a, b := writeReport(t, dir, "a.json", before), writeReport(t, dir, "b.json", after)
+
+	var stdout, stderr bytes.Buffer
+
+	if err := run([]string{a, b}, &stdout, &stderr); err == nil || !strings.Contains(err.Error(), "noise") {
+		t.Fatalf("got %v, want a refusal that names the noise", err)
+	}
+
+	if err := run([]string{"-allow-incomparable", a, b}, &stdout, &stderr); err != nil {
+		t.Fatalf("-allow-incomparable: %v", err)
+	}
+
+	if !strings.Contains(stderr.String(), "noise") {
+		t.Errorf("an allowed incomparable run must warn: %q", stderr.String())
+	}
+
+	if err := run([]string{b, b}, &stdout, &stderr); err != nil {
+		t.Errorf("two reports with the same noise reading were refused: %v", err)
+	}
+}
+
 func TestRefusesDifferentReferences(t *testing.T) {
 	dir := t.TempDir()
 

@@ -242,7 +242,10 @@ type Weights struct {
 // the floor, not as a score: no fit total below 6.32 is distinguishable from the
 // objective's own noise, whatever else it claims.
 //
-// Since 2026-12-29 the floor is **6.23 and 8.16**. The tail window had been cut to
+// Since 2027-01-01 the floor is **6.21 and 8.16**: the spectra are compared above the
+// noise of the recording, Validation Result 38.
+//
+// From 2026-12-29 until then it was 6.23 and 8.16. The tail window had been cut to
 // 0.741 s of its 2.0, and reading all of it lowered the spectral envelope's p90
 // from 3.24 to 2.84 dB, so its gate moved from 3.5 to 3. The repair alone gave
 // 6.13 and 8.06; the tighter gate is a heavier weight and brings part of that back.
@@ -390,7 +393,7 @@ func distance(reference, candidate Features, weights Weights) (
 	// and an invented mode elsewhere does not make a matched one less matched.
 	// It is its own failure and it is reported as one.
 	terms.Spurious = spurious
-	terms.SpectralEnvelope = spectralEnvelopeError(reference.Windows, candidate.Windows)
+	terms.SpectralEnvelope = spectralEnvelopeError(reference, candidate)
 	terms.Envelope = envelopeError(reference.EnvelopeDB, candidate.EnvelopeDB)
 	terms.Glide = glideError(reference, candidate)
 	terms.AttackBalance = math.Abs(reference.AttackBalance - candidate.AttackBalance)
@@ -753,25 +756,24 @@ func partialDecayError(pairs []pair) float64 {
 	return trimmedRootMeanSquare(squares)
 }
 
-func spectralEnvelopeError(reference, candidate []WindowFeature) float64 {
-	if len(reference) == 0 || len(candidate) == 0 {
-		return 0
-	}
+func spectralEnvelopeError(reference, candidate Features) float64 {
+	sum, counted := 0.0, 0
 
-	var (
-		sum     float64
-		counted int
-	)
-
-	for _, refWindow := range reference {
-		index := slices.IndexFunc(candidate, func(w WindowFeature) bool {
-			return w.Name == refWindow.Name
-		})
-		if index < 0 {
+	for window := range reference.Windows {
+		differences, ok := BandErrors(reference, candidate, window)
+		if !ok {
 			continue
 		}
 
-		sum += rmsDifference(refWindow.BandDB, candidate[index].BandDB)
+		squares := 0.0
+		for _, difference := range differences {
+			squares += difference * difference
+		}
+
+		if len(differences) > 0 {
+			sum += math.Sqrt(squares / float64(len(differences)))
+		}
+
 		counted++
 	}
 

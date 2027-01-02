@@ -3343,6 +3343,109 @@ none once the noise is added.
 under one objective. The comparison with a recording (Results 18, 34 and 36) favours the
 recording, because a recording brings noise of its own and a render has none.
 
+## Result 38 — the objective with the noise of the recording
+
+### 38a — the protocol
+
+_Written 2027-01-01, before the code existed._ Result 37b tried the idea in a script of its own.
+
+- **The change.** The noise of each band is read off a take as in Result 37b: where the level
+  falls by less than 3 dB from 0.8–1.2 s to 1.2–1.6 s it is the later level, and elsewhere the
+  median of the bands that are at rest. The spectral envelope adds the noise of the reference to
+  the candidate before it compares them. What noise the candidate has of its own is taken off
+  first, so that two recordings are not given it twice. No other term changes.
+- **An option with a name of its own.** It is part of the objective options and of the
+  fingerprint, so a total with it is never compared with one without.
+
+**It becomes the default if all four of these hold:**
+
+1. **The right answer scores better.** The two known drums of Result 19, rendered again by
+   today's model with white noise 90 dB below the peak: the spectral envelope of the true bank is
+   lower with the change, on both.
+2. **Two channels of one recording do not disagree more.** The 90th percentile of the spectral
+   envelope by `cmd/measure-objective` stays at or below 3.0 dB, the gate.
+3. **Result 37b repeats in the shipped code**: the attack layer at a quarter of its ring time has
+   the lower spectral envelope in at least seven of the eight joint fits.
+4. **A render is not taken for noise**: the eight joint fits render no band that counts as at
+   rest, in any take.
+
+If one fails it stays an option, off.
+
+**Then the 24 fits of Result 36 are scored again**, each with its bank as it is and its velocities
+solved anew. That decides nothing, since they were searched under the old objective. It says how
+far the order of the fits and the comparison with one recording depended on the noise.
+
+### 38b — the first version stays off
+
+_Measured 2027-01-01._ Two of the four conditions failed.
+
+| Condition                                  | Measured                                              | Holds |
+| ------------------------------------------ | ----------------------------------------------------- | ----- |
+| 1. The right answer scores better          | _fitted_ 0.231 → 0.180 dB, _drawn_ 0.0008 → 0.0011 dB | no    |
+| 2. Two channels disagree by at most 3.0 dB | 90th percentile 2.683 dB, was 2.835                   | yes   |
+| 3. Result 37b repeats                      | the shorter attack layer is better in seven of eight  | yes   |
+| 4. A render is not taken for noise         | 16 of 128 renders are, all of the fit of seed 18      | no    |
+
+- **One band is not enough.** In the fit of seed 18 and in takes of both known drums one or two
+  slowly fading bands passed for noise, and the rule then gave their level to all the others, as
+  much as 50 dB above what they held. Low bands are narrow and 0.4 s is short, so their level wavers by a few dB.
+- **Condition 1 could not show what it was for.** Today's model keeps both of these drums above
+  the added noise in nearly every band, so there was nothing to gain.
+
+### 38c — the second version, and what it has to do
+
+_Written 2027-01-01, after 38b and before the second version existed._
+
+- **The change.** Noise is read off a take only if at least a third of its bands are at rest. The
+  sixteen recordings have 12 to 17 of 24, the renders that were misread one or two.
+- **Conditions 2, 3 and 4 stay** as they are in 38a.
+- **Condition 1 gets drums that do sink into the noise**: the shipped drum and the fit of
+  Result 36, each at 8" x 8", at the twelve velocities and with the noise of Result 19. The
+  spectral envelope of the true bank has to be lower with the change on both. On _fitted_ and
+  _drawn_ it must not be higher by more than 0.01 dB.
+
+It becomes the default if all four hold, and the 24 fits are then scored again as 38a says.
+
+### 38d — the second version is the default
+
+_Measured 2027-01-01._ All four conditions hold, so noise is read by default and the objective
+has a new fingerprint, `674d8bdd44c6`. `-reference-noise=false` gives the old one, `1185f9be1fcd`.
+
+| Condition                                  | Measured                                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| 1. The right answer scores better          | shipped drum 6.078 → 0.685 dB, fit of Result 36 1.301 → 0.591 dB; _fitted_ and _drawn_ unchanged |
+| 2. Two channels disagree by at most 3.0 dB | 90th percentile 2.683 dB, was 2.835; the gate stays at 3.0                                       |
+| 3. Result 37b repeats                      | the attack layer at a quarter is worse as scored before in eight of eight, better now in seven   |
+| 4. A render is not taken for noise         | none of 128                                                                                      |
+
+The floor of the total is now 6.213 at the median and 8.159 at the 90th percentile, from 6.230
+and 8.155. What the right answer of the shipped drum still costs is not the spectrum: its total
+is 3.705, of which the spectrum has 0.23.
+
+**The fits of Result 36, scored again** with their banks as they are:
+
+|                                                | Without the noise |          With it |
+| ---------------------------------------------- | ----------------: | ---------------: |
+| The joint fit of seed 24                       |            12.817 |           12.144 |
+| The eight joint fits, lowest to highest        |  12.817 to 17.575 | 12.144 to 17.572 |
+| Withheld takes, the fits of rule 1             |            13.530 |       **12.964** |
+| The same takes, one recording                  |            13.352 |           13.350 |
+| The same takes, the closest recording for each |             7.981 |            7.977 |
+
+- **The order of the eight joint fits is the same**, and rule 1 picks the same fit in each half.
+- **The fits are below one recording now.** By 38a this decides nothing: they were searched
+  under the old objective, and the number was not predicted. It does say that the 0.18 by which
+  Result 36 missed was less than what the noise cost a render.
+- **The spectral envelope is still the largest term**, 3.76 times its gate in the joint fit. The
+  noise explains 2.0 of its 13.3 dB.
+
+**What is open.** A search under this objective has not been made. By Result 37b it should choose
+a shorter attack layer, and only then can the two tests of the residual be repeated.
+
+**A limit.** The spans are those of this pack, which is faded out from about 1.7 s. Other
+recordings can be faded out earlier or be shorter than 1.6 s. In the first case the fade is read
+for noise that is too low, in the second no noise is read; neither stops a run.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
@@ -3433,5 +3536,6 @@ recording, because a recording brings noise of its own and a render has none.
     shipped until v0.2.0 wherever they say "the default" or "the model".
 17. **Velocities are noise only when they are searched** (Result 36b). Solved for each bank, their
     order repeats between searches; their values do not.
-18. **The tail of a recording is mostly noise, and the objective scores it** (Result 37b). It
-    rewards a render that imitates it. Read the spectral envelope with that in mind.
+18. **The tail of a recording is mostly noise, and the objective scored it** (Result 37b). It
+    rewarded a render that imitates it. Since Result 38 the noise is added to the render first,
+    and no total from before compares with one from after.

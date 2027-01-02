@@ -2,13 +2,10 @@ package main
 
 import (
 	"math"
-	"math/rand/v2"
 	"testing"
 
 	"github.com/cwbudde/algo-tom/physical/match"
 )
-
-const testRate = 48000
 
 func near(t *testing.T, what string, got, want, within float64) {
 	t.Helper()
@@ -37,117 +34,18 @@ func TestRingTimeTakesTheStrongestPartialNearTheMode(t *testing.T) {
 	near(t, "a mode that is not there", ringTime(features, 400), 0, 0)
 }
 
-// TestNoiseIsReadBeforeTheFade: a tone that dies into noise, all of it faded to
-// nothing at the end, as the recordings are. The noise has to come out at its own
-// level, in the tone's band too, and not at the level of the fade.
-func TestNoiseIsReadBeforeTheFade(t *testing.T) {
-	const amplitude = 1e-4
-
-	random := rand.New(rand.NewPCG(1, 2))
-	hit := make([]float64, 2*testRate)
-
-	for i := range hit {
-		seconds := float64(i) / testRate
-		fade := min(1, (2-seconds)/0.4)
-		hit[i] = fade * (math.Exp(-6.9*seconds)*math.Sin(2*math.Pi*250*seconds) +
-			amplitude*random.NormFloat64())
-	}
-
-	target := match.Features{
-		BandCentresHz: []float64{250, 1000, 4000},
-		Windows: []match.WindowFeature{
-			{TimeWindow: match.TimeWindow{Name: "attack", EndSeconds: 0.02}},
-			{TimeWindow: match.TimeWindow{Name: "tail", StartSeconds: 0.4, EndSeconds: 2}},
-		},
-	}
-
-	measured, err := measureRecording(hit, testRate, target, 1<<14)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// White noise puts its power evenly over the rate; a third octave holds 0.2316 of
-	// its centre frequency, and the transform returns half of it, one side only.
-	for band, centre := range target.BandCentresHz[1:] {
-		want := amplitude * amplitude * centre * 0.2316 / testRate
-		near(t, "noise in dB", 10*math.Log10(measured.noise[band+1]), 10*math.Log10(want), 1)
-	}
-
-	shares := noisyShares([]recording{measured})
-	near(t, "the tone's band in the tail", shares[1][0], 0, 0)
-	near(t, "4 kHz in the tail", shares[1][2], 1, 0)
-}
-
-func TestShapeErrorWithAndWithoutTheNoise(t *testing.T) {
-	recorded := []float64{1, 1e-6 + 1e-9}
-	rendered := []float64{1, 1e-6}
-	noise := []float64{1e-12, 1e-9}
-
-	near(t, "the noise added", shapeError(recorded, rendered, noise), 0, 1e-6)
-
-	silent := []float64{1, 1e-12}
-	if shapeError(recorded, silent, nil) < 20 {
-		t.Error("a band that is missing from the render costs nothing")
-	}
-}
-
-// TestShapeErrorIsTheObjectives holds the copy to the original.
-func TestShapeErrorIsTheObjectives(t *testing.T) {
-	strike := func(decay float64) []float64 {
-		samples := make([]float64, 2*testRate)
-		for i := range samples {
-			seconds := float64(i) / testRate
-			samples[i] = math.Exp(-decay*seconds)*math.Sin(2*math.Pi*240*seconds) +
-				0.3*math.Exp(-3*decay*seconds)*math.Sin(2*math.Pi*1300*seconds)
-		}
-
-		return samples
-	}
-
-	options := match.DefaultOptions()
-
-	var (
-		features [2]match.Features
-		powers   [2]grid
-	)
-
-	for i, samples := range [][]float64{strike(5), strike(8)} {
-		var err error
-		if features[i], err = match.Extract(samples, testRate, options); err != nil {
-			t.Fatal(err)
-		}
-
-		powers[i], err = windowPowers(normalized(samples[features[i].OnsetSample:]), testRate, features[i], options.WindowFFTSize)
-		if err != nil {
-			t.Fatal(err)
+func TestNoisyShares(t *testing.T) {
+	take := func(power float64) match.Features {
+		return match.Features{
+			BandCentresHz: []float64{250, 4000},
+			NoisePower:    []float64{1e-10, 1e-10},
+			Windows:       []match.WindowFeature{{BandPower: []float64{1, power}}},
 		}
 	}
 
-	mean := 0.0
-	for window := range powers[0] {
-		mean += shapeError(powers[0][window], powers[1][window], nil) / float64(len(powers[0]))
-	}
-
-	want := match.Distance(features[0], features[1], match.DefaultWeights()).SpectralEnvelope
-	near(t, "spectral envelope", mean, want, 1e-3)
-}
-
-// TestBandPowersHoldALongSegment: 1.6 s at 96 kHz does not fit the transform of 48 kHz.
-func TestBandPowersHoldALongSegment(t *testing.T) {
-	const rate = 96000
-
-	segment := make([]float64, int(1.6*rate))
-	for i := range segment {
-		segment[i] = math.Sin(2 * math.Pi * 1000 * float64(i) / rate)
-	}
-
-	powers, err := bandPowers(segment, rate, []float64{1000}, 1<<14)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// A sine of amplitude one has the power 1/2, and half of that on one side.
-	near(t, "the power of a sine", powers[0], 0.25, 1e-3)
+	shares := noisyShares([]match.Features{take(1.5e-10), take(1e-8)})
+	near(t, "a band that rings", shares[0][0], 0, 0)
+	near(t, "a band down to the noise in one take of two", shares[0][1], 0.5, 1e-12)
 }
 
 func TestReportsThatDoNotCompareAreRefused(t *testing.T) {

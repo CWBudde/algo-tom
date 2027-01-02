@@ -2,7 +2,7 @@
 // here, so that a fit to them can be compared with the right answer. It is the
 // target generator of docs/physical-objective-validation.md, Result 19.
 //
-//	go run ./scripts/known-drum <fitted|drawn|random-N> <output directory>
+//	go run ./scripts/known-drum <fitted|drawn|shipped|paper|random-N> <output directory>
 //
 // random-N is a drum drawn from seed N, for studies that need more than two.
 //
@@ -40,7 +40,7 @@ const (
 	peakLevel = 0.9
 )
 
-var errUsage = errors.New("usage: known-drum <fitted|drawn|random-N> <output directory>")
+var errUsage = errors.New("usage: known-drum <fitted|drawn|shipped|paper|random-N> <output directory>")
 
 // drums are normalized bank positions. QUAL is the draft tier the fits search
 // at, and ASYM stays at the default they hold.
@@ -57,6 +57,14 @@ var drums = map[string]map[string]float64{
 		"B.TUNE": 0.865, "R.TUNE": 0.858, "DAMP": 0.145, "HIT.R": 0.168, "HIT.A": 0.768,
 		"HARD": 0.689, "AIR": 0.636, "NLIN": 0.347, "MIC.R": 0.585, "MIC.A": 0.585,
 		"AXIS": 0.565, "D.TILT": 0.227, "ATK.L": 0.445, "ATK.T": 0.415,
+	},
+	// The default drum, and the fit of Result 36, rounded. Result 38 expects both to
+	// sink into the noise, which the two above do not under today's model.
+	"shipped": {},
+	"paper": {
+		"B.TUNE": 0.484, "R.TUNE": 0.824, "DAMP": 0, "HIT.R": 0.542, "HIT.A": 0.691,
+		"HARD": 1, "AIR": 0.862, "NLIN": 0.761, "MIC.R": 0.618, "MIC.A": 0.263,
+		"AXIS": 0.509, "D.TILT": 0.643, "ATK.L": 0.259, "ATK.T": 0.694,
 	},
 }
 

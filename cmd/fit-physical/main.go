@@ -290,6 +290,9 @@ func run(args []string, stdout, stderr io.Writer) error {
 	pitchAnchored := flags.Bool("anchor-pitch", false,
 		"solve the batter tension of every candidate from the takes' measured pitch instead of searching for it")
 
+	referenceNoise := flags.Bool("reference-noise", match.DefaultOptions().Noise.Active(),
+		"add the noise of each recording to the render before their spectra are compared; "+
+			"its totals compare only with others that were scored with it")
 	pitchTerm := flags.Bool("pitch-term", false,
 		"also score how far the note is off, at a gate of 25 cents; optional, and its totals "+
 			"compare with no others (withheld takes are scored without it)")
@@ -554,6 +557,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 	// is — a missing flag, not a broken file — while a genuinely unreadable
 	// reference keeps its own error.
 	options := match.DefaultOptions()
+	options.Noise = noiseOptions(*referenceNoise)
 
 	// Withheld takes are read together with the fitted ones, so a missing or
 	// mismatched file stops the run before the search rather than after it.
@@ -605,7 +609,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 		Options:            options,
 		Weights:            base.weights,
 		Gates:              weights.Gates(),
-		WeightsFingerprint: weightsFingerprint(base.weights),
+		WeightsFingerprint: weightsFingerprint(base.weights, options.Noise),
 		ObjectiveFloor:     *floor,
 		Targets:            targets,
 		Search: SearchInfo{

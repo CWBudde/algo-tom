@@ -116,24 +116,17 @@ func residualObservations(references []match.Features, takes []TakeResult) ([]sp
 			return nil, nil, fmt.Errorf("residual analysis: take %d uses a different band layout", takeIndex+1)
 		}
 
-		for _, refWindow := range reference.Windows {
-			candidateIndex := slices.IndexFunc(candidate.Windows, func(window match.WindowFeature) bool {
-				return window.Name == refWindow.Name
-			})
-			if candidateIndex < 0 {
+		for window, refWindow := range reference.Windows {
+			// The objective's own comparison, noise included if it has any.
+			delta, ok := match.BandErrors(reference, candidate, window)
+			if !ok {
 				return nil, nil, fmt.Errorf("residual analysis: take %d has no %q candidate window",
 					takeIndex+1, refWindow.Name)
 			}
 
-			candidateBands := candidate.Windows[candidateIndex].BandDB
-			if len(refWindow.BandDB) != len(centres) || len(candidateBands) != len(centres) {
+			if len(refWindow.BandDB) != len(centres) || len(delta) != len(centres) {
 				return nil, nil, fmt.Errorf("residual analysis: take %d window %q has %d/%d bands, want %d",
-					takeIndex+1, refWindow.Name, len(refWindow.BandDB), len(candidateBands), len(centres))
-			}
-
-			delta := make([]float64, len(centres))
-			for index := range delta {
-				delta[index] = candidateBands[index] - refWindow.BandDB[index]
+					takeIndex+1, refWindow.Name, len(refWindow.BandDB), len(delta), len(centres))
 			}
 
 			centre(delta)

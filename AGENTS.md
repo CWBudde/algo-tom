@@ -150,6 +150,11 @@ What a fit is scored with, and the instrument that judges that instrument.
   straight line through a truncated trace. `slowestSupportedT60` carries the
   admissibility criterion: **evidence is the fall, not the duration** — ISO
   3382's ≥20 dB inside the fit window.
+- `noise.go` — reads the noise a recording ends in, band by band, so that the spectral
+  envelope can add it to a render before comparing. Most bands of a take are down to
+  their noise within half a second, and until Result 38 the objective rewarded a render
+  for imitating it. It is part of the fingerprint: totals from before compare with none
+  from after, and `-reference-noise=false` gives the old ones.
 - `distance.go` — the nine-term perceptual distance, aggregated as a trimmed RMS
   and weighted by reciprocals of measured reproducibility gates
   (`AdoptionGates`). A term at its gate contributes exactly 1.0, so **a total is

@@ -161,6 +161,9 @@ func run(args []string, stdout, stderr io.Writer) error {
 		"how much of each hit is measured, from the onset")
 	maxPartials := flags.Int("max-partials", defaults.MaxPartials, "how many partials to retain")
 
+	referenceNoise := flags.Bool("reference-noise", defaults.Noise.Active(),
+		"compare spectra above the noise of the recording, as fit-physical -reference-noise does")
+
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -173,6 +176,11 @@ func run(args []string, stdout, stderr io.Writer) error {
 	options := defaults
 	options.AnalysisSeconds = *analysisSeconds
 	options.MaxPartials = *maxPartials
+
+	options.Noise = match.NoiseOptions{}
+	if *referenceNoise {
+		options.Noise = match.RecordedNoise()
+	}
 
 	report := Report{Options: options}
 
