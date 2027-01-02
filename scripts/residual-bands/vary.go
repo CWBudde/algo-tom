@@ -218,15 +218,17 @@ func addTerms(mean *match.Terms, terms match.Terms, share float64) {
 	mean.AttackBalance += terms.AttackBalance * share
 	mean.Unmatched += terms.Unmatched * share
 	mean.Spurious += terms.Spurious * share
+	mean.Pitch += terms.Pitch * share
 	mean.Total += terms.Total * share
 }
 
 // writeTerms says which terms of today's objective pay for a change: the spectral
-// envelope alone does not decide what a search prefers.
+// envelope alone does not decide what a search prefers. The pitch is zero unless the
+// report was scored with -pitch-term.
 func writeTerms(means [][]scored, changes []variant, out io.Writer) {
 	_, _ = fmt.Fprintln(out, "\nall terms over their gates, with the noise added; after the fit, the change from it")
-	_, _ = fmt.Fprintf(out, "  %-32s %7s %7s %7s %7s %7s %7s %7s %7s %7s %7s\n", "",
-		"total", "freq", "level", "decay", "spectr", "envel", "glide", "attack", "unmatch", "spurio")
+	_, _ = fmt.Fprintf(out, "  %-32s %7s %7s %7s %7s %7s %7s %7s %7s %7s %7s %7s\n", "",
+		"total", "freq", "level", "decay", "spectr", "envel", "glide", "attack", "unmatch", "spurio", "pitch")
 
 	for change, one := range changes {
 		_, _ = fmt.Fprintf(out, "  %s\n", one.name)
@@ -237,10 +239,10 @@ func writeTerms(means [][]scored, changes []variant, out io.Writer) {
 				addTerms(&terms, means[fit][0].terms, -1)
 			}
 
-			_, _ = fmt.Fprintf(out, "    fit %-26d %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f\n",
+			_, _ = fmt.Fprintf(out, "    fit %-26d %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f %+7.2f\n",
 				fit+1, terms.Total, terms.PartialFrequency, terms.PartialLevel, terms.PartialDecay,
 				terms.SpectralEnvelope, terms.Envelope, terms.Glide, terms.AttackBalance,
-				terms.Unmatched, terms.Spurious)
+				terms.Unmatched, terms.Spurious, terms.Pitch)
 		}
 	}
 }
