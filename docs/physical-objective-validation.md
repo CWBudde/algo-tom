@@ -3605,6 +3605,12 @@ stop twice and R.TUNE, HIT.R and MIC.A one each.
 | ATK.L     |   0.0070 | 0.0006 to 0.0158 |
 | ATK.T     |  3298 Hz |   818 to 3776 Hz |
 
+**Solved velocities repeat in seven of the eight.** Between any two of those the order of the sixteen
+correlates at +0.71 to +0.99 (median +0.92), and with the take order at +0.77 to +0.91. Seed 32 is
+the exception, at -0.21 to +0.30 with the others and +0.13 with the take order. It is also the
+highest total: it strikes the head at its centre and so has no (1,1). Result 36b had found them
+to repeat in all eight.
+
 **What follows.**
 
 - **The short (0,1) is the best next question.** It is in all sixteen joint fits of both studies,
@@ -3818,7 +3824,7 @@ holds the shipped losses, and values at AIR 0.4 to 0.6 jump where the second (0,
 16. **The shipped drum changed with Result 28.** Results 1 to 26 describe the drum that
     shipped until v0.2.0 wherever they say "the default" or "the model".
 17. **Velocities are noise only when they are searched** (Result 36b). Solved for each bank, their
-    order repeats between searches; their values do not.
+    order repeats between searches; their values do not. In Result 39b one of eight fits, the worst, has an order of its own.
 18. **The tail of a recording is mostly noise, and the objective scored it** (Result 37b). It
     rewarded a render that imitates it. Since Result 38 the noise is added to the render first,
     and no total from before compares with one from after.
