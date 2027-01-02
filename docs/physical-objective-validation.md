@@ -3617,6 +3617,40 @@ stop twice and R.TUNE, HIT.R and MIC.A one each.
 pair of halves, a margin of 0.51, and the best of eight searches in each half. The closest
 recording of each take, 7.977, stays far ahead.
 
+## Result 40 — why the fundamental rings half as long as recorded
+
+### 40a — the protocol
+
+_Written 2027-01-02, before anything was rendered for it._ Known so far: the (0,1) rings 0.45 to
+0.71 s in the sixteen joint fits of Results 36 and 39 and 1.08 s in the recordings. The film loss
+of the chosen fit of Result 39 is 1.8 /s at that mode, worked out by hand, where a ring time of
+0.55 s needs 12.6 /s. So the film loss is not expected to be the answer.
+
+- **Data.** The sixteen joint fits, as finished. No search. Ring times are read as in Result 37a,
+  rule 3: the strongest partial within 50 cents, median over the takes, as decay rates
+  6.91 / T60.
+- **One loss at a time** is taken out of each fit, and the rest held: the film loss of both heads
+  (with the attack layer's ring time held), the loss of the cavity, the radiation of the air load,
+  and the nonlinearity, which can move energy from this mode into others.
+- **The reach of the model.** The shipped drum at 8" x 8", with the batter tension solved so that
+  the (0,1) sounds at 239.6 Hz, over 11 x 11 settings of the resonant tension and the cavity
+  coupling and with the damping knob at its lowest and at its shipped position. These three and
+  the tension are all that a search can change about the losses of this mode.
+
+What will be concluded, decided in advance:
+
+1. **A loss is named** if taking it out lowers the decay rate the most in at least 14 of the 16
+   fits and by at least half of the rate at the median.
+2. **It is enough by itself** if the median ring time without it is at least 0.74 s, which is the
+   recorded one less the gate of the decay term, a factor of 1.46.
+3. **It is too large or it is a price.** The named loss is halved. If the total falls in at least
+   12 of 16 fits, the objective asks for less of it, and its constant may be looked at. If not, the
+   ring time is the price of another term, and the term that rises the most is named.
+4. **The model or the search.** If some setting of the reach rings for 0.74 s or more, the model
+   can do it and the searches chose otherwise. If none does, no search could have.
+5. **No change of the model follows from this alone.** A constant with a source in the
+   literature is not fitted to this drum.
+
 ## What this changes
 
 1. ~~The adoption gates must be re-derived from measured reproducibility rather
